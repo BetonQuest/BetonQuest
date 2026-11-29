@@ -18,6 +18,10 @@ If you have more than one installed, you can use the
 [`hologram.default` option in the "_config.yml_"](../../Plugin-Config.md#hologram-hologram-settings)
 to set which plugin should be used.
 
+## Externally Provided
+
+- [PhoenixHolograms](https://www.phoenixplugins.com/docs/phoenix-holograms/features/integrations)
+
 ### NPC Holograms
 ```YAML title="Examples"
 npc_holograms: #(7)!
