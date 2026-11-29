@@ -81,6 +81,7 @@ jobs:
 
   build-code:
     name: Build Code
+    if: needs.prepare.outputs.VERSION_IS_NEW == 'true'
     needs: [ prepare ]
     runs-on: ubuntu-latest
 
@@ -190,7 +191,7 @@ jobs:
 
   deploy-code:
     name: Deploy Code
-    if: "needs.prepare.outputs.VERSION_TYPE == 'release' || needs.prepare.outputs.VERSION_TYPE == 'development' && needs.prepare.outputs.VERSION_IS_NEW == 'true'"
+    if: "needs.prepare.outputs.VERSION_TYPE == 'release' || needs.prepare.outputs.VERSION_TYPE == 'development'"
     needs: [ prepare, build-code, build-docs ]
     runs-on: ubuntu-latest
 
@@ -246,7 +247,7 @@ jobs:
     concurrency:
       group: gh-pages-deploy
       queue: max
-    if: "needs.prepare.outputs.VERSION_TYPE == 'release' || needs.prepare.outputs.VERSION_TYPE == 'development'"
+    if: "always() && !cancelled() && !failure() && ( needs.prepare.outputs.VERSION_TYPE == 'release' || needs.prepare.outputs.VERSION_TYPE == 'development' )"
     needs: [ prepare, build-code, build-docs ]
     runs-on: ubuntu-latest
 
