@@ -98,6 +98,8 @@ The categories are just to make it easier for you to find the plugins you're loo
 - [MythicDungeons](https://www.spigotmc.org/resources/102699/) – Dungeon generator.
 - [NotQuests](https://www.spigotmc.org/resources/95872/) – Quest writing.
 - [nuNPCDestinations](https://www.spigotmc.org/resources/13863/) – Gives more control to npc movement and destination.
+- [PhoenixHolograms](https://www.phoenixplugins.com/docs/phoenix-holograms/features/integrations) - Holograms provider.
+- [PhoenixNPCs](https://www.phoenixplugins.com/docs/phoenix-npcs/features/integrations) - NPCs provider.
 
 These plugins require a clientside mod:
 

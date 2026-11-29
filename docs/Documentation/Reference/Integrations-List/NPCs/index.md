@@ -19,6 +19,10 @@ BetonQuest provides integrations for the following NPC plugins:
 - [FancyNpcs](FancyNpcs.md)
 - [ZNPCsPlus](ZNPCsPlus.md)
 
+## Externally Provided
+
+- [PhoenixNPCs](https://www.phoenixplugins.com/docs/phoenix-npcs/features/integrations)
+
 ## Referring an NPC
 
 NPCs are defined in the `npcs` section.
