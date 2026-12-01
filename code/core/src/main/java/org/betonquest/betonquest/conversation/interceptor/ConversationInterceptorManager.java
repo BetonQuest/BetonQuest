@@ -5,9 +5,8 @@ import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.profile.ProfileProvider;
 import org.betonquest.betonquest.lib.profile.ProfileKeyMap;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scheduler.BukkitTask;
+import org.betonquest.betonquest.util.scheduler.ScheduledTaskHandle;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 
 import java.util.Map;
 import java.util.Objects;
@@ -19,9 +18,9 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ConversationInterceptorManager {
 
     /**
-     * Plugin instance used to schedule delayed tasks.
+     * Scheduler provider used to schedule delayed tasks.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Map of pending delayed interceptors per profile.
@@ -31,11 +30,12 @@ public class ConversationInterceptorManager {
     /**
      * Creates a new ConversationInterceptorManager.
      *
-     * @param plugin          the plugin instance
-     * @param profileProvider the profile provider to access profiles
+     * @param schedulerProvider the scheduler provider to schedule delayed tasks
+     * @param profileProvider   the profile provider to access profiles
      */
-    public ConversationInterceptorManager(final Plugin plugin, final ProfileProvider profileProvider) {
-        this.plugin = plugin;
+    public ConversationInterceptorManager(final SchedulerProvider schedulerProvider,
+                                          final ProfileProvider profileProvider) {
+        this.schedulerProvider = schedulerProvider;
         this.pendingInterceptors = new ProfileKeyMap<>(profileProvider, new ConcurrentHashMap<>());
     }
 
@@ -53,16 +53,13 @@ public class ConversationInterceptorManager {
         }
         transferPendingInterceptor(profile, interceptor);
 
-        final BukkitTask task = new BukkitRunnable() {
-            @Override
-            public void run() {
-                final PendingDelayedInterceptor current = pendingInterceptors.get(profile);
-                if (current != null && Objects.equals(current.interceptor(), interceptor)) {
-                    pendingInterceptors.remove(profile);
-                    interceptor.end();
-                }
+        final ScheduledTaskHandle task = schedulerProvider.runTaskForEntity(profile.getPlayer(), () -> {
+            final PendingDelayedInterceptor current = pendingInterceptors.get(profile);
+            if (current != null && Objects.equals(current.interceptor(), interceptor)) {
+                pendingInterceptors.remove(profile);
+                interceptor.end();
             }
-        }.runTaskLaterAsynchronously(plugin, delayTicks);
+        }, () -> { }, delayTicks);
 
         pendingInterceptors.put(profile, new PendingDelayedInterceptor(interceptor, task));
     }
@@ -129,7 +126,7 @@ public class ConversationInterceptorManager {
      * @param interceptor the interceptor
      * @param task        the scheduled task
      */
-    private record PendingDelayedInterceptor(Interceptor interceptor, BukkitTask task) {
+    private record PendingDelayedInterceptor(Interceptor interceptor, ScheduledTaskHandle task) {
 
     }
 }

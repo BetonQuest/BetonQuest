@@ -51,7 +51,7 @@ import org.betonquest.betonquest.quest.objective.tame.TameObjectiveFactory;
 import org.betonquest.betonquest.quest.objective.timer.TimerObjectiveFactory;
 import org.betonquest.betonquest.quest.objective.trade.TradeObjectiveFactory;
 import org.betonquest.betonquest.quest.objective.variable.VariableObjectiveFactory;
-import org.bukkit.plugin.Plugin;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 
 import java.util.Set;
 
@@ -71,7 +71,7 @@ public class ObjectiveTypeComponent extends AbstractCoreComponent {
     public Set<Class<?>> requires() {
         return Set.of(BetonQuestLoggerFactory.class, ProfileProvider.class,
                 Localizations.class, PlayerDataStorage.class,
-                ObjectiveTypeRegistry.class, ActionManager.class, ConditionManager.class, Plugin.class, NpcManager.class);
+                ObjectiveTypeRegistry.class, ActionManager.class, ConditionManager.class, SchedulerProvider.class, NpcManager.class);
     }
 
     @Override
@@ -83,24 +83,24 @@ public class ObjectiveTypeComponent extends AbstractCoreComponent {
         final ObjectiveTypeRegistry objectiveTypes = getDependency(ObjectiveTypeRegistry.class);
         final ActionManager actionManager = getDependency(ActionManager.class);
         final ConditionManager conditionManager = getDependency(ConditionManager.class);
-        final Plugin plugin = getDependency(Plugin.class);
+        final SchedulerProvider schedulerProvider = getDependency(SchedulerProvider.class);
         final NpcManager npcManager = getDependency(NpcManager.class);
 
         objectiveTypes.register("action", new ActionObjectiveFactory());
-        objectiveTypes.register("arrow", new ArrowShootObjectiveFactory(plugin));
+        objectiveTypes.register("arrow", new ArrowShootObjectiveFactory(schedulerProvider));
         objectiveTypes.register("block", new BlockObjectiveFactory(loggerFactory, localizations));
         objectiveTypes.register("breed", new BreedObjectiveFactory());
-        objectiveTypes.register("brew", new BrewObjectiveFactory(plugin, profileProvider));
+        objectiveTypes.register("brew", new BrewObjectiveFactory(schedulerProvider, profileProvider));
         objectiveTypes.register("chestput", new ChestPutObjectiveFactory(loggerFactory, localizations));
         objectiveTypes.register("command", new CommandObjectiveFactory(actionManager));
         objectiveTypes.register("consume", new ConsumeObjectiveFactory());
         objectiveTypes.register("craft", new CraftingObjectiveFactory());
-        objectiveTypes.register("damage", new DamageObjectiveFactory(plugin));
-        objectiveTypes.register("delay", new DelayObjectiveFactory());
-        objectiveTypes.register("die", new DieObjectiveFactory());
+        objectiveTypes.register("damage", new DamageObjectiveFactory(schedulerProvider));
+        objectiveTypes.register("delay", new DelayObjectiveFactory(schedulerProvider));
+        objectiveTypes.register("die", new DieObjectiveFactory(schedulerProvider));
         objectiveTypes.register("drop", new DropObjectiveFactory());
         objectiveTypes.register("enchant", new EnchantObjectiveFactory());
-        objectiveTypes.register("experience", new ExperienceObjectiveFactory(loggerFactory, localizations));
+        objectiveTypes.register("experience", new ExperienceObjectiveFactory(loggerFactory, localizations, schedulerProvider));
         objectiveTypes.register("fish", new FishObjectiveFactory());
         objectiveTypes.register("interact", new EntityInteractObjectiveFactory());
         objectiveTypes.register("kill", new KillPlayerObjectiveFactory(conditionManager));
@@ -110,8 +110,8 @@ public class ObjectiveTypeComponent extends AbstractCoreComponent {
         objectiveTypes.register("logout", new LogoutObjectiveFactory());
         objectiveTypes.register("mobkill", new MobKillObjectiveFactory());
         objectiveTypes.register("npcinteract", new NpcInteractObjectiveFactory());
-        objectiveTypes.register("npcrange", new NpcRangeObjectiveFactory(npcManager));
-        objectiveTypes.register("password", new PasswordObjectiveFactory(actionManager));
+        objectiveTypes.register("npcrange", new NpcRangeObjectiveFactory(npcManager, schedulerProvider));
+        objectiveTypes.register("password", new PasswordObjectiveFactory(actionManager, schedulerProvider));
         objectiveTypes.register("pickup", new PickupObjectiveFactory());
         objectiveTypes.register("point", new PointObjectiveFactory(dataStorage));
         objectiveTypes.register("ride", new RideObjectiveFactory());
@@ -121,7 +121,7 @@ public class ObjectiveTypeComponent extends AbstractCoreComponent {
         objectiveTypes.register("step", new StepObjectiveFactory());
         objectiveTypes.register("tag", new TagObjectiveFactory(dataStorage));
         objectiveTypes.register("tame", new TameObjectiveFactory());
-        objectiveTypes.register("timer", new TimerObjectiveFactory(actionManager));
+        objectiveTypes.register("timer", new TimerObjectiveFactory(actionManager, schedulerProvider));
         objectiveTypes.register("trade", new TradeObjectiveFactory());
         objectiveTypes.register("variable", new VariableObjectiveFactory());
         objectiveTypes.register("equip", new EquipItemObjectiveFactory());

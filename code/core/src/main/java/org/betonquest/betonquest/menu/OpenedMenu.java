@@ -8,6 +8,7 @@ import org.betonquest.betonquest.api.logger.BetonQuestLogger;
 import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.menu.event.MenuClickEvent;
 import org.betonquest.betonquest.menu.event.MenuCloseEvent;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -41,9 +42,9 @@ public class OpenedMenu implements Listener {
     private final BetonQuestLogger log;
 
     /**
-     * Bukkit manager to register listener and schedule tasks.
+     * The scheduler provider to schedule region-aware tasks.
      */
-    private final BukkitManager bukkitManager;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Online Profile the menu is opened for.
@@ -73,15 +74,17 @@ public class OpenedMenu implements Listener {
     /**
      * Create a new Opened Menu and opens it for the profile.
      *
-     * @param log           the custom {@link BetonQuestLogger} instance for this class
-     * @param bukkitManager the bukkit manager to register listener and schedule tasks
-     * @param onlineProfile the online profile to open the menu
-     * @param menu          the menu to open
+     * @param log               the custom {@link BetonQuestLogger} instance for this class
+     * @param bukkitManager     the bukkit manager to register listener
+     * @param onlineProfile     the online profile to open the menu
+     * @param menu              the menu to open
+     * @param schedulerProvider the scheduler provider to schedule region-aware tasks
      * @throws QuestException when the menu values cannot be resolved
      */
-    public OpenedMenu(final BetonQuestLogger log, final BukkitManager bukkitManager, final OnlineProfile onlineProfile, final Menu menu) throws QuestException {
+    public OpenedMenu(final BetonQuestLogger log, final BukkitManager bukkitManager, final OnlineProfile onlineProfile,
+                      final Menu menu, final SchedulerProvider schedulerProvider) throws QuestException {
         this.log = log;
-        this.bukkitManager = bukkitManager;
+        this.schedulerProvider = schedulerProvider;
         // If player already has an open menu we close it first
         final OpenedMenu current = getMenu(onlineProfile);
         if (current != null) {
@@ -240,7 +243,7 @@ public class OpenedMenu implements Listener {
             case SHIFT_LEFT:
             case LEFT:
             case MIDDLE:
-                Bukkit.getServer().getScheduler().runTask(bukkitManager.plugin(), () -> clickLogic(event, item));
+                schedulerProvider.runTaskForEntity(player, () -> clickLogic(event, item));
                 break;
             default:
                 break;

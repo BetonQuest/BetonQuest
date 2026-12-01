@@ -4,24 +4,28 @@ import io.lumine.mythic.bukkit.events.MythicMobDeathEvent;
 import io.lumine.mythic.bukkit.events.MythicMobDespawnEvent;
 import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.profile.ProfileProvider;
+import org.betonquest.betonquest.util.scheduler.ScheduledTaskHandle;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.bukkit.Location;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitTask;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Hides MythicMobs from the spawn event and NPCs.
  */
+@SuppressWarnings("PMD.TooManyMethods")
 public final class MythicHider implements Listener {
 
     /**
@@ -35,6 +39,11 @@ public final class MythicHider implements Listener {
     private final Plugin plugin;
 
     /**
+     * Scheduler to run the hide loop and teleports on.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * Mobs with a list of player uuids who are allowed to see them.
      */
     private final Map<Entity, Set<UUID>> mythicmobs;
@@ -42,20 +51,22 @@ public final class MythicHider implements Listener {
     /**
      * The currently active hide loop.
      */
-    @Nullable
-    private BukkitTask loop;
+    private ScheduledTaskHandle loop = ScheduledTaskHandle.noop();
 
     /**
      * Creates a new mythic mobs hider.
      *
-     * @param profileProvider the profile provider
-     * @param plugin          the plugin to start the loop
+     * @param profileProvider   the profile provider
+     * @param plugin            the plugin to hide entities with
+     * @param schedulerProvider the scheduler to run the hide loop and teleports with
      */
-    public MythicHider(final ProfileProvider profileProvider, final Plugin plugin) {
+    public MythicHider(final ProfileProvider profileProvider, final Plugin plugin,
+                       final SchedulerProvider schedulerProvider) {
         super();
         this.profileProvider = profileProvider;
         this.plugin = plugin;
-        mythicmobs = new HashMap<>();
+        this.schedulerProvider = schedulerProvider;
+        mythicmobs = new ConcurrentHashMap<>();
     }
 
     /**
@@ -68,10 +79,18 @@ public final class MythicHider implements Listener {
         if (updateInterval <= 0) {
             return;
         }
-        loop = plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
+        loop = schedulerProvider.runTaskTimer(() -> {
             for (final OnlineProfile onlineProfile : profileProvider.getOnlineProfiles()) {
-                for (final Entity mob : mythicmobs.keySet()) {
-                    applyVisibility(onlineProfile, mob);
+                final Player player = onlineProfile.getPlayer();
+                final Runnable hideMobs = () -> {
+                    for (final Entity mob : mythicmobs.keySet()) {
+                        applyVisibility(onlineProfile, mob);
+                    }
+                };
+                if (schedulerProvider.isOwnedByCurrentRegion(player)) {
+                    hideMobs.run();
+                } else {
+                    schedulerProvider.runTaskForEntity(player, hideMobs);
                 }
             }
         }, 0, updateInterval);
@@ -81,10 +100,18 @@ public final class MythicHider implements Listener {
      * Stops the NPCHider, cleaning up all runnables.
      */
     public void stop() {
-        if (loop != null) {
-            loop.cancel();
-            loop = null;
-        }
+        loop.cancel();
+        loop = ScheduledTaskHandle.noop();
+    }
+
+    /**
+     * Teleports a MythicMob asynchronously where supported.
+     *
+     * @param entity   the entity to teleport
+     * @param location the target location
+     */
+    public void teleport(final Entity entity, final Location location) {
+        schedulerProvider.teleportAsync(entity, location, PlayerTeleportEvent.TeleportCause.PLUGIN);
     }
 
     /**

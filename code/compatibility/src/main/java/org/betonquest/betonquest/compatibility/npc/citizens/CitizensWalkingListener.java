@@ -8,11 +8,10 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.betonquest.betonquest.api.bukkit.event.PlayerConversationEndEvent;
 import org.betonquest.betonquest.api.bukkit.event.PlayerConversationStartEvent;
 import org.betonquest.betonquest.api.quest.npc.NpcConversation;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -28,9 +27,9 @@ public class CitizensWalkingListener implements Listener {
     public final NPCRegistry registry;
 
     /**
-     * Plugin to start tasks.
+     * Scheduler to run the navigation updates on.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Map of NPCs which are currently in walking, and their locations to walk to.
@@ -40,12 +39,20 @@ public class CitizensWalkingListener implements Listener {
     /**
      * Creates new listener which prevents Citizens NPCs from walking around when in conversation.
      *
-     * @param plugin   the plugin to start tasks
-     * @param registry the registry of NPCs to use
+     * @param schedulerProvider the scheduler to run the navigation updates on
+     * @param registry          the registry of NPCs to use
      */
-    public CitizensWalkingListener(final Plugin plugin, final NPCRegistry registry) {
-        this.plugin = plugin;
+    public CitizensWalkingListener(final SchedulerProvider schedulerProvider, final NPCRegistry registry) {
+        this.schedulerProvider = schedulerProvider;
         this.registry = registry;
+    }
+
+    private void scheduleForNpc(final NPC npc, final Runnable task) {
+        if (npc.getEntity() == null) {
+            schedulerProvider.runTaskForLocation(npc.getStoredLocation(), task);
+        } else {
+            schedulerProvider.runTaskForEntity(npc.getEntity(), task);
+        }
     }
 
     /**
@@ -59,25 +66,21 @@ public class CitizensWalkingListener implements Listener {
         if (event.getConversation() instanceof final NpcConversation<?> npcConv
                 && npcConv.getNPC().getOriginal() instanceof final NPC npc
                 && npc.getOwningRegistry().equals(registry)) {
-            new BukkitRunnable() {
-
-                @Override
-                public void run() {
-                    if (npcs.containsKey(npc)) {
-                        npcs.computeIfPresent(npc, (k, pair) -> Pair.of(pair.getKey() + 1, pair.getValue()));
-                    } else {
-                        final Navigator nav = npc.getNavigator();
-                        if (nav.isNavigating()) {
-                            npcs.put(npc, Pair.of(1, nav.getTargetAsLocation()));
-                            nav.setPaused(true);
-                            nav.cancelNavigation();
-                            nav.setTarget(npc.getEntity().getLocation());
-                            nav.setPaused(true);
-                            nav.cancelNavigation();
-                        }
+            scheduleForNpc(npc, () -> {
+                if (npcs.containsKey(npc)) {
+                    npcs.computeIfPresent(npc, (k, pair) -> Pair.of(pair.getKey() + 1, pair.getValue()));
+                } else {
+                    final Navigator nav = npc.getNavigator();
+                    if (nav.isNavigating()) {
+                        npcs.put(npc, Pair.of(1, nav.getTargetAsLocation()));
+                        nav.setPaused(true);
+                        nav.cancelNavigation();
+                        nav.setTarget(npc.getEntity().getLocation());
+                        nav.setPaused(true);
+                        nav.cancelNavigation();
                     }
                 }
-            }.runTask(plugin);
+            });
         }
     }
 
@@ -91,29 +94,25 @@ public class CitizensWalkingListener implements Listener {
         if (event.getConversation() instanceof final NpcConversation<?> npcConv
                 && npcConv.getNPC().getOriginal() instanceof final NPC npc
                 && npc.getOwningRegistry().equals(registry)) {
-            new BukkitRunnable() {
-
-                @Override
-                public void run() {
-                    if (!npcs.containsKey(npc)) {
-                        return;
-                    }
-                    final Pair<Integer, Location> pair = npcs.get(npc);
-                    final int conversationsAmount = pair.getKey() - 1;
-                    if (conversationsAmount != 0) {
-                        npcs.put(npc, Pair.of(conversationsAmount, pair.getValue()));
-                        return;
-                    }
-                    npcs.remove(npc);
-                    if (npc.isSpawned()) {
-                        final Navigator nav = npc.getNavigator();
-                        nav.setPaused(false);
-                        nav.setTarget(pair.getValue());
-                    } else {
-                        npc.spawn(pair.getValue(), SpawnReason.PLUGIN);
-                    }
+            scheduleForNpc(npc, () -> {
+                if (!npcs.containsKey(npc)) {
+                    return;
                 }
-            }.runTask(plugin);
+                final Pair<Integer, Location> pair = npcs.get(npc);
+                final int conversationsAmount = pair.getKey() - 1;
+                if (conversationsAmount != 0) {
+                    npcs.put(npc, Pair.of(conversationsAmount, pair.getValue()));
+                    return;
+                }
+                npcs.remove(npc);
+                if (npc.isSpawned()) {
+                    final Navigator nav = npc.getNavigator();
+                    nav.setPaused(false);
+                    nav.setTarget(pair.getValue());
+                } else {
+                    npc.spawn(pair.getValue(), SpawnReason.PLUGIN);
+                }
+            });
         }
     }
 

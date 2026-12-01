@@ -30,6 +30,7 @@ import org.betonquest.betonquest.conversation.menu.input.ConversationSession;
 import org.betonquest.betonquest.kernel.registry.feature.ConversationIORegistry;
 import org.betonquest.betonquest.kernel.registry.feature.InterceptorRegistry;
 import org.betonquest.betonquest.lib.version.MinecraftVersion;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
@@ -71,15 +72,18 @@ public class PacketEventsIntegrator implements Integration {
 
         final TriFunction<Player, ConversationAction, Boolean, ConversationSession> inputFunction = (player, control, setSpeed) ->
                 new FakeArmorStandPassengerController(plugin, packetEventsAPI, player, control, setSpeed);
+        final SchedulerProvider schedulerProvider = componentLoader.get(SchedulerProvider.class);
         componentLoader.get(ConversationIORegistry.class).register("packetevents",
-                new MenuConvIOFactory(api.loggerFactory(), pluginConfig, plugin, api.localizations(), inputFunction, componentLoader.get(TextParser.class),
+                new MenuConvIOFactory(api.loggerFactory(), pluginConfig, plugin, schedulerProvider,
+                        api.localizations(), inputFunction, componentLoader.get(TextParser.class),
                         api.fonts(), componentLoader.get(ConversationColors.class)));
 
         final boolean displayHistory = pluginConfig.getBoolean("conversation.interceptor.display_history");
         final ChatHistory chatHistory = displayHistory ? getPacketChatHistory(packetEventsAPI, api.bukkit()) : new NoneChatHistory();
         componentLoader.get(InterceptorRegistry.class).register("packetevents", new PacketEventsInterceptorFactory(packetEventsAPI, chatHistory));
 
-        api.actions().registry().register("freeze", new FreezeActionFactory(plugin, packetEventsAPI));
+        api.actions().registry().register("freeze", new FreezeActionFactory(plugin, packetEventsAPI,
+                componentLoader.get(SchedulerProvider.class)));
     }
 
     private PacketChatHistory getPacketChatHistory(final PacketEventsAPI<?> packetEventsAPI, final BukkitManager bukkitManager) {

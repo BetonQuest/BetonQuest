@@ -1,6 +1,7 @@
 package org.betonquest.betonquest.logger.handler.history;
 
 import org.betonquest.betonquest.util.scheduler.BukkitSchedulerMock;
+import org.betonquest.betonquest.util.scheduler.BukkitSchedulerProvider;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -47,7 +48,7 @@ class BukkitSchedulerCleaningLogQueueTest {
     void scheduler_clears_old_records() {
         try (BukkitSchedulerMock scheduler = new BukkitSchedulerMock()) {
             final BukkitSchedulerCleaningLogQueue logQueue = new BukkitSchedulerCleaningLogQueue(nowSource, validFor);
-            logQueue.runCleanupTimerAsynchronously(scheduler, plugin, 20, 20);
+            logQueue.runCleanupTimerAsynchronously(new BukkitSchedulerProvider(plugin, scheduler), 20, 20);
             final LogRecord record = new LogRecord(Level.INFO, "old log record");
             record.setInstant(now.minus(validFor).minus(1, ChronoUnit.MINUTES));
             logQueue.push(record);
@@ -61,7 +62,7 @@ class BukkitSchedulerCleaningLogQueueTest {
     void scheduler_keeps_recent_records() {
         try (BukkitSchedulerMock scheduler = new BukkitSchedulerMock()) {
             final BukkitSchedulerCleaningLogQueue logQueue = new BukkitSchedulerCleaningLogQueue(nowSource, validFor);
-            logQueue.runCleanupTimerAsynchronously(scheduler, plugin, 20, 20);
+            logQueue.runCleanupTimerAsynchronously(new BukkitSchedulerProvider(plugin, scheduler), 20, 20);
             final LogRecord record = new LogRecord(Level.INFO, "recent log record");
             record.setInstant(now.minus(validFor));
             logQueue.push(record);

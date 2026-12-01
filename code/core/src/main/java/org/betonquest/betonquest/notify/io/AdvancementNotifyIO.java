@@ -12,20 +12,19 @@ import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.service.placeholder.PlaceholderManager;
 import org.betonquest.betonquest.lib.version.MinecraftVersion;
 import org.betonquest.betonquest.notify.NotifyIO;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.advancement.Advancement;
 import org.bukkit.advancement.AdvancementProgress;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.Future;
 
 /**
  * Displays the message as advancement.
@@ -34,9 +33,9 @@ import java.util.concurrent.Future;
 public class AdvancementNotifyIO extends NotifyIO {
 
     /**
-     * Plugin to start tasks.
+     * Scheduler provider to start tasks.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Advancement frame.
@@ -51,15 +50,17 @@ public class AdvancementNotifyIO extends NotifyIO {
     /**
      * Create a new Advancement Notify IO.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
-     * @param pack         the source pack to resolve placeholders
-     * @param data         the customization data for notifications
-     * @param plugin       the plugin to start tasks
+     * @param placeholders      the {@link PlaceholderManager} to create and resolve placeholders
+     * @param pack              the source pack to resolve placeholders
+     * @param data              the customization data for notifications
+     * @param schedulerProvider the scheduler provider to start tasks
      * @throws QuestException when data could not be parsed
      */
-    public AdvancementNotifyIO(final PlaceholderManager placeholders, @Nullable final QuestPackage pack, final Map<String, String> data, final Plugin plugin) throws QuestException {
+    public AdvancementNotifyIO(final PlaceholderManager placeholders, @Nullable final QuestPackage pack,
+                               final Map<String, String> data,
+                               final SchedulerProvider schedulerProvider) throws QuestException {
         super(placeholders, pack, data);
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         frame = data.getOrDefault("frame", "challenge").toLowerCase(Locale.ROOT);
         icon = data.getOrDefault("icon", "minecraft:map").toLowerCase(Locale.ROOT);
     }
@@ -68,17 +69,15 @@ public class AdvancementNotifyIO extends NotifyIO {
         final UUID uuid = UUID.randomUUID();
         final NamespacedKey rootKey = new NamespacedKey("betonquest", "notify/" + uuid + "-root");
         final NamespacedKey key = new NamespacedKey("betonquest", "notify/" + uuid + "-message");
-        loadAdvancementSync(message, rootKey, key);
+        final Player player = onlineProfile.getPlayer();
+        loadAdvancementSync(message, rootKey, key, player);
 
-        Bukkit.getScheduler().runTask(plugin, run -> grant(key, onlineProfile.getPlayer()));
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                revoke(key, onlineProfile.getPlayer());
-                remove(key);
-                remove(rootKey);
-            }
-        }.runTaskLater(plugin, 10);
+        schedulerProvider.runTaskForEntity(player, () -> grant(key, player));
+        schedulerProvider.runTaskForEntity(player, () -> {
+            revoke(key, player);
+            remove(key);
+            remove(rootKey);
+        }, () -> { }, 10);
     }
 
     @Override
@@ -98,12 +97,13 @@ public class AdvancementNotifyIO extends NotifyIO {
         }
     }
 
-    private void loadAdvancementSync(final JsonElement message, final NamespacedKey rootKey, final NamespacedKey key) throws QuestException {
-        if (plugin.getServer().isPrimaryThread()) {
+    private void loadAdvancementSync(final JsonElement message, final NamespacedKey rootKey, final NamespacedKey key,
+                                     final Player player) throws QuestException {
+        if (schedulerProvider.isOwnedByCurrentRegion(player)) {
             loadAdvancement(message, rootKey, key);
             return;
         }
-        final Future<QuestException> future = plugin.getServer().getScheduler().callSyncMethod(plugin, () -> {
+        final CompletableFuture<QuestException> future = schedulerProvider.callSyncForEntity(player, () -> {
             try {
                 loadAdvancement(message, rootKey, key);
                 return null;
@@ -123,12 +123,7 @@ public class AdvancementNotifyIO extends NotifyIO {
 
     @SuppressWarnings("deprecation")
     private void remove(final NamespacedKey key) {
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                Bukkit.getUnsafe().removeAdvancement(key);
-            }
-        }.runTask(plugin);
+        schedulerProvider.runTask(() -> Bukkit.getUnsafe().removeAdvancement(key));
     }
 
     private void grant(final NamespacedKey key, final Player player) {

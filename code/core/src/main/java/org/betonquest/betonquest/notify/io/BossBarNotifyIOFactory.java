@@ -5,7 +5,7 @@ import org.betonquest.betonquest.api.config.quest.QuestPackage;
 import org.betonquest.betonquest.api.service.placeholder.PlaceholderManager;
 import org.betonquest.betonquest.notify.NotifyIO;
 import org.betonquest.betonquest.notify.NotifyIOFactory;
-import org.bukkit.plugin.Plugin;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -21,23 +21,24 @@ public class BossBarNotifyIOFactory implements NotifyIOFactory {
     private final PlaceholderManager placeholders;
 
     /**
-     * Plugin to start tasks.
+     * Scheduler provider to start tasks.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Create a new Factory.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
-     * @param plugin       the plugin to start tasks
+     * @param placeholders      the {@link PlaceholderManager} to create and resolve placeholders
+     * @param schedulerProvider the scheduler provider to start tasks
      */
-    public BossBarNotifyIOFactory(final PlaceholderManager placeholders, final Plugin plugin) {
+    public BossBarNotifyIOFactory(final PlaceholderManager placeholders, final SchedulerProvider schedulerProvider) {
         this.placeholders = placeholders;
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
-    public NotifyIO create(@Nullable final QuestPackage pack, final Map<String, String> categoryData) throws QuestException {
-        return new BossBarNotifyIO(placeholders, pack, categoryData, plugin);
+    public NotifyIO create(@Nullable final QuestPackage pack,
+                           final Map<String, String> categoryData) throws QuestException {
+        return new BossBarNotifyIO(placeholders, pack, categoryData, schedulerProvider);
     }
 }

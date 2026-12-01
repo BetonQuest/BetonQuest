@@ -15,6 +15,7 @@ import org.betonquest.betonquest.api.quest.action.PlayerlessActionFactory;
 import org.betonquest.betonquest.api.service.action.ActionManager;
 import org.betonquest.betonquest.api.service.condition.ConditionManager;
 import org.betonquest.betonquest.lib.argument.type.TimeUnit;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 
@@ -32,6 +33,11 @@ public class FolderActionFactory implements PlayerActionFactory, PlayerlessActio
      * The plugin instance.
      */
     private final Plugin plugin;
+
+    /**
+     * The scheduler provider to schedule the actions with.
+     */
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Logger factory to create a logger for the actions.
@@ -56,15 +62,18 @@ public class FolderActionFactory implements PlayerActionFactory, PlayerlessActio
     /**
      * Create a new folder action factory.
      *
-     * @param plugin           the plugin instance
-     * @param loggerFactory    the logger factory to create a logger for the actions
-     * @param pluginManager    the plugin manager to register the quit listener
-     * @param actionManager    the action manager
-     * @param conditionManager the condition manager
+     * @param plugin            the plugin instance
+     * @param schedulerProvider the scheduler provider to schedule the actions with
+     * @param loggerFactory     the logger factory to create a logger for the actions
+     * @param pluginManager     the plugin manager to register the quit listener
+     * @param actionManager     the action manager
+     * @param conditionManager  the condition manager
      */
-    public FolderActionFactory(final Plugin plugin, final BetonQuestLoggerFactory loggerFactory,
-                               final PluginManager pluginManager, final ActionManager actionManager, final ConditionManager conditionManager) {
+    public FolderActionFactory(final Plugin plugin, final SchedulerProvider schedulerProvider,
+                               final BetonQuestLoggerFactory loggerFactory, final PluginManager pluginManager,
+                               final ActionManager actionManager, final ConditionManager conditionManager) {
         this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.loggerFactory = loggerFactory;
         this.pluginManager = pluginManager;
         this.actionManager = actionManager;
@@ -90,7 +99,7 @@ public class FolderActionFactory implements PlayerActionFactory, PlayerlessActio
         final FlagArgument<Boolean> cancelOnLogout = instruction.bool().getFlag("cancelOnLogout", true);
         final Argument<List<ConditionIdentifier>> cancelConditions = instruction.identifier(ConditionIdentifier.class)
                 .list().get("cancelConditions", Collections.emptyList());
-        return new NullableActionAdapter(new FolderAction(plugin, loggerFactory.create(FolderAction.class), pluginManager,
+        return new NullableActionAdapter(new FolderAction(plugin, schedulerProvider, loggerFactory.create(FolderAction.class), pluginManager,
                 actionManager, conditionManager, actions, new Random(), delay, period, random, timeUnit, cancelOnLogout, cancelConditions));
     }
 

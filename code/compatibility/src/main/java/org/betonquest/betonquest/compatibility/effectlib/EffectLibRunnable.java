@@ -10,11 +10,13 @@ import org.betonquest.betonquest.api.profile.ProfileProvider;
 import org.betonquest.betonquest.api.quest.npc.Npc;
 import org.betonquest.betonquest.api.service.condition.ConditionManager;
 import org.betonquest.betonquest.api.service.npc.NpcManager;
+import org.betonquest.betonquest.util.scheduler.ScheduledTaskHandle;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
+import org.jetbrains.annotations.Nullable;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -23,9 +25,9 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * A {@link BukkitRunnable} that shows an EffectLib effect to all players that meet the required conditions.
+ * A {@link Runnable} that shows an EffectLib effect to all players that meet the required conditions.
  */
-public class EffectLibRunnable extends BukkitRunnable {
+public class EffectLibRunnable implements Runnable {
 
     /**
      * Custom {@link BetonQuestLogger} instance for this class.
@@ -73,6 +75,17 @@ public class EffectLibRunnable extends BukkitRunnable {
     private int lastConditionCheckTick;
 
     /**
+     * Handle of the task showing this effect.
+     */
+    private ScheduledTaskHandle handle = ScheduledTaskHandle.noop();
+
+    /**
+     * Scheduler used to dispatch effect starts to the owning region.
+     */
+    @Nullable
+    private SchedulerProvider schedulerProvider;
+
+    /**
      * Constructs this runnable with the given effect.
      *
      * @param log                 the logger that will be used for logging
@@ -86,7 +99,6 @@ public class EffectLibRunnable extends BukkitRunnable {
     public EffectLibRunnable(final BetonQuestLogger log, final ProfileProvider profileProvider,
                              final EffectManager manager, final EffectConfiguration effectConfiguration,
                              final NpcManager npcManager, final ConditionManager conditionManager) throws QuestException {
-        super();
         this.log = log;
         this.profileProvider = profileProvider;
         this.manager = manager;
@@ -97,13 +109,36 @@ public class EffectLibRunnable extends BukkitRunnable {
         this.conditionCheckInterval = effectConfiguration.conditionCheckInterval().getValue(null).intValue();
     }
 
+    /**
+     * Starts showing this effect repeatedly.
+     *
+     * @param schedulerProvider the scheduler to run the effect on
+     * @param delayTicks        the delay before the first run in ticks
+     * @param periodTicks       the period between runs in ticks
+     */
+    public void start(final SchedulerProvider schedulerProvider, final long delayTicks, final long periodTicks) {
+        this.schedulerProvider = schedulerProvider;
+        handle = schedulerProvider.runTaskTimer(this, delayTicks, periodTicks);
+    }
+
+    /**
+     * Stops showing this effect.
+     */
+    public void cancel() {
+        handle.cancel();
+    }
+
     @Override
     public void run() {
+        final SchedulerProvider scheduler = schedulerProvider;
+        if (scheduler == null) {
+            return;
+        }
         if (Bukkit.getCurrentTick() - lastConditionCheckTick >= conditionCheckInterval) {
             activeProfiles = checkActiveEffects();
             lastConditionCheckTick = Bukkit.getCurrentTick();
         }
-        activateEffects(activeProfiles);
+        activateEffects(activeProfiles, scheduler);
     }
 
     private List<OnlineProfile> checkActiveEffects() {
@@ -121,12 +156,12 @@ public class EffectLibRunnable extends BukkitRunnable {
         return activePlayerEffects;
     }
 
-    private void activateEffects(final List<OnlineProfile> activePlayers) {
+    private void activateEffects(final List<OnlineProfile> activePlayers, final SchedulerProvider scheduler) {
         for (final OnlineProfile currentPlayer : activePlayers) {
             try {
                 final String effectClass = effectConfiguration.effectClass().getValue(currentPlayer);
-                runNPCEffects(effectClass, currentPlayer);
-                runLocationEffects(effectClass, currentPlayer);
+                runNPCEffects(effectClass, currentPlayer, scheduler);
+                runLocationEffects(effectClass, currentPlayer, scheduler);
             } catch (final QuestException e) {
                 log.warn("Could not resolve effectClass for effectlib effect '%s': %s".formatted(
                         effectConfiguration.settings().getName(), e.getMessage()), e);
@@ -134,7 +169,8 @@ public class EffectLibRunnable extends BukkitRunnable {
         }
     }
 
-    private void runNPCEffects(final String effectClass, final OnlineProfile profile) {
+    private void runNPCEffects(final String effectClass, final OnlineProfile profile,
+                               final SchedulerProvider scheduler) {
         final List<NpcIdentifier> identifiers;
         try {
             identifiers = effectConfiguration.npcs().getValue(profile);
@@ -142,6 +178,8 @@ public class EffectLibRunnable extends BukkitRunnable {
             log.warn("Could not resolve npcs for effectlib effect '%s': %s".formatted(effectClass, e.getMessage()), e);
             return;
         }
+        final Player player = profile.getPlayer();
+        final List<Runnable> starts = new ArrayList<>();
         for (final NpcIdentifier npcId : identifiers) {
             if (npcManager.isHidden(npcId, profile)) {
                 continue;
@@ -154,11 +192,21 @@ public class EffectLibRunnable extends BukkitRunnable {
                         exception);
                 continue;
             }
-            runForNPC(effectClass, profile, npcId, npcs);
+            collectNPCStarts(effectClass, player, npcId, npcs, starts);
+        }
+        if (starts.isEmpty()) {
+            return;
+        }
+        final Runnable batch = () -> starts.forEach(Runnable::run);
+        if (scheduler.isOwnedByCurrentRegion(player)) {
+            batch.run();
+        } else {
+            scheduler.runTaskForEntity(player, batch);
         }
     }
 
-    private void runForNPC(final String effectClass, final OnlineProfile profile, final NpcIdentifier npcId, final Set<Npc<?>> npcs) {
+    private void collectNPCStarts(final String effectClass, final Player player, final NpcIdentifier npcId,
+                                  final Set<Npc<?>> npcs, final List<Runnable> starts) {
         for (final Npc<?> npc : npcs) {
             if (!npc.isSpawned()) {
                 continue;
@@ -168,21 +216,28 @@ public class EffectLibRunnable extends BukkitRunnable {
                 log.debug(npcId.getPackage(), "Spawned Npc '%s' has no location in effects.".formatted(npcId));
                 continue;
             }
-            final Player player = profile.getPlayer();
 
             if (!location.get().getWorld().equals(player.getWorld())) {
                 continue;
             }
 
-            manager.start(effectClass, effectConfiguration.settings(), new NpcDynamicLocation(npc),
-                    new DynamicLocation(null, null), (ConfigurationSection) null, player);
+            starts.add(() -> manager.start(effectClass, effectConfiguration.settings(), new NpcDynamicLocation(npc),
+                    new DynamicLocation(null, null), (ConfigurationSection) null, player));
         }
     }
 
-    private void runLocationEffects(final String effectClass, final OnlineProfile profile) {
+    private void runLocationEffects(final String effectClass, final OnlineProfile profile,
+                                    final SchedulerProvider scheduler) {
         try {
+            final Player player = profile.getPlayer();
             for (final Location location : effectConfiguration.locations().getValue(profile)) {
-                manager.start(effectClass, effectConfiguration.settings(), location, profile.getPlayer());
+                final Runnable start = () -> manager.start(effectClass, effectConfiguration.settings(),
+                        location, player);
+                if (scheduler.isOwnedByCurrentRegion(location)) {
+                    start.run();
+                } else {
+                    scheduler.runTaskForLocation(location, start);
+                }
             }
         } catch (final QuestException e) {
             log.warn("Could not resolve locations for effectlib effect '%s': %s".formatted(effectClass, e.getMessage()), e);

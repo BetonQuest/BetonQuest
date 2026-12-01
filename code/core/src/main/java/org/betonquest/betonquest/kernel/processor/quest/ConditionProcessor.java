@@ -4,6 +4,7 @@ import org.betonquest.betonquest.api.QuestException;
 import org.betonquest.betonquest.api.identifier.ConditionIdentifier;
 import org.betonquest.betonquest.api.identifier.IdentifierFactory;
 import org.betonquest.betonquest.api.logger.BetonQuestLogger;
+import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.quest.condition.NullableConditionAdapter;
 import org.betonquest.betonquest.api.service.condition.ConditionManager;
@@ -14,9 +15,8 @@ import org.betonquest.betonquest.kernel.processor.TypedQuestProcessor;
 import org.betonquest.betonquest.kernel.processor.adapter.ConditionAdapter;
 import org.betonquest.betonquest.kernel.registry.quest.ConditionTypeRegistry;
 import org.betonquest.betonquest.quest.condition.logik.ConjunctionCondition;
-import org.bukkit.Bukkit;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitScheduler;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -25,6 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
@@ -38,14 +39,9 @@ import java.util.stream.Stream;
 public class ConditionProcessor extends TypedQuestProcessor<ConditionIdentifier, ConditionAdapter> implements ConditionManager {
 
     /**
-     * The Bukkit scheduler to run sync tasks.
+     * The scheduler provider to run sync tasks.
      */
-    private final BukkitScheduler scheduler;
-
-    /**
-     * The plugin instance.
-     */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Factory to create section conditions for configuration sections.
@@ -57,18 +53,16 @@ public class ConditionProcessor extends TypedQuestProcessor<ConditionIdentifier,
      *
      * @param log                        the custom logger for this class
      * @param conditionTypes             the available condition types
-     * @param scheduler                  the bukkit scheduler to run sync tasks
+     * @param schedulerProvider          the scheduler provider to run sync tasks
      * @param conditionIdentifierFactory the factory to create condition identifiers
-     * @param plugin                     the plugin instance
      * @param instructionApi             the instruction api
      */
     public ConditionProcessor(final BetonQuestLogger log,
-                              final ConditionTypeRegistry conditionTypes, final BukkitScheduler scheduler,
-                              final IdentifierFactory<ConditionIdentifier> conditionIdentifierFactory, final Plugin plugin,
+                              final ConditionTypeRegistry conditionTypes, final SchedulerProvider schedulerProvider,
+                              final IdentifierFactory<ConditionIdentifier> conditionIdentifierFactory,
                               final Instructions instructionApi) {
         super(log, conditionTypes, conditionIdentifierFactory, instructionApi, "Condition", "conditions");
-        this.scheduler = scheduler;
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.sectionFactory = identifier -> {
             final List<ConditionIdentifier> identifiers = IdentifierUtil.subsectionIdentifiers(identifierFactory, identifier);
             final NullableConditionAdapter adapter = new NullableConditionAdapter(new ConjunctionCondition(profile -> identifiers, this));
@@ -94,8 +88,9 @@ public class ConditionProcessor extends TypedQuestProcessor<ConditionIdentifier,
         final Function<Stream<ConditionIdentifier>, Boolean> allOrAnyMatch = matchAll
                 ? stream -> stream.allMatch(id -> test(profile, id))
                 : stream -> stream.anyMatch(id -> test(profile, id));
+        final Player player = getPlayer(profile);
 
-        if (Bukkit.isPrimaryThread()) {
+        if (isCorrectThread(player)) {
             return allOrAnyMatch.apply(conditionIDs.stream());
         }
 
@@ -107,8 +102,9 @@ public class ConditionProcessor extends TypedQuestProcessor<ConditionIdentifier,
             (syncAsync ? syncList : asyncList).add(id);
         });
 
+        final Callable<Boolean> syncTask = () -> allOrAnyMatch.apply(syncList.stream());
         final Future<Boolean> syncFuture = syncList.isEmpty() ? CompletableFuture.completedFuture(matchAll)
-                : scheduler.callSyncMethod(plugin, () -> allOrAnyMatch.apply(syncList.stream()));
+                : (player == null ? schedulerProvider.callSync(syncTask) : schedulerProvider.callSyncForEntity(player, syncTask));
         final boolean asyncResult = allOrAnyMatch.apply(asyncList.stream());
 
         try {
@@ -141,15 +137,19 @@ public class ConditionProcessor extends TypedQuestProcessor<ConditionIdentifier,
                     "Cannot check player-dependent condition '%s' without a player, returning false.".formatted(conditionID));
             return false;
         }
-        if (condition.isPrimaryThreadEnforced() && !Bukkit.isPrimaryThread()) {
-            return checkOutcomeSync(profile, conditionID, condition);
+        final Player player = getPlayer(profile);
+        if (condition.isPrimaryThreadEnforced() && !isCorrectThread(player)) {
+            return checkOutcomeSync(profile, conditionID, condition, player);
         }
         return checkOutcome(profile, conditionID, condition);
     }
 
-    private boolean checkOutcomeSync(@Nullable final Profile profile, final ConditionIdentifier conditionID, final ConditionAdapter condition) {
+    private boolean checkOutcomeSync(@Nullable final Profile profile, final ConditionIdentifier conditionID, final ConditionAdapter condition,
+                                     @Nullable final Player player) {
         try {
-            return scheduler.callSyncMethod(plugin, () -> checkOutcome(profile, conditionID, condition)).get();
+            final Callable<Boolean> callable = () -> checkOutcome(profile, conditionID, condition);
+            return (player == null ? schedulerProvider.callSync(callable)
+                    : schedulerProvider.callSyncForEntity(player, callable)).get();
         } catch (final InterruptedException | ExecutionException e) {
             log.reportException(conditionID.getPackage(), e);
             return false;
@@ -184,12 +184,14 @@ public class ConditionProcessor extends TypedQuestProcessor<ConditionIdentifier,
             }
             (adapter.isPrimaryThreadEnforced() ? sync : async).put(identifier, adapter);
         }
-        if (Bukkit.isPrimaryThread()) {
+        final Player player = getPlayer(profile);
+        if (isCorrectThread(player)) {
             sync.putAll(async);
             return testStrategy(profile, sync, testStrategy, 0).result().orElse(false);
         }
+        final Callable<Result> syncTask = () -> testStrategy(profile, sync, testStrategy, async.size());
         final Future<Result> syncFuture = sync.isEmpty() ? CompletableFuture.completedFuture(new Result(Optional.empty()))
-                : scheduler.callSyncMethod(plugin, () -> testStrategy(profile, sync, testStrategy, async.size()));
+                : (player == null ? schedulerProvider.callSync(syncTask) : schedulerProvider.callSyncForEntity(player, syncTask));
         final Result asyncResult = testStrategy(profile, async, testStrategy, sync.size());
 
         if (asyncResult.result().isPresent()) {
@@ -238,5 +240,14 @@ public class ConditionProcessor extends TypedQuestProcessor<ConditionIdentifier,
         private Result(final Optional<Boolean> result) {
             this(0, 0, result);
         }
+    }
+
+    @Nullable
+    private static Player getPlayer(@Nullable final Profile profile) {
+        return profile == null ? null : profile.getOnlineProfile().map(OnlineProfile::getPlayer).orElse(null);
+    }
+
+    private boolean isCorrectThread(@Nullable final Player player) {
+        return player == null ? schedulerProvider.isPrimaryThread() : schedulerProvider.isOwnedByCurrentRegion(player);
     }
 }

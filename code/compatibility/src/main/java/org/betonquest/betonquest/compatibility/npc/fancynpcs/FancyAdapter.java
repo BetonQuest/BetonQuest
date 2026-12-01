@@ -2,10 +2,9 @@ package org.betonquest.betonquest.compatibility.npc.fancynpcs;
 
 import de.oliver.fancynpcs.api.Npc;
 import org.betonquest.betonquest.api.profile.OnlineProfile;
-import org.bukkit.Bukkit;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
 
 import java.util.Optional;
 
@@ -15,9 +14,9 @@ import java.util.Optional;
 public class FancyAdapter implements org.betonquest.betonquest.api.quest.npc.Npc<Npc> {
 
     /**
-     * The plugin instance to run tasks on.
+     * The scheduler to run visibility updates on.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * The FancyNpcs NPC instance.
@@ -27,11 +26,11 @@ public class FancyAdapter implements org.betonquest.betonquest.api.quest.npc.Npc
     /**
      * Create a new FancyNpcs NPC Adapter.
      *
-     * @param plugin the plugin instance to run tasks on
-     * @param npc    the FancyNpcs NPC instance
+     * @param schedulerProvider the scheduler to run visibility updates with
+     * @param npc               the FancyNpcs NPC instance
      */
-    public FancyAdapter(final Plugin plugin, final Npc npc) {
-        this.plugin = plugin;
+    public FancyAdapter(final SchedulerProvider schedulerProvider, final Npc npc) {
+        this.schedulerProvider = schedulerProvider;
         this.npc = npc;
     }
 
@@ -56,7 +55,7 @@ public class FancyAdapter implements org.betonquest.betonquest.api.quest.npc.Npc
 
     @Override
     public void show(final OnlineProfile onlineProfile) {
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        schedulerProvider.runTaskAsync(() -> {
             final Player player = onlineProfile.getPlayer();
             final Boolean isVisible = npc.getIsVisibleForPlayer().get(player.getUniqueId());
             if (isVisible == null || !isVisible) {
@@ -67,7 +66,7 @@ public class FancyAdapter implements org.betonquest.betonquest.api.quest.npc.Npc
 
     @Override
     public void hide(final OnlineProfile onlineProfile) {
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        schedulerProvider.runTaskAsync(() -> {
             final Player player = onlineProfile.getPlayer();
             final Boolean isVisible = npc.getIsVisibleForPlayer().get(player.getUniqueId());
             if (isVisible == null || isVisible) {

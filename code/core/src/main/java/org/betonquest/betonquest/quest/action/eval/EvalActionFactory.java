@@ -9,8 +9,7 @@ import org.betonquest.betonquest.api.quest.action.PlayerlessAction;
 import org.betonquest.betonquest.api.quest.action.PlayerlessActionFactory;
 import org.betonquest.betonquest.api.service.instruction.Instructions;
 import org.betonquest.betonquest.kernel.registry.quest.ActionTypeRegistry;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitScheduler;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 
 /**
  * A factory for creating Eval actions.
@@ -28,28 +27,22 @@ public class EvalActionFactory implements PlayerActionFactory, PlayerlessActionF
     private final ActionTypeRegistry actionTypeRegistry;
 
     /**
-     * The scheduler to use for synchronous execution.
+     * The scheduler provider to use for synchronous execution.
      */
-    private final BukkitScheduler scheduler;
-
-    /**
-     * The plugin instance.
-     */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Create a new Eval action factory.
      *
      * @param instructions       the BetonQuest instructions to use to parse instructions
      * @param actionTypeRegistry the action type registry providing factories to parse the evaluated instruction
-     * @param scheduler          the scheduler to use for synchronous execution
-     * @param plugin             the plugin instance
+     * @param schedulerProvider  the scheduler provider to use for synchronous execution
      */
-    public EvalActionFactory(final Instructions instructions, final ActionTypeRegistry actionTypeRegistry, final BukkitScheduler scheduler, final Plugin plugin) {
+    public EvalActionFactory(final Instructions instructions, final ActionTypeRegistry actionTypeRegistry,
+                             final SchedulerProvider schedulerProvider) {
         this.instructions = instructions;
         this.actionTypeRegistry = actionTypeRegistry;
-        this.scheduler = scheduler;
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
@@ -65,6 +58,6 @@ public class EvalActionFactory implements PlayerActionFactory, PlayerlessActionF
     private NullableActionAdapter parseEvalAction(final Instruction instruction) throws QuestException {
         final String rawInstruction = String.join(" ", instruction.getValueParts());
         return new NullableActionAdapter(new EvalAction(instructions, actionTypeRegistry, instruction.getPackage(),
-                instruction.chainForArgument(rawInstruction).string().get(), scheduler, plugin));
+                instruction.chainForArgument(rawInstruction).string().get(), schedulerProvider));
     }
 }

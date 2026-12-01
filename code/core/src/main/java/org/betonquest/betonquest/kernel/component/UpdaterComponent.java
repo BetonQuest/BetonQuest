@@ -8,6 +8,7 @@ import org.betonquest.betonquest.api.reload.Reloader;
 import org.betonquest.betonquest.api.version.Version;
 import org.betonquest.betonquest.lib.dependency.component.AbstractCoreComponent;
 import org.betonquest.betonquest.lib.version.BetonQuestVersion;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.web.DownloadSource;
 import org.betonquest.betonquest.web.TempFileDownloadSource;
 import org.betonquest.betonquest.web.WebContentSource;
@@ -23,7 +24,6 @@ import org.betonquest.betonquest.web.updater.source.implementations.ReposiliteRe
 import org.bukkit.Server;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginDescriptionFile;
-import org.bukkit.scheduler.BukkitScheduler;
 
 import java.time.InstantSource;
 import java.util.List;
@@ -68,7 +68,7 @@ public class UpdaterComponent extends AbstractCoreComponent {
 
     @Override
     public Set<Class<?>> requires() {
-        return Set.of(Plugin.class, BukkitScheduler.class, PluginDescriptionFile.class,
+        return Set.of(Plugin.class, SchedulerProvider.class, PluginDescriptionFile.class,
                 Server.class, ConfigAccessor.class, BetonQuestLoggerFactory.class, Reloader.class);
     }
 
@@ -81,7 +81,7 @@ public class UpdaterComponent extends AbstractCoreComponent {
     protected void load(final DependencyProvider dependencyProvider) {
         final Plugin plugin = getDependency(Plugin.class);
         final Server server = getDependency(Server.class);
-        final BukkitScheduler scheduler = getDependency(BukkitScheduler.class);
+        final SchedulerProvider schedulerProvider = getDependency(SchedulerProvider.class);
         final PluginDescriptionFile descriptionFile = getDependency(PluginDescriptionFile.class);
         final ConfigAccessor config = getDependency(ConfigAccessor.class);
         final BetonQuestLoggerFactory loggerFactory = getDependency(BetonQuestLoggerFactory.class);
@@ -100,7 +100,7 @@ public class UpdaterComponent extends AbstractCoreComponent {
         final Version pluginVersion = BetonQuestVersion.parse(descriptionFile.getVersion());
         final UpdaterConfig updaterConfig = new UpdaterConfig(loggerFactory.create(UpdaterConfig.class), config, pluginVersion, DEV_INDICATOR);
         final Updater updater = new Updater(loggerFactory.create(Updater.class), updaterConfig, pluginVersion, updateSourceHandler, updateDownloader,
-                plugin, scheduler, InstantSource.system());
+                schedulerProvider, InstantSource.system());
 
         dependencyProvider.take(Updater.class, updater);
         reloader.register(ReloadPhase.PACKAGES, updater::search);

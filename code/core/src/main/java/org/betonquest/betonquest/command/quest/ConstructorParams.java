@@ -21,6 +21,7 @@ import org.betonquest.betonquest.kernel.processor.feature.JournalEntryProcessor;
 import org.betonquest.betonquest.kernel.registry.feature.ItemTypeRegistry;
 import org.betonquest.betonquest.logger.PlayerLogWatcher;
 import org.betonquest.betonquest.logger.handler.history.LogPublishingController;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.web.updater.Updater;
 
 /**
@@ -48,6 +49,7 @@ import org.betonquest.betonquest.web.updater.Updater;
  * @param objectiveManager        the objective manager
  * @param itemManager             the item manager
  * @param reloader                the plugin reloading runnable
+ * @param schedulerProvider       the scheduler provider to start tasks
  */
 public record ConstructorParams(BetonQuestLoggerFactory loggerFactory, ConfigAccessorFactory configAccessorFactory,
                                 PlayerDataStorage playerDataStorage, ProfileProvider profileProvider,
@@ -58,6 +60,7 @@ public record ConstructorParams(BetonQuestLoggerFactory loggerFactory, ConfigAcc
                                 JournalEntryProcessor journalEntryProcessor,
                                 ItemTypeRegistry itemTypeRegistry, ActionManager actionManager,
                                 ConditionManager conditionManager,
-                                ObjectiveManager objectiveManager, ItemManager itemManager, Reloader reloader) {
+                                ObjectiveManager objectiveManager, ItemManager itemManager, Reloader reloader,
+                                SchedulerProvider schedulerProvider) {
 
 }

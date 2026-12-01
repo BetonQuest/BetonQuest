@@ -28,6 +28,8 @@ import org.betonquest.betonquest.logger.DefaultBetonQuestLoggerFactory;
 import org.betonquest.betonquest.menu.RPGMenu;
 import org.betonquest.betonquest.playerhider.PlayerHider;
 import org.betonquest.betonquest.schedule.ActionScheduling;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.util.scheduler.SchedulerProviderFactory;
 import org.bukkit.Server;
 import org.bukkit.plugin.PluginDescriptionFile;
 import org.bukkit.plugin.PluginManager;
@@ -115,6 +117,7 @@ public class BetonQuest extends JavaPlugin {
         coreComponentLoader.init(Server.class, getServer());
         coreComponentLoader.init(PluginManager.class, getServer().getPluginManager());
         coreComponentLoader.init(BukkitScheduler.class, getServer().getScheduler());
+        coreComponentLoader.init(SchedulerProvider.class, new SchedulerProviderFactory(this, getServer()).create());
         coreComponentLoader.init(PluginDescriptionFile.class, getDescription());
         coreComponentLoader.init(ServicesManager.class, getServer().getServicesManager());
     }

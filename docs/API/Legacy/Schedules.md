@@ -6,6 +6,12 @@ icon: octicons/clock-16
 
 If the native [schedule](../../Documentation/Advanced/Schedules.md) types are not enough for you, this API enables you to create your own type.
 
+!!! warning "Legacy page (pre-Folia)"
+    This page documents legacy scheduling APIs. The raw Bukkit scheduler shown in older examples is **not
+    Folia-safe**, because a repeating task may only touch the region it was scheduled for. Use the
+    [`SchedulerProvider`](../../Participate/Process/Code/Folia-Support.md) shown below instead of
+    `BukkitRunnable`, `BukkitTask` or `Bukkit.getScheduler()`.
+
 ## API Overview
 ![](../../_media/content/API/Schedules/Schedule-dark.svg#only-dark)
 ![](../../_media/content/API/Schedules/Schedule-light.svg#only-light)
@@ -82,35 +88,35 @@ Here is a pretty basic example that does not provide any catchup logic:
 ```java linenums="1" title="Example Scheduler"
 public class MyCustomScheduler extends Scheduler<MyCustomSchedule>/* (1)! */ {
 
-    private List<BukkitTask> tasks;
+    private final SchedulerProvider schedulerProvider;
+    private final List<ScheduledTaskHandle> tasks;
+
+    public MyCustomScheduler(final SchedulerProvider schedulerProvider) {
+        this.schedulerProvider = schedulerProvider;
+        this.tasks = new ArrayList<>();
+    }
 
     @Override
     public void start() {
         super.start();// (2)!
 
-        tasks = new ArrayList<>();
         for (final MyCustomSchedule schedule : schedules.values()/* (3)! */) {
             // (4)!
-            final BukkitTask task = new BukkitRunnable() {
-                @Override
-                public void run() {
-                    executeActions(schedule);
-                }
-            }.runTaskTimer(MyPlugin.getInstance()/* (5)! */, schedule.getRebootSleep(), schedule.getTicks());
-            
-            tasks.add(task);// (6)!
+            tasks.add(schedulerProvider.runTaskTimer(() -> executeActions(schedule)/* (5)! */,
+                    schedule.getRebootSleep(), schedule.getTicks()));
         }
     }
 
     @Override
     public void stop() {
-        super.stop();// (7)!
-        
-        for (final BukkitTask task : tasks) {
-            task.cancel();// (8)! 
+        super.stop();// (6)!
+
+        for (final ScheduledTaskHandle task : tasks) {
+            task.cancel();// (7)!
         }
+        tasks.clear();
     }
-} 
+}
 ```
 
 1.  Your scheduler must extend `Scheduler` class.  
@@ -122,19 +128,19 @@ public class MyCustomScheduler extends Scheduler<MyCustomSchedule>/* (1)! */ {
 
 4.  Schedule your actions to run when their time instruction says.
 
-5. Pass your plugin instance for the Bukkit-Scheduler.
+5.  Use the injected [`SchedulerProvider`](../../Participate/Process/Code/Folia-Support.md) instead of `BukkitRunnable`/BukkitTask. The raw Bukkit scheduler is not Folia-safe, because a repeating task may only touch the region it was scheduled for.
 
-6. Keep a list of all your active schedules somewhere, so you can easily cancel them.
+6.  **Always remember to call `super.stop()` in your `stop()` method!**
 
-7. **Always remember to call `super.stop()` in your `stop()` method!**
-
-8. Make sure to cancel all active schedules in `stop()` method.
+7.  Make sure to cancel all active schedules in `stop()` method.
 
 ### Register the type
 To register the new schedule type to BetonQuest, use the following method:
 ```java
+final SchedulerProvider schedulerProvider =
+  BetonQuest.getInstance().getComponentLoader().get(SchedulerProvider.class);
 BetonQuest.getInstance().getFeatureRegistries().actionScheduling().register("redstoneScheduler"/* (1)! */,
-  MyCustomSchedule.class/* (2)! */,new MyCustomScheduler()/* (3)! */);
+  MyCustomSchedule.class/* (2)! */,new MyCustomScheduler(schedulerProvider)/* (3)! */);
 ```
 
 1. The name of your new schedule type to use in configs.

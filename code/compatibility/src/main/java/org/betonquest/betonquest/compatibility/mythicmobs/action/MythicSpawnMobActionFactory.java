@@ -12,8 +12,8 @@ import org.betonquest.betonquest.api.quest.action.PlayerlessAction;
 import org.betonquest.betonquest.api.quest.action.PlayerlessActionFactory;
 import org.betonquest.betonquest.compatibility.mythicmobs.MythicHider;
 import org.betonquest.betonquest.compatibility.mythicmobs.MythicMobDoubleParser;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
-import org.bukkit.plugin.Plugin;
 
 import java.util.Map;
 import java.util.Optional;
@@ -24,9 +24,9 @@ import java.util.Optional;
 public class MythicSpawnMobActionFactory implements PlayerActionFactory, PlayerlessActionFactory {
 
     /**
-     * The plugin instance.
+     * Scheduler to schedule the visibility and target updates with.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Mythic Hider instance.
@@ -42,14 +42,14 @@ public class MythicSpawnMobActionFactory implements PlayerActionFactory, Playerl
     /**
      * Create a new factory for {@link MythicSpawnMobAction}s.
      *
-     * @param mythicMobParser the parser for the mob type
-     * @param plugin          the plugin instance
-     * @param mythicHider     the mythic hider instance for the spawned mobs
+     * @param mythicMobParser   the parser for the mob type
+     * @param schedulerProvider the scheduler to schedule the visibility and target updates with
+     * @param mythicHider       the mythic hider instance for the spawned mobs
      */
-    public MythicSpawnMobActionFactory(final MythicMobDoubleParser mythicMobParser, final Plugin plugin,
-                                       final MythicHider mythicHider) {
+    public MythicSpawnMobActionFactory(final MythicMobDoubleParser mythicMobParser,
+                                       final SchedulerProvider schedulerProvider, final MythicHider mythicHider) {
         this.mythicMobParser = mythicMobParser;
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.mythicHider = mythicHider;
     }
 
@@ -61,7 +61,8 @@ public class MythicSpawnMobActionFactory implements PlayerActionFactory, Playerl
         final FlagArgument<MythicHider> privateMob = instruction.bool().map(val -> val ? mythicHider : null).getFlag("private", mythicHider);
         final FlagArgument<Boolean> targetPlayer = instruction.bool().getFlag("target", true);
         final Argument<String> marked = instruction.packageIdentifier().get("marked").orElse(null);
-        return new OnlineActionAdapter(new MythicSpawnMobAction(plugin, loc, mobLevel, amount, privateMob, targetPlayer, marked));
+        return new OnlineActionAdapter(new MythicSpawnMobAction(schedulerProvider, loc, mobLevel, amount, privateMob,
+                targetPlayer, marked));
     }
 
     @Override
@@ -70,6 +71,7 @@ public class MythicSpawnMobActionFactory implements PlayerActionFactory, Playerl
         final Argument<Map.Entry<MythicMob, Double>> mobLevel = instruction.parse(mythicMobParser).get();
         final Argument<Number> amount = instruction.number().get();
         final Argument<String> marked = instruction.packageIdentifier().get("marked").orElse(null);
-        return new MythicSpawnMobAction(plugin, loc, mobLevel, amount, profile -> Optional.empty(), profile -> Optional.empty(), marked);
+        return new MythicSpawnMobAction(schedulerProvider, loc, mobLevel, amount, profile -> Optional.empty(),
+                profile -> Optional.empty(), marked);
     }
 }

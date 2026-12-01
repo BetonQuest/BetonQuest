@@ -2,7 +2,6 @@ package org.betonquest.betonquest.conversation;
 
 import net.kyori.adventure.text.Component;
 import org.apache.commons.lang3.tuple.Pair;
-import org.betonquest.betonquest.BetonQuest;
 import org.betonquest.betonquest.api.QuestException;
 import org.betonquest.betonquest.api.bukkit.event.ConversationOptionEvent;
 import org.betonquest.betonquest.api.bukkit.event.PlayerConversationEndEvent;
@@ -25,10 +24,9 @@ import org.betonquest.betonquest.database.UpdateType;
 import org.betonquest.betonquest.kernel.processor.feature.ConversationProcessor;
 import org.betonquest.betonquest.quest.action.IngameNotificationSender;
 import org.betonquest.betonquest.quest.action.NotificationLevel;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -54,9 +52,9 @@ import static org.betonquest.betonquest.conversation.ConversationOptionType.PLAY
 public class Conversation {
 
     /**
-     * The plugin instance.
+     * The scheduler provider used to route conversation tasks.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Custom {@link BetonQuestLogger} instance for this class.
@@ -184,6 +182,7 @@ public class Conversation {
      * @param actionManager         the {@link ActionManager} instance
      * @param conditionManager      the {@link ConditionManager} instance
      * @param conversationProcessor the {@link ConversationProcessor} instance
+     * @param schedulerProvider     the scheduler provider for scheduling tasks
      * @param identifiers           the {@link Identifiers} instance
      * @param saver                 the {@link Saver} instance
      * @param center                location where the conversation has been started
@@ -194,11 +193,11 @@ public class Conversation {
     public Conversation(final BetonQuestLogger log, final Localizations localizations, final OnlineProfile onlineProfile,
                         final ConversationIdentifier conversationID, final ActionManager actionManager,
                         final ConditionManager conditionManager, final ConversationProcessor conversationProcessor,
-                        final Identifiers identifiers, final Saver saver,
+                        final SchedulerProvider schedulerProvider, final Identifiers identifiers, final Saver saver,
                         final Location center, final Runnable endCallable) throws QuestException {
         this.log = log;
         this.endCallable = endCallable;
-        this.plugin = BetonQuest.getInstance();
+        this.schedulerProvider = schedulerProvider;
         this.onlineProfile = onlineProfile;
         this.player = onlineProfile.getPlayer();
         this.identifier = conversationID;
@@ -260,11 +259,11 @@ public class Conversation {
      */
     private void printNPCText() {
         if (nextNPCOption == null) {
-            new ConversationEnder().runTask(plugin);
+            schedulerProvider.runTaskForEntity(player, new ConversationEnder());
             return;
         }
         inOut.setNpcResponse(data.getPublicData().getQuester(log, onlineProfile), data.getText(onlineProfile, nextNPCOption));
-        new NPCActionRunner(nextNPCOption).runTask(plugin);
+        schedulerProvider.runTaskForEntity(player, new NPCActionRunner(nextNPCOption));
     }
 
     /**
@@ -279,7 +278,7 @@ public class Conversation {
             endCallable.run();
             throw new IllegalStateException("No selectable player option found in conversation '%s'".formatted(identifier));
         }
-        new PlayerActionRunner(playerOption).runTask(plugin);
+        schedulerProvider.runTaskForEntity(player, new PlayerActionRunner(playerOption));
         availablePlayerOptions.clear();
     }
 
@@ -319,15 +318,10 @@ public class Conversation {
                 log.warn(pack, "Error while adding option '%s': %s".formatted(option.name(), e.getMessage()), e);
             }
         }
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                inOut.display();
-            }
-        }.runTask(plugin);
+        schedulerProvider.runTaskForEntity(player, inOut::display);
         // end conversations if there are no possible options
         if (availablePlayerOptions.isEmpty()) {
-            new ConversationEnder().runTask(plugin);
+            schedulerProvider.runTaskForEntity(player, new ConversationEnder());
         }
     }
 
@@ -349,13 +343,13 @@ public class Conversation {
         if (state.isInactive()) {
             return;
         }
-        if (plugin.getServer().isPrimaryThread()) {
-            if (!lock.writeLock().tryLock()) {
-                plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> endConversation(skipDelay));
-                return;
-            }
-        } else {
-            lock.writeLock().lock();
+        if (!schedulerProvider.isOwnedByCurrentRegion(player)) {
+            schedulerProvider.runTaskForEntity(player, () -> endConversation(skipDelay));
+            return;
+        }
+        if (!lock.writeLock().tryLock()) {
+            schedulerProvider.runTaskForEntity(player, () -> endConversation(skipDelay));
+            return;
         }
         try {
             if (state.isInactive()) {
@@ -376,12 +370,20 @@ public class Conversation {
                 }
 
                 endCallable.run();
-                new PlayerConversationEndEvent(onlineProfile, !plugin.getServer().isPrimaryThread(), this).callEvent();
+                new PlayerConversationEndEvent(onlineProfile, !schedulerProvider.isOwnedByCurrentRegion(player), this).callEvent();
 
                 handleInterceptorEnd(skipDelay);
             });
         } finally {
             lock.writeLock().unlock();
+        }
+    }
+
+    private void runOnPlayer(final Runnable task) {
+        if (schedulerProvider.isOwnedByCurrentRegion(player)) {
+            task.run();
+        } else {
+            schedulerProvider.runTaskForEntity(player, task);
         }
     }
 
@@ -486,7 +488,7 @@ public class Conversation {
             conversationProcessor.getInterceptorManager().endPendingInterceptor(onlineProfile, interceptor);
 
             endCallable.run();
-            new PlayerConversationEndEvent(onlineProfile, !plugin.getServer().isPrimaryThread(), this).callEvent();
+            new PlayerConversationEndEvent(onlineProfile, !schedulerProvider.isOwnedByCurrentRegion(player), this).callEvent();
         } finally {
             lock.readLock().unlock();
         }
@@ -671,7 +673,7 @@ public class Conversation {
     /**
      * Fires actions from an NPC option. Should be called on the main thread.
      */
-    private final class NPCActionRunner extends BukkitRunnable {
+    private final class NPCActionRunner implements Runnable {
 
         /**
          * The NPC option that has been selected and should be printed.
@@ -679,21 +681,20 @@ public class Conversation {
         private final ResolvedOption npcOption;
 
         private NPCActionRunner(final ResolvedOption npcOption) {
-            super();
             this.npcOption = npcOption;
         }
 
         @Override
         public void run() {
             actionManager.run(onlineProfile, data.getActionIDs(onlineProfile, npcOption, NPC));
-            new OptionPrinter(npcOption).runTaskAsynchronously(plugin);
+            runOnPlayer(new OptionPrinter(npcOption));
         }
     }
 
     /**
      * Fires actions from the option. Should be called in the main thread.
      */
-    private final class PlayerActionRunner extends BukkitRunnable {
+    private final class PlayerActionRunner implements Runnable {
 
         /**
          * The option that has been selected by the player.
@@ -701,21 +702,20 @@ public class Conversation {
         private final ResolvedOption playerOption;
 
         private PlayerActionRunner(final ResolvedOption playerOption) {
-            super();
             this.playerOption = playerOption;
         }
 
         @Override
         public void run() {
             actionManager.run(onlineProfile, data.getActionIDs(onlineProfile, playerOption, PLAYER));
-            new ResponsePrinter(playerOption).runTaskAsynchronously(plugin);
+            runOnPlayer(new ResponsePrinter(playerOption));
         }
     }
 
     /**
      * Prints the NPC response to the player. Should be called asynchronously.
      */
-    private final class ResponsePrinter extends BukkitRunnable {
+    private final class ResponsePrinter implements Runnable {
 
         /**
          * The option that has been selected by the player and should be printed.
@@ -723,7 +723,6 @@ public class Conversation {
         private final ResolvedOption playerOption;
 
         private ResponsePrinter(final ResolvedOption playerOption) {
-            super();
             this.playerOption = playerOption;
         }
 
@@ -756,7 +755,7 @@ public class Conversation {
     /**
      * Prints possible player options to a NPC option to the player. Should be called asynchronously.
      */
-    private final class OptionPrinter extends BukkitRunnable {
+    private final class OptionPrinter implements Runnable {
 
         /**
          * The option that has been selected and should be printed.
@@ -764,7 +763,6 @@ public class Conversation {
         private final ResolvedOption npcOption;
 
         private OptionPrinter(final ResolvedOption npcOption) {
-            super();
             this.npcOption = npcOption;
         }
 
@@ -792,10 +790,9 @@ public class Conversation {
     /**
      * Ends the conversation. Should be called in the main thread.
      */
-    private final class ConversationEnder extends BukkitRunnable {
+    private final class ConversationEnder implements Runnable {
 
         private ConversationEnder() {
-            super();
         }
 
         @Override

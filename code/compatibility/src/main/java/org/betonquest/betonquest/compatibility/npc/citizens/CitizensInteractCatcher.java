@@ -14,6 +14,7 @@ import org.betonquest.betonquest.api.profile.ProfileProvider;
 import org.betonquest.betonquest.api.quest.npc.NpcInteractCatcher;
 import org.betonquest.betonquest.api.service.npc.NpcRegistry;
 import org.betonquest.betonquest.quest.objective.interact.Interaction;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 
@@ -35,19 +36,27 @@ public class CitizensInteractCatcher extends NpcInteractCatcher<NPC> {
     private final Predicate<NPC> cancelPredicate;
 
     /**
+     * Scheduler to teleport the NPCs with.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * Initializes the catcher for Citizens.
      *
-     * @param profileProvider the profile provider instance
-     * @param npcRegistry     the registry to identify the clicked Npc
-     * @param registry        the registry of NPCs to notice interactions
-     * @param cancelPredicate the move predicate to check if the NPC currently blocks conversations
-     *                        if the predicate test yields 'true' the adapted event will be fired cancelled
+     * @param profileProvider   the profile provider instance
+     * @param npcRegistry       the registry to identify the clicked Npc
+     * @param registry          the registry of NPCs to notice interactions
+     * @param cancelPredicate   the move predicate to check if the NPC currently blocks conversations
+     *                          if the predicate test yields 'true' the adapted event will be fired cancelled
+     * @param schedulerProvider the scheduler to teleport the NPCs with
      */
     public CitizensInteractCatcher(final ProfileProvider profileProvider, final NpcRegistry npcRegistry,
-                                   final NPCRegistry registry, final Predicate<NPC> cancelPredicate) {
+                                   final NPCRegistry registry, final Predicate<NPC> cancelPredicate,
+                                   final SchedulerProvider schedulerProvider) {
         super(profileProvider, npcRegistry);
         this.registry = registry;
         this.cancelPredicate = cancelPredicate;
+        this.schedulerProvider = schedulerProvider;
     }
 
     private void interactLogic(final NPCClickEvent event, final Interaction interaction) {
@@ -55,7 +64,7 @@ public class CitizensInteractCatcher extends NpcInteractCatcher<NPC> {
         if (!npc.getOwningRegistry().equals(registry)) {
             return;
         }
-        if (super.interactLogic(event.getClicker(), new CitizensAdapter(npc), interaction,
+        if (super.interactLogic(event.getClicker(), new CitizensAdapter(npc, schedulerProvider), interaction,
                 cancelPredicate.test(npc), event.isAsynchronous())) {
             event.setCancelled(true);
         }
@@ -123,7 +132,7 @@ public class CitizensInteractCatcher extends NpcInteractCatcher<NPC> {
 
     private void updateHologram(final NPC npc) {
         if (npc.getOwningRegistry().equals(registry)) {
-            new NpcVisibilityUpdateEvent(new CitizensAdapter(npc)).callEvent();
+            new NpcVisibilityUpdateEvent(new CitizensAdapter(npc, schedulerProvider)).callEvent();
         }
     }
 }

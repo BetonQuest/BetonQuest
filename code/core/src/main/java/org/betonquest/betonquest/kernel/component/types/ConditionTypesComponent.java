@@ -73,8 +73,8 @@ import org.betonquest.betonquest.quest.condition.time.real.RealTimeConditionFact
 import org.betonquest.betonquest.quest.condition.variable.VariableConditionFactory;
 import org.betonquest.betonquest.quest.condition.weather.WeatherConditionFactory;
 import org.betonquest.betonquest.quest.condition.world.WorldConditionFactory;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Server;
-import org.bukkit.plugin.Plugin;
 
 import java.util.Set;
 
@@ -93,7 +93,7 @@ public class ConditionTypesComponent extends AbstractCoreComponent {
 
     @Override
     public Set<Class<?>> requires() {
-        return Set.of(Plugin.class, Server.class,
+        return Set.of(Server.class, SchedulerProvider.class,
                 BetonQuestLoggerFactory.class, ProfileProvider.class, GlobalData.class, PlayerDataStorage.class,
                 Localizations.class, LanguageProvider.class, Instructions.class,
                 ConditionTypeRegistry.class, Conversations.class, ConditionManager.class, ObjectiveManager.class,
@@ -102,8 +102,8 @@ public class ConditionTypesComponent extends AbstractCoreComponent {
 
     @Override
     protected void load(final DependencyProvider dependencyProvider) {
-        final Plugin plugin = getDependency(Plugin.class);
         final Server server = getDependency(Server.class);
+        final SchedulerProvider schedulerProvider = getDependency(SchedulerProvider.class);
         final BetonQuestLoggerFactory loggerFactory = getDependency(BetonQuestLoggerFactory.class);
         final ProfileProvider profileProvider = getDependency(ProfileProvider.class);
         final GlobalData globalData = getDependency(GlobalData.class);
@@ -130,7 +130,8 @@ public class ConditionTypesComponent extends AbstractCoreComponent {
         conditionTypes.register("effect", new EffectConditionFactory());
         conditionTypes.register("empty", new EmptySlotsConditionFactory());
         conditionTypes.registerCombined("entities", new EntityConditionFactory());
-        conditionTypes.registerCombined("eval", new EvalConditionFactory(instructions, conditionTypes, server.getScheduler(), plugin));
+        conditionTypes.registerCombined("eval", new EvalConditionFactory(instructions, conditionTypes,
+                schedulerProvider));
         conditionTypes.register("experience", new ExperienceConditionFactory());
         conditionTypes.register("facing", new FacingConditionFactory());
         conditionTypes.registerCombined("function", new FunctionConditionFactory(functions));
@@ -157,7 +158,7 @@ public class ConditionTypesComponent extends AbstractCoreComponent {
         conditionTypes.register("objective", new ObjectiveConditionFactory(objectiveManager));
         conditionTypes.registerCombined("or", new AlternativeConditionFactory(conditionManager));
         conditionTypes.register("partialdate", new PartialDateConditionFactory());
-        conditionTypes.registerCombined("party", new PartyConditionFactory(conditionManager, profileProvider));
+        conditionTypes.registerCombined("party", new PartyConditionFactory(conditionManager, profileProvider, schedulerProvider));
         conditionTypes.register("permission", new PermissionConditionFactory());
         conditionTypes.register("point", new PointConditionFactory(dataStorage));
         conditionTypes.registerCombined("random", new RandomConditionFactory());

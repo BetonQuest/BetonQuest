@@ -13,10 +13,9 @@ import org.betonquest.betonquest.api.quest.objective.ObjectiveState;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveService;
 import org.betonquest.betonquest.compatibility.traincarts.TrainCartsUtils;
 import org.betonquest.betonquest.lib.profile.ProfileKeyMap;
-import org.bukkit.Bukkit;
+import org.betonquest.betonquest.util.scheduler.ScheduledTaskHandle;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.util.Map;
 
@@ -33,14 +32,14 @@ public class TrainCartsRideObjective extends CountingObjective {
     private static final long MILLISECONDS_TO_SECONDS = 1000L;
 
     /**
-     * Plugin used for scheduling.
+     * Scheduler used for the ride timer.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * The {@link Map} that stores the current amount of time the player has ridden the train.
      */
-    private final Map<Profile, Pair<Long, BukkitTask>> startTimes;
+    private final Map<Profile, Pair<Long, ScheduledTaskHandle>> startTimes;
 
     /**
      * The name of the train, maybe empty.
@@ -50,16 +49,16 @@ public class TrainCartsRideObjective extends CountingObjective {
     /**
      * Creates a new {@link TrainCartsRideObjective} from the given instruction.
      *
-     * @param service      the objective service
-     * @param plugin       the plugin used for scheduling
-     * @param targetAmount the target amount of time in seconds
-     * @param name         the name of the train, maybe empty
+     * @param service           the objective service
+     * @param schedulerProvider the scheduler used for the ride timer
+     * @param targetAmount      the target amount of time in seconds
+     * @param name              the name of the train, maybe empty
      * @throws QuestException if the instruction is invalid
      */
-    public TrainCartsRideObjective(final ObjectiveService service, final Plugin plugin, final Argument<Number> targetAmount,
-                                   final Argument<String> name) throws QuestException {
+    public TrainCartsRideObjective(final ObjectiveService service, final SchedulerProvider schedulerProvider,
+                                   final Argument<Number> targetAmount, final Argument<String> name) throws QuestException {
         super(service, targetAmount, null);
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.name = name;
         this.startTimes = new ProfileKeyMap<>(service.getProfileProvider());
     }
@@ -119,7 +118,7 @@ public class TrainCartsRideObjective extends CountingObjective {
         if (event.getPreviousState() == ObjectiveState.ACTIVE) {
             return;
         }
-        final Pair<Long, BukkitTask> remove = startTimes.remove(profile);
+        final Pair<Long, ScheduledTaskHandle> remove = startTimes.remove(profile);
         if (remove != null) {
             remove.getValue().cancel();
         }
@@ -127,17 +126,17 @@ public class TrainCartsRideObjective extends CountingObjective {
 
     private void startCount(final OnlineProfile onlineProfile) throws QuestException {
         final int ticksToCompletion = getCountingData(onlineProfile).getAmountLeft() * 20;
-        final BukkitTask bukkitTask = Bukkit.getScheduler().runTaskLater(plugin,
-                () -> stopCount(onlineProfile), ticksToCompletion);
+        final ScheduledTaskHandle handle = schedulerProvider.runTaskForEntity(onlineProfile.getPlayer(),
+                () -> stopCount(onlineProfile), () -> { }, ticksToCompletion);
 
-        startTimes.put(onlineProfile, Pair.of(System.currentTimeMillis(), bukkitTask));
+        startTimes.put(onlineProfile, Pair.of(System.currentTimeMillis(), handle));
     }
 
     private void stopCount(final OnlineProfile onlineProfile) {
         if (!startTimes.containsKey(onlineProfile)) {
             return;
         }
-        final Pair<Long, BukkitTask> remove = startTimes.remove(onlineProfile);
+        final Pair<Long, ScheduledTaskHandle> remove = startTimes.remove(onlineProfile);
         remove.getValue().cancel();
         getExceptionHandler().handle(() -> {
             if (!getService().checkConditions(onlineProfile)) {

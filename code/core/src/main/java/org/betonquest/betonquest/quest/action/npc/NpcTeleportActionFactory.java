@@ -11,6 +11,7 @@ import org.betonquest.betonquest.api.quest.action.PlayerActionFactory;
 import org.betonquest.betonquest.api.quest.action.PlayerlessAction;
 import org.betonquest.betonquest.api.quest.action.PlayerlessActionFactory;
 import org.betonquest.betonquest.api.service.npc.NpcManager;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 
 /**
@@ -24,12 +25,19 @@ public class NpcTeleportActionFactory implements PlayerActionFactory, Playerless
     private final NpcManager npcManager;
 
     /**
+     * The scheduler provider to run the teleport in the owning region.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * Create a new factory for Npc Teleport Actions.
      *
-     * @param npcManager the npc manager
+     * @param npcManager        the npc manager
+     * @param schedulerProvider the scheduler provider to run the teleport in the owning region
      */
-    public NpcTeleportActionFactory(final NpcManager npcManager) {
+    public NpcTeleportActionFactory(final NpcManager npcManager, final SchedulerProvider schedulerProvider) {
         this.npcManager = npcManager;
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
@@ -46,6 +54,6 @@ public class NpcTeleportActionFactory implements PlayerActionFactory, Playerless
         final Argument<NpcIdentifier> npcId = instruction.identifier(NpcIdentifier.class).get();
         final Argument<Location> location = instruction.location().get();
         final FlagArgument<Boolean> spawn = instruction.bool().getFlag("spawn", true);
-        return new NullableActionAdapter(new NpcTeleportAction(npcManager, npcId, location, spawn));
+        return new NullableActionAdapter(new NpcTeleportAction(npcManager, npcId, location, spawn, schedulerProvider));
     }
 }

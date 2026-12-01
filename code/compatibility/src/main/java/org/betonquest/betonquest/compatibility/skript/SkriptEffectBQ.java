@@ -12,9 +12,9 @@ import org.betonquest.betonquest.api.identifier.ActionIdentifier;
 import org.betonquest.betonquest.api.identifier.IdentifierFactory;
 import org.betonquest.betonquest.api.logger.BetonQuestLogger;
 import org.betonquest.betonquest.api.profile.ProfileProvider;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -34,6 +34,11 @@ public class SkriptEffectBQ extends Effect {
     private final BetonQuestApi betonQuestApi;
 
     /**
+     * The scheduler to run the action on.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * The action identifier to be fired.
      */
     private Expression<String> action;
@@ -49,6 +54,7 @@ public class SkriptEffectBQ extends Effect {
     public SkriptEffectBQ() {
         super();
         this.betonQuestApi = BetonQuest.getInstance().getBetonQuestApi();
+        this.schedulerProvider = BetonQuest.getInstance().getComponentLoader().get(SchedulerProvider.class);
         this.log = betonQuestApi.loggerFactory().create(getClass());
     }
 
@@ -69,21 +75,24 @@ public class SkriptEffectBQ extends Effect {
 
     @Override
     protected void execute(final Event event) {
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                final String actionID = SkriptEffectBQ.this.action.getSingle(event);
-                try {
-                    final ProfileProvider profileProvider = betonQuestApi.profiles();
-                    final IdentifierFactory<ActionIdentifier> actionIdentifierFactory =
-                            betonQuestApi.identifiers().getFactory(ActionIdentifier.class);
-                    final Player single = player.getSingle(event);
-                    betonQuestApi.actions().manager().run(single == null ? null : profileProvider.getProfile(single),
-                            actionIdentifierFactory.parseIdentifier(null, actionID));
-                } catch (final QuestException e) {
-                    log.warn("Error when running Skript event - could not load '%s' action: %s".formatted(actionID, e.getMessage()), e);
-                }
+        final Player single = player.getSingle(event);
+        final Runnable task = () -> {
+            final String actionID = action.getSingle(event);
+            try {
+                final ProfileProvider profileProvider = betonQuestApi.profiles();
+                final IdentifierFactory<ActionIdentifier> actionIdentifierFactory =
+                        betonQuestApi.identifiers().getFactory(ActionIdentifier.class);
+                betonQuestApi.actions().manager().run(single == null ? null : profileProvider.getProfile(single),
+                        actionIdentifierFactory.parseIdentifier(null, actionID));
+            } catch (final QuestException e) {
+                log.warn("Error when running Skript event - could not load '%s' action: %s"
+                        .formatted(actionID, e.getMessage()), e);
             }
-        }.runTask(BetonQuest.getInstance());
+        };
+        if (single == null) {
+            schedulerProvider.runTask(task);
+        } else {
+            schedulerProvider.runTaskForEntity(single, task);
+        }
     }
 }

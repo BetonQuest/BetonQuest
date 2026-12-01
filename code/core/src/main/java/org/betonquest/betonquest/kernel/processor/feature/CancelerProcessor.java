@@ -24,6 +24,7 @@ import org.betonquest.betonquest.data.PlayerDataStorage;
 import org.betonquest.betonquest.feature.QuestCanceler;
 import org.betonquest.betonquest.kernel.processor.SectionProcessor;
 import org.betonquest.betonquest.text.ParsedSectionTextCreator;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 
 import java.util.Collections;
@@ -78,6 +79,11 @@ public class CancelerProcessor extends SectionProcessor<QuestCancelerIdentifier,
     private final ItemManager itemManager;
 
     /**
+     * The scheduler provider to teleport players with.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * Create a new Quest Canceler Processor to store them.
      *
      * @param log               the custom logger for this class
@@ -91,13 +97,14 @@ public class CancelerProcessor extends SectionProcessor<QuestCancelerIdentifier,
      * @param textCreator       the text creator to parse text
      * @param playerDataStorage the storage for player data
      * @param identifierFactory the identifier factory to create {@link QuestCancelerIdentifier}s for this type
+     * @param schedulerProvider the scheduler provider to teleport players with
      */
     @SuppressWarnings("PMD.ExcessiveParameterList")
     public CancelerProcessor(final BetonQuestLogger log, final BetonQuestLoggerFactory loggerFactory,
                              final Localizations localizations, final Instructions instructionApi,
                              final ActionManager actionManager, final ConditionManager conditionManager, final ObjectiveManager objectiveManager,
                              final ItemManager itemManager, final ParsedSectionTextCreator textCreator, final PlayerDataStorage playerDataStorage,
-                             final IdentifierFactory<QuestCancelerIdentifier> identifierFactory) {
+                             final IdentifierFactory<QuestCancelerIdentifier> identifierFactory, final SchedulerProvider schedulerProvider) {
         super(log, instructionApi, identifierFactory, "Quest Canceler", "cancel");
         this.loggerFactory = loggerFactory;
         this.localizations = localizations;
@@ -107,6 +114,7 @@ public class CancelerProcessor extends SectionProcessor<QuestCancelerIdentifier,
         this.itemManager = itemManager;
         this.textCreator = textCreator;
         this.playerDataStorage = playerDataStorage;
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
@@ -128,7 +136,7 @@ public class CancelerProcessor extends SectionProcessor<QuestCancelerIdentifier,
         final BetonQuestLogger logger = loggerFactory.create(QuestCanceler.class);
         final QuestCancelerIdentifier identifier = getIdentifier(pack, sectionName);
         final QuestCanceler questCanceler = new QuestCanceler(logger, actionManager, conditionManager, objectiveManager,
-                itemManager, playerDataStorage, identifier, localizations, name, item, pack, cancelData);
+                itemManager, playerDataStorage, identifier, localizations, name, item, pack, cancelData, schedulerProvider);
         return Map.entry(identifier, questCanceler);
     }
 }

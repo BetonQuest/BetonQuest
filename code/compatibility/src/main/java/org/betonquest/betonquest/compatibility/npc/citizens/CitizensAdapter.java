@@ -5,6 +5,7 @@ import net.citizensnpcs.api.npc.NPC;
 import net.citizensnpcs.api.trait.trait.PlayerFilter;
 import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.quest.npc.Npc;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
@@ -23,12 +24,19 @@ public class CitizensAdapter implements Npc<NPC> {
     private final NPC npc;
 
     /**
+     * Scheduler to teleport the NPCs with.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * Create a new Citizens Npc Adapter.
      *
-     * @param npc the Citizens NPC instance
+     * @param npc               the Citizens NPC instance
+     * @param schedulerProvider the scheduler to teleport the NPCs with
      */
-    public CitizensAdapter(final NPC npc) {
+    public CitizensAdapter(final NPC npc, final SchedulerProvider schedulerProvider) {
         this.npc = npc;
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
@@ -69,7 +77,7 @@ public class CitizensAdapter implements Npc<NPC> {
         CitizensIntegrator.getCitizensMoveInstance().stopNPCMoving(npc);
         npc.getNavigator().cancelNavigation();
         if (npc.isSpawned()) {
-            npc.teleport(location, PlayerTeleportEvent.TeleportCause.PLUGIN);
+            schedulerProvider.teleportAsync(npc.getEntity(), location, PlayerTeleportEvent.TeleportCause.PLUGIN);
         }
     }
 

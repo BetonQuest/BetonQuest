@@ -8,10 +8,10 @@ import org.betonquest.betonquest.api.profile.ProfileProvider;
 import org.betonquest.betonquest.api.quest.objective.Objective;
 import org.betonquest.betonquest.api.quest.objective.ObjectiveFactory;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveService;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.inventory.BrewEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.plugin.Plugin;
 
 /**
  * Factory for creating {@link BrewObjective} instances from {@link Instruction}s.
@@ -19,9 +19,9 @@ import org.bukkit.plugin.Plugin;
 public class BrewObjectiveFactory implements ObjectiveFactory {
 
     /**
-     * The plugin instance.
+     * The scheduler provider to schedule the inventory check with.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Profile provider to get the profile of the player.
@@ -31,11 +31,11 @@ public class BrewObjectiveFactory implements ObjectiveFactory {
     /**
      * Creates a new instance of the BrewObjectiveFactory.
      *
-     * @param plugin          the plugin instance
-     * @param profileProvider the profile provider to get the profile of the player
+     * @param schedulerProvider the scheduler provider to schedule the inventory check with
+     * @param profileProvider   the profile provider to get the profile of the player
      */
-    public BrewObjectiveFactory(final Plugin plugin, final ProfileProvider profileProvider) {
-        this.plugin = plugin;
+    public BrewObjectiveFactory(final SchedulerProvider schedulerProvider, final ProfileProvider profileProvider) {
+        this.schedulerProvider = schedulerProvider;
         this.profileProvider = profileProvider;
     }
 
@@ -44,7 +44,7 @@ public class BrewObjectiveFactory implements ObjectiveFactory {
         final Argument<ItemWrapper> potion = instruction.item().get();
         final Argument<Number> targetAmount = instruction.number().atLeast(0).get();
         final Argument<ItemWrapper> ingredient = instruction.item().get("ingredient").orElse(null);
-        final BrewObjective objective = new BrewObjective(service, targetAmount, plugin, profileProvider, potion, ingredient);
+        final BrewObjective objective = new BrewObjective(service, targetAmount, schedulerProvider, profileProvider, potion, ingredient);
         service.request(InventoryClickEvent.class).priority(EventPriority.LOWEST).onlineHandler(objective::onIngredientPut)
                 .entity(InventoryClickEvent::getWhoClicked).subscribe(false);
         service.request(BrewEvent.class).priority(EventPriority.MONITOR)

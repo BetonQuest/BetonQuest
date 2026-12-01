@@ -16,6 +16,7 @@ import org.betonquest.betonquest.conversation.ConversationColors;
 import org.betonquest.betonquest.conversation.ConversationIO;
 import org.betonquest.betonquest.conversation.ConversationIOFactory;
 import org.betonquest.betonquest.conversation.InventoryConvIO;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 
@@ -48,6 +49,11 @@ public class InventoryConvIOFactory implements ConversationIOFactory {
      * The plugin instance to use.
      */
     private final Plugin plugin;
+
+    /**
+     * The scheduler provider to pass to the conversation IO.
+     */
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * The plugin manager instance to use.
@@ -96,6 +102,7 @@ public class InventoryConvIOFactory implements ConversationIOFactory {
         this.fontRegistry = parameters.fontRegistry();
         this.colors = parameters.colors();
         this.plugin = parameters.plugin();
+        this.schedulerProvider = parameters.schedulerProvider();
         this.pluginManager = parameters.pluginManager();
         this.localizations = parameters.localizations();
         this.instructions = parameters.instructions();
@@ -111,8 +118,9 @@ public class InventoryConvIOFactory implements ConversationIOFactory {
         final boolean showNPCText = config.getBoolean("conversation.io.chest.show_npc_text", true);
         final FixedComponentLineWrapper componentLineWrapper = new FixedComponentLineWrapper(fontRegistry, 270);
         final BetonQuestLogger log = loggerFactory.create(InventoryConvIO.class);
-        return new InventoryConvIO(conversation, onlineProfile, log, plugin, pluginManager, instructions, localizations,
-                itemManager, profileProvider, conversations, colors, showNumber, showNPCText, printMessages, componentLineWrapper);
+        return new InventoryConvIO(conversation, onlineProfile, log, plugin, schedulerProvider, pluginManager,
+                instructions, localizations, itemManager, profileProvider, conversations, colors, showNumber,
+                showNPCText, printMessages, componentLineWrapper);
     }
 
     /**
@@ -122,8 +130,9 @@ public class InventoryConvIOFactory implements ConversationIOFactory {
      * @param config          the betonquest config accessor
      * @param fontRegistry    the font registry to access font details
      * @param colors          the colors to use for the conversation
-     * @param plugin          the plugin instance
-     * @param pluginManager   the plugin manager instance
+     * @param plugin            the plugin instance
+     * @param schedulerProvider the scheduler provider to pass to the conversation IO
+     * @param pluginManager     the plugin manager instance
      * @param localizations   the Localizations instance
      * @param instructions    the instructions instance
      * @param conversations   the conversations instance
@@ -132,9 +141,9 @@ public class InventoryConvIOFactory implements ConversationIOFactory {
      */
     public record ConstructorParameters(BetonQuestLoggerFactory loggerFactory, ConfigAccessor config,
                                         FontRegistry fontRegistry, ConversationColors colors, Plugin plugin,
-                                        PluginManager pluginManager, Localizations localizations,
-                                        Instructions instructions, Conversations conversations, ItemManager itemManager,
-                                        ProfileProvider profileProvider) {
+                                        SchedulerProvider schedulerProvider, PluginManager pluginManager,
+                                        Localizations localizations, Instructions instructions, Conversations conversations,
+                                        ItemManager itemManager, ProfileProvider profileProvider) {
 
     }
 }

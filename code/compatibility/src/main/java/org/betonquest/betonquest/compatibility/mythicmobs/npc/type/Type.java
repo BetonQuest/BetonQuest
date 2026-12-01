@@ -8,6 +8,7 @@ import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.instruction.Instruction;
 import org.betonquest.betonquest.api.quest.npc.NpcWrapper;
 import org.betonquest.betonquest.compatibility.mythicmobs.MythicHider;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 
 import java.util.Optional;
 
@@ -21,7 +22,8 @@ public enum Type {
     MYTHIC_MOB {
         @Override
         public NpcWrapper<ActiveMob> parse(final Instruction instruction, final MythicHider mythicHider,
-                                           final MobExecutor mobExecutor) throws QuestException {
+                                           final MobExecutor mobExecutor, final SchedulerProvider schedulerProvider)
+                throws QuestException {
             final Argument<MythicMob> mythicMob = instruction.parse(string -> {
                 final Optional<MythicMob> mob = mobExecutor.getMythicMob(string);
                 if (mob.isPresent()) {
@@ -29,7 +31,7 @@ public enum Type {
                 }
                 throw new QuestException("MythicMob type '%s' does not exist".formatted(string));
             }).get();
-            return new MMTypeWrapper(mobExecutor, mythicHider, mythicMob);
+            return new MMTypeWrapper(mobExecutor, mythicHider, schedulerProvider, mythicMob);
         }
 
         @Override
@@ -43,8 +45,9 @@ public enum Type {
     UUID {
         @Override
         public NpcWrapper<ActiveMob> parse(final Instruction instruction, final MythicHider mythicHider,
-                                           final MobExecutor mobExecutor) throws QuestException {
-            return new MMUUIDWrapper(mobExecutor, mythicHider, instruction.uuid().get());
+                                           final MobExecutor mobExecutor, final SchedulerProvider schedulerProvider)
+                throws QuestException {
+            return new MMUUIDWrapper(mobExecutor, mythicHider, schedulerProvider, instruction.uuid().get());
         }
 
         @Override
@@ -58,8 +61,9 @@ public enum Type {
     FACTION {
         @Override
         public NpcWrapper<ActiveMob> parse(final Instruction instruction, final MythicHider mythicHider,
-                                           final MobExecutor mobExecutor) throws QuestException {
-            return new MMFactionWrapper(mobExecutor, mythicHider, instruction.string().get());
+                                           final MobExecutor mobExecutor, final SchedulerProvider schedulerProvider)
+                throws QuestException {
+            return new MMFactionWrapper(mobExecutor, mythicHider, schedulerProvider, instruction.string().get());
         }
 
         @Override
@@ -71,14 +75,16 @@ public enum Type {
     /**
      * Gets the Wrapper representing the instruction.
      *
-     * @param instruction the instruction with already consumed type parameter
-     * @param mythicHider the hider for mobs
-     * @param mobExecutor the instance to get MythicMobs from
+     * @param instruction       the instruction with already consumed type parameter
+     * @param mythicHider       the hider for mobs
+     * @param mobExecutor       the instance to get MythicMobs from
+     * @param schedulerProvider the scheduler to teleport spawned mobs with
      * @return a new validated wrapper
      * @throws QuestException if the instruction cannot be parsed or there is no valid target for it
      */
     public abstract NpcWrapper<ActiveMob> parse(Instruction instruction, MythicHider mythicHider,
-                                                MobExecutor mobExecutor) throws QuestException;
+                                                MobExecutor mobExecutor, SchedulerProvider schedulerProvider)
+            throws QuestException;
 
     /**
      * Gets the instruction string which parsing would result in getting that mob.

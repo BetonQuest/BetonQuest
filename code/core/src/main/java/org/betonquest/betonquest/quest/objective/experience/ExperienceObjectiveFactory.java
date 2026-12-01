@@ -12,6 +12,7 @@ import org.betonquest.betonquest.api.quest.objective.ObjectiveFactory;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveService;
 import org.betonquest.betonquest.quest.action.IngameNotificationSender;
 import org.betonquest.betonquest.quest.action.NotificationLevel;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerExpChangeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -33,14 +34,22 @@ public class ExperienceObjectiveFactory implements ObjectiveFactory {
     private final Localizations localizations;
 
     /**
+     * The scheduler provider to schedule the experience check with.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * Creates a new instance of the ExperienceObjectiveFactory.
      *
-     * @param loggerFactory the logger factory to create a logger for the objectives
-     * @param localizations the {@link Localizations} instance
+     * @param loggerFactory     the logger factory to create a logger for the objectives
+     * @param localizations     the {@link Localizations} instance
+     * @param schedulerProvider the scheduler provider to schedule the experience check with
      */
-    public ExperienceObjectiveFactory(final BetonQuestLoggerFactory loggerFactory, final Localizations localizations) {
+    public ExperienceObjectiveFactory(final BetonQuestLoggerFactory loggerFactory, final Localizations localizations,
+                                      final SchedulerProvider schedulerProvider) {
         this.loggerFactory = loggerFactory;
         this.localizations = localizations;
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
@@ -50,7 +59,7 @@ public class ExperienceObjectiveFactory implements ObjectiveFactory {
         final IngameNotificationSender levelSender = new IngameNotificationSender(log,
                 localizations, instruction.getPackage(), instruction.getID().getFull(),
                 NotificationLevel.INFO, "objective.level_to_gain");
-        final ExperienceObjective objective = new ExperienceObjective(service, amount, levelSender);
+        final ExperienceObjective objective = new ExperienceObjective(service, schedulerProvider, amount, levelSender);
         service.request(PlayerLevelChangeEvent.class).priority(EventPriority.MONITOR).onlineHandler(objective::onLevelChangeEvent)
                 .player(PlayerLevelChangeEvent::getPlayer).subscribe(true);
         service.request(PlayerExpChangeEvent.class).priority(EventPriority.MONITOR).onlineHandler(objective::onExpChangeEvent)

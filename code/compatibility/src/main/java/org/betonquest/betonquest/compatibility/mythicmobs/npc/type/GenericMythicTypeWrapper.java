@@ -7,6 +7,7 @@ import org.betonquest.betonquest.api.quest.npc.Npc;
 import org.betonquest.betonquest.api.quest.npc.NpcWrapper;
 import org.betonquest.betonquest.compatibility.mythicmobs.MythicHider;
 import org.betonquest.betonquest.compatibility.mythicmobs.npc.MythicMobsNpcAdapter;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 
 import java.util.Collection;
 import java.util.Set;
@@ -34,6 +35,11 @@ public abstract class GenericMythicTypeWrapper implements NpcWrapper<ActiveMob> 
     protected final MythicHider mythicHider;
 
     /**
+     * Scheduler to teleport spawned mobs with.
+     */
+    protected final SchedulerProvider schedulerProvider;
+
+    /**
      * Type string to use in exception messages.
      */
     protected final String type;
@@ -41,13 +47,16 @@ public abstract class GenericMythicTypeWrapper implements NpcWrapper<ActiveMob> 
     /**
      * Creates a new instance.
      *
-     * @param mobExecutor the instance to get the mob from
-     * @param mythicHider the hider for mobs
-     * @param type        the identifying string to use in exception messages
+     * @param mobExecutor       the instance to get the mob from
+     * @param mythicHider       the hider for mobs
+     * @param schedulerProvider the scheduler to teleport spawned mobs with
+     * @param type              the identifying string to use in exception messages
      */
-    public GenericMythicTypeWrapper(final MobExecutor mobExecutor, final MythicHider mythicHider, final String type) {
+    public GenericMythicTypeWrapper(final MobExecutor mobExecutor, final MythicHider mythicHider,
+                                    final SchedulerProvider schedulerProvider, final String type) {
         this.mobExecutor = mobExecutor;
         this.mythicHider = mythicHider;
+        this.schedulerProvider = schedulerProvider;
         this.type = type;
     }
 

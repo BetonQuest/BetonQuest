@@ -8,6 +8,7 @@ import org.betonquest.betonquest.compatibility.effectlib.action.ParticleActionFa
 import org.betonquest.betonquest.compatibility.effectlib.identifier.ParticleIdentifier;
 import org.betonquest.betonquest.compatibility.effectlib.identifier.ParticleIdentifierFactory;
 import org.betonquest.betonquest.kernel.ProcessorDataLoader;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,6 +33,11 @@ public class EffectLibIntegrator implements Integration {
     private final ProcessorDataLoader processorDataLoader;
 
     /**
+     * Scheduler to start the effect tasks on.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * Effect manager starting and controlling effects.
      */
     @Nullable
@@ -42,10 +48,13 @@ public class EffectLibIntegrator implements Integration {
      *
      * @param plugin              the plugin instance
      * @param processorDataLoader the processor data loader
+     * @param schedulerProvider   the scheduler to start the effect tasks with
      */
-    public EffectLibIntegrator(final Plugin plugin, final ProcessorDataLoader processorDataLoader) {
+    public EffectLibIntegrator(final Plugin plugin, final ProcessorDataLoader processorDataLoader,
+                               final SchedulerProvider schedulerProvider) {
         this.plugin = plugin;
         this.processorDataLoader = processorDataLoader;
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
@@ -56,7 +65,8 @@ public class EffectLibIntegrator implements Integration {
         api.identifiers().register(ParticleIdentifier.class, factory);
         api.actions().registry().register("el_particle", new ParticleActionFactory(manager));
         processorDataLoader.addProcessor(new EffectLibParticleManager(loggerFactory.create(EffectLibParticleManager.class), loggerFactory,
-                api.profiles(), api.instructions(), factory, api.npcs().manager(), api.conditions().manager(), manager, plugin));
+                api.profiles(), api.instructions(), factory, api.npcs().manager(), api.conditions().manager(), manager,
+                schedulerProvider));
     }
 
     @Override

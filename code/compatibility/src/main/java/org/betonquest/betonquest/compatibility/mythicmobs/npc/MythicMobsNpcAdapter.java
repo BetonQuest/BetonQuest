@@ -1,6 +1,5 @@
 package org.betonquest.betonquest.compatibility.mythicmobs.npc;
 
-import io.lumine.mythic.api.adapters.AbstractLocation;
 import io.lumine.mythic.core.mobs.ActiveMob;
 import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.quest.npc.Npc;
@@ -57,7 +56,7 @@ public record MythicMobsNpcAdapter(ActiveMob activeMob, MythicHider mythicHider)
 
     @Override
     public void teleport(final Location location) {
-        activeMob.getEntity().teleport(new AbstractLocation(location.getWorld().getName(), location.getX(), location.getY(), location.getZ()));
+        mythicHider.teleport(activeMob.getEntity().getBukkitEntity(), location);
     }
 
     @Override

@@ -2,6 +2,7 @@ package org.betonquest.betonquest.mc_1_21_4.conversation;
 
 import org.betonquest.betonquest.conversation.menu.input.ConversationAction;
 import org.betonquest.betonquest.conversation.menu.input.ConversationSession;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.Input;
 import org.bukkit.NamespacedKey;
@@ -51,6 +52,11 @@ public class InputEventSession implements ConversationSession, Listener {
     private final Plugin plugin;
 
     /**
+     * Scheduler to schedule the reset and listener cleanup with.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * Player of the session.
      */
     private final Player player;
@@ -88,16 +94,18 @@ public class InputEventSession implements ConversationSession, Listener {
     /**
      * Creates a new Conversation Input Session based on the {@link PlayerInputEvent}.
      *
-     * @param plugin    the plugin to start tasks
-     * @param player    the player of the session
-     * @param action    the conversation action to call on input
-     * @param setSpeed  the player should get their speed set to 0 instead just cancelling moves
-     * @param baseSpeed whether the {@link Player#getWalkSpeed()} and {@link Player#getFlySpeed()} should be set
-     *                  instead of modifying the {@link Attribute#MOVEMENT_SPEED}
+     * @param plugin            the plugin to register listeners with
+     * @param schedulerProvider the scheduler to schedule the reset and listener cleanup with
+     * @param player            the player of the session
+     * @param action            the conversation action to call on input
+     * @param setSpeed          the player should get their speed set to 0 instead just cancelling moves
+     * @param baseSpeed         whether the {@link Player#getWalkSpeed()} and {@link Player#getFlySpeed()} should be set
+     *                          instead of modifying the {@link Attribute#MOVEMENT_SPEED}
      */
-    public InputEventSession(final Plugin plugin, final Player player, final ConversationAction action, final boolean setSpeed,
-                             final boolean baseSpeed) {
+    public InputEventSession(final Plugin plugin, final SchedulerProvider schedulerProvider, final Player player,
+                             final ConversationAction action, final boolean setSpeed, final boolean baseSpeed) {
         this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.player = player;
         this.action = action;
         this.setSpeed = setSpeed;
@@ -139,13 +147,13 @@ public class InputEventSession implements ConversationSession, Listener {
 
     @Override
     public void end() {
-        if (Bukkit.isPrimaryThread()) {
+        if (schedulerProvider.isPrimaryThread()) {
             endReset();
         } else {
-            Bukkit.getScheduler().runTask(plugin, this::endReset);
+            schedulerProvider.runTaskForEntity(player, this::endReset);
         }
         HandlerList.unregisterAll(this);
-        Bukkit.getScheduler().runTaskLater(plugin, () -> HandlerList.unregisterAll(unmount), 20);
+        schedulerProvider.runTaskForEntity(player, () -> HandlerList.unregisterAll(unmount), () -> { }, 20);
     }
 
     private void endReset() {

@@ -14,8 +14,8 @@ import org.betonquest.betonquest.api.service.condition.ConditionManager;
 import org.betonquest.betonquest.api.service.identifier.Identifiers;
 import org.betonquest.betonquest.conversation.Conversation;
 import org.betonquest.betonquest.database.Saver;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
-import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -36,9 +36,9 @@ public class ConversationStarter {
     private final Map<Profile, Conversation> activeConversations;
 
     /**
-     * Plugin to start tasks.
+     * Scheduler provider to start tasks.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Factory for the normal Conversation.
@@ -51,7 +51,7 @@ public class ConversationStarter {
      * @param loggerFactory         the logger factory to create new class specific loggers
      * @param log                   the logger for this class
      * @param activeConversations   the list of conversations to add started
-     * @param plugin                the plugin to start tasks
+     * @param schedulerProvider     the scheduler provider to start tasks
      * @param localizations         the {@link Localizations} instance
      * @param actionManager         the action manager
      * @param conditionManager      the condition manager
@@ -61,16 +61,18 @@ public class ConversationStarter {
      */
     @SuppressWarnings("PMD.ExcessiveParameterList")
     public ConversationStarter(final BetonQuestLoggerFactory loggerFactory, final BetonQuestLogger log,
-                               final Map<Profile, Conversation> activeConversations, final Plugin plugin,
+                               final Map<Profile, Conversation> activeConversations,
+                               final SchedulerProvider schedulerProvider,
                                final Localizations localizations, final ActionManager actionManager,
                                final ConditionManager conditionManager, final ConversationProcessor conversationProcessor,
                                final Identifiers identifiers, final Saver saver) {
         this.log = log;
         this.activeConversations = activeConversations;
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.standardFactory = (onlineProfile, conversationID, center, endCallable)
                 -> new Conversation(loggerFactory.create(Conversation.class), localizations, onlineProfile, conversationID,
-                actionManager, conditionManager, conversationProcessor, identifiers, saver, center, endCallable);
+                actionManager, conditionManager, conversationProcessor, schedulerProvider, identifiers, saver, center,
+                endCallable);
     }
 
     /**
@@ -112,7 +114,7 @@ public class ConversationStarter {
         activeConversations.put(onlineProfile, conversation);
         final QuestPackage pack = conversationID.getPackage();
         log.debug(pack, "Starting conversation '%s' for %s.".formatted(conversationID, onlineProfile));
-        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+        schedulerProvider.runTaskAsync(() -> {
             if (!new PlayerConversationStartEvent(onlineProfile, conversation).callEvent()) {
                 log.debug(pack, ("Conversation '%s' for %s has been canceled because its PlayerConversationStartEvent "
                         + "has been canceled.").formatted(conversationID, onlineProfile));

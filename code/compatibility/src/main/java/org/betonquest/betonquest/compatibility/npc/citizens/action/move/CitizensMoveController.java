@@ -15,11 +15,10 @@ import org.betonquest.betonquest.api.logger.BetonQuestLogger;
 import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.service.action.ActionManager;
 import org.betonquest.betonquest.compatibility.npc.citizens.CitizensWalkingListener;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.HashMap;
 import java.util.List;
@@ -43,9 +42,9 @@ public class CitizensMoveController implements Listener, Predicate<NPC> {
     private final BetonQuestLogger log;
 
     /**
-     * Plugin to start tasks.
+     * Scheduler to delay the completion actions with.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * The action manager to execute actions.
@@ -61,14 +60,15 @@ public class CitizensMoveController implements Listener, Predicate<NPC> {
      * Creates a new Citizens Move Controller.
      *
      * @param log                     logger instance for this class
-     * @param plugin                  the plugin to start tasks
+     * @param schedulerProvider       the scheduler to delay the completion actions with
      * @param actionManager           the action manager to execute actions
      * @param citizensWalkingListener the walking listener for conversations
      */
-    public CitizensMoveController(final BetonQuestLogger log, final Plugin plugin, final ActionManager actionManager,
+    public CitizensMoveController(final BetonQuestLogger log, final SchedulerProvider schedulerProvider,
+                                  final ActionManager actionManager,
                                   final CitizensWalkingListener citizensWalkingListener) {
         this.log = log;
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.actionManager = actionManager;
         this.citizensWalkingListener = citizensWalkingListener;
     }
@@ -126,7 +126,7 @@ public class CitizensMoveController implements Listener, Predicate<NPC> {
             actionManager.run(profile, oldMoveInstance.moveData.failActions());
             return;
         }
-        final MoveInstance moveInstance = new MoveInstance(plugin, moveData, profile, npc);
+        final MoveInstance moveInstance = new MoveInstance(schedulerProvider, moveData, profile, npc);
         movingNpcs.put(npc.getId(), moveInstance);
     }
 
@@ -228,9 +228,9 @@ public class CitizensMoveController implements Listener, Predicate<NPC> {
     private final class MoveInstance {
 
         /**
-         * Plugin to start tasks.
+         * Scheduler to delay the completion actions with.
          */
-        private final Plugin plugin;
+        private final SchedulerProvider schedulerProvider;
 
         /**
          * Move data used for the npc movement.
@@ -252,8 +252,9 @@ public class CitizensMoveController implements Listener, Predicate<NPC> {
          */
         private final ListIterator<Location> locationsIterator;
 
-        private MoveInstance(final Plugin plugin, final MoveData moveData, final Profile profile, final NPC npc) throws QuestException {
-            this.plugin = plugin;
+        private MoveInstance(final SchedulerProvider schedulerProvider, final MoveData moveData, final Profile profile,
+                             final NPC npc) throws QuestException {
+            this.schedulerProvider = schedulerProvider;
             this.moveData = moveData.getResolvedMoveData(profile);
             this.npcId = npc.getId();
             this.profile = profile;
@@ -315,14 +316,11 @@ public class CitizensMoveController implements Listener, Predicate<NPC> {
 
         private void delayDoneEvents(final NPC npc) {
             npc.getNavigator().setPaused(true);
-            new BukkitRunnable() {
-                @Override
-                public void run() {
-                    npc.getNavigator().setPaused(false);
-                    movingNpcs.remove(npcId);
-                    actionManager.run(profile, moveData.doneActions());
-                }
-            }.runTaskLater(plugin, moveData.waitTicks());
+            schedulerProvider.runTaskLaterForLocation(npc.getStoredLocation(), () -> {
+                npc.getNavigator().setPaused(false);
+                movingNpcs.remove(npcId);
+                actionManager.run(profile, moveData.doneActions());
+            }, moveData.waitTicks());
         }
     }
 }

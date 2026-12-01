@@ -15,7 +15,8 @@ import org.betonquest.betonquest.conversation.menu.display.Display;
 import org.betonquest.betonquest.conversation.menu.display.Scroll;
 import org.betonquest.betonquest.conversation.menu.input.ConversationAction;
 import org.betonquest.betonquest.conversation.menu.input.ConversationSession;
-import org.bukkit.Bukkit;
+import org.betonquest.betonquest.util.scheduler.ScheduledTaskHandle;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -27,12 +28,12 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -51,11 +52,6 @@ public class MenuConvIO extends ChatConvIO {
      * Thread safety.
      */
     private final Lock lock = new ReentrantLock();
-
-    /**
-     * Plugin instance to schedule tasks.
-     */
-    private final Plugin plugin;
 
     /**
      * All players that are currently on cooldown are in this list.
@@ -85,10 +81,9 @@ public class MenuConvIO extends ChatConvIO {
     protected volatile ConversationState state = ConversationState.CREATED;
 
     /**
-     * The runnable that updates the display.
+     * The handle of the task that updates the display.
      */
-    @Nullable
-    protected BukkitRunnable displayRunnable;
+    protected final AtomicReference<ScheduledTaskHandle> displayRunnable = new AtomicReference<>();
 
     /**
      * The display used to show the conversation.
@@ -102,6 +97,7 @@ public class MenuConvIO extends ChatConvIO {
      * @param log                  the logger that will be used for logging
      * @param config               the plugin configuration accessor
      * @param plugin               the plugin instance
+     * @param schedulerProvider    the scheduler provider for scheduling tasks
      * @param localizations        the Localizations instance
      * @param inputFunction        the function to create the input object with actions
      * @param conv                 the conversation this IO is part of
@@ -112,13 +108,12 @@ public class MenuConvIO extends ChatConvIO {
      * @param controls             the used controls
      */
     public MenuConvIO(final BetonQuestLogger log, final ConfigAccessor config, final Plugin plugin,
-                      final Localizations localizations,
+                      final SchedulerProvider schedulerProvider, final Localizations localizations,
                       final TriFunction<Player, ConversationAction, Boolean, ConversationSession> inputFunction,
                       final Conversation conv, final OnlineProfile onlineProfile, final ConversationColors colors,
                       final MenuConvIOSettings settings, final FixedComponentLineWrapper componentLineWrapper,
                       final Map<CONTROL, ACTION> controls) {
-        super(log, config, plugin, localizations, conv, onlineProfile, colors);
-        this.plugin = plugin;
+        super(log, config, plugin, schedulerProvider, localizations, conv, onlineProfile, colors);
         this.settings = settings;
         this.componentLineWrapper = componentLineWrapper;
         this.controls = controls;
@@ -154,20 +149,15 @@ public class MenuConvIO extends ChatConvIO {
             start();
         }
 
-        updateDisplay();
+        runOnPlayer(this::updateDisplay);
         if (settings.refreshDelay() > 0) {
-            displayRunnable = new BukkitRunnable() {
+            displayRunnable.set(schedulerProvider.runTaskTimerForEntity(onlineProfile.getPlayer(), () -> {
+                updateDisplay();
 
-                @Override
-                public void run() {
-                    updateDisplay();
-
-                    if (state.isEnded()) {
-                        this.cancel();
-                    }
+                if (state.isEnded()) {
+                    displayRunnable.get().cancel();
                 }
-            };
-            displayRunnable.runTaskTimerAsynchronously(plugin, settings.refreshDelay(), settings.refreshDelay());
+            }, () -> { }, settings.refreshDelay(), settings.refreshDelay()));
         }
     }
 
@@ -179,12 +169,19 @@ public class MenuConvIO extends ChatConvIO {
         // Empty
     }
 
+    /**
+     * Cancels the display update task if it is running.
+     */
+    private void cancelDisplayRunnable() {
+        final ScheduledTaskHandle handle = displayRunnable.getAndSet(null);
+        if (handle != null) {
+            handle.cancel();
+        }
+    }
+
     @Override
     public void clear() {
-        if (displayRunnable != null) {
-            displayRunnable.cancel();
-            displayRunnable = null;
-        }
+        cancelDisplayRunnable();
 
         chatDisplay = null;
 
@@ -204,10 +201,7 @@ public class MenuConvIO extends ChatConvIO {
             state = ConversationState.ENDED;
             input.end();
 
-            if (displayRunnable != null) {
-                displayRunnable.cancel();
-                displayRunnable = null;
-            }
+            cancelDisplayRunnable();
 
             super.end(callback);
         } finally {
@@ -328,7 +322,7 @@ public class MenuConvIO extends ChatConvIO {
             return true;
         }
         selectionCooldowns.add(player);
-        Bukkit.getScheduler().runTaskLaterAsynchronously(plugin, () -> selectionCooldowns.remove(player), settings.rateLimit());
+        schedulerProvider.runTaskLaterAsync(() -> selectionCooldowns.remove(player), settings.rateLimit());
         return false;
     }
 
@@ -354,9 +348,19 @@ public class MenuConvIO extends ChatConvIO {
 
             event.setCancelled(true);
 
-            updateDisplay(getScrollDirection(event.getPreviousSlot(), event.getNewSlot()));
+            final Scroll scroll = getScrollDirection(event.getPreviousSlot(), event.getNewSlot());
+            runOnPlayer(() -> updateDisplay(scroll));
         } finally {
             lock.unlock();
+        }
+    }
+
+    private void runOnPlayer(final Runnable task) {
+        final Player player = onlineProfile.getPlayer();
+        if (schedulerProvider.isOwnedByCurrentRegion(player)) {
+            task.run();
+        } else {
+            schedulerProvider.runTaskForEntity(player, task);
         }
     }
 
@@ -487,14 +491,14 @@ public class MenuConvIO extends ChatConvIO {
         @Override
         public void forward() {
             if (controls.containsKey(CONTROL.MOVE)) {
-                Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> updateDisplay(Scroll.UP));
+                runOnPlayer(() -> updateDisplay(Scroll.UP));
             }
         }
 
         @Override
         public void back() {
             if (controls.containsKey(CONTROL.MOVE)) {
-                Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> updateDisplay(Scroll.DOWN));
+                runOnPlayer(() -> updateDisplay(Scroll.DOWN));
             }
         }
 

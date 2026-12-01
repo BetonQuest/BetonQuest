@@ -17,7 +17,7 @@ import org.betonquest.betonquest.particle.datafunction.BlockDataProvider;
 import org.betonquest.betonquest.particle.datafunction.DustOptionsProvider;
 import org.betonquest.betonquest.particle.datafunction.ItemStackProvider;
 import org.betonquest.betonquest.particle.datafunction.TransitionOptionsProvider;
-import org.bukkit.plugin.Plugin;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 
 import java.util.Set;
 
@@ -36,7 +36,7 @@ public class ParticlesComponent extends AbstractCoreComponent {
     @Override
     public Set<Class<?>> requires() {
         return Set.of(QuestPackageManager.class, BetonQuestLoggerFactory.class, Identifiers.class,
-                Instructions.class, Plugin.class, Functions.class, ProcessorDataLoader.class);
+                Instructions.class, SchedulerProvider.class, Functions.class, ProcessorDataLoader.class);
     }
 
     @Override
@@ -50,9 +50,9 @@ public class ParticlesComponent extends AbstractCoreComponent {
         final BetonQuestLoggerFactory loggerFactory = getDependency(BetonQuestLoggerFactory.class);
         final Identifiers identifiers = getDependency(Identifiers.class);
         final Instructions instructions = getDependency(Instructions.class);
-        final Plugin plugin = getDependency(Plugin.class);
         final Functions functions = getDependency(Functions.class);
         final ProcessorDataLoader processorDataLoader = getDependency(ProcessorDataLoader.class);
+        final SchedulerProvider schedulerProvider = getDependency(SchedulerProvider.class);
 
         final ParticleIdentifierFactory particleIdentifierFactory = new ParticleIdentifierFactory(packManager);
         identifiers.register(ParticleIdentifier.class, particleIdentifierFactory);
@@ -64,7 +64,7 @@ public class ParticlesComponent extends AbstractCoreComponent {
                     instructions,
                     particleIdentifierFactory,
                     identifiers.getFactory(FunctionIdentifier.class),
-                    plugin,
+                    schedulerProvider,
                     functions
             );
         } catch (final QuestException e) {

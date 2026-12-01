@@ -1,6 +1,5 @@
 package org.betonquest.betonquest.quest.objective.npc;
 
-import org.betonquest.betonquest.BetonQuest;
 import org.betonquest.betonquest.api.DefaultObjective;
 import org.betonquest.betonquest.api.QuestException;
 import org.betonquest.betonquest.api.QuestListException;
@@ -13,15 +12,16 @@ import org.betonquest.betonquest.api.quest.npc.Npc;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveService;
 import org.betonquest.betonquest.api.service.npc.NpcManager;
 import org.betonquest.betonquest.lib.profile.ProfileKeyMap;
-import org.bukkit.Bukkit;
+import org.betonquest.betonquest.util.scheduler.ScheduledTaskHandle;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
+import org.bukkit.entity.Player;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The player has to reach a certain radius around a specified Npc.
@@ -54,29 +54,35 @@ public class NpcRangeObjective extends DefaultObjective {
     private final Map<Profile, Boolean> playersInRange;
 
     /**
-     * BukkitTask ID to stop range check loop.
+     * Handle to stop the range check loop.
      */
-    private final int npcMoveTask;
+    private final ScheduledTaskHandle npcMoveTask;
+
+    /**
+     * The scheduler provider used to run profile checks on the owning region.
+     */
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Creates a new NPCRangeObjective from the given instruction.
      *
-     * @param service    the objective service
-     * @param npcManager the npc manager to use
-     * @param npcIds     the list of Npc IDs to check
-     * @param radius     the radius around the Npc
-     * @param trigger    the trigger type for the objective
+     * @param service           the objective service
+     * @param npcManager        the npc manager to use
+     * @param schedulerProvider the scheduler provider to schedule the range check with
+     * @param npcIds            the list of Npc IDs to check
+     * @param radius            the radius around the Npc
+     * @param trigger           the trigger type for the objective
      */
-    public NpcRangeObjective(final ObjectiveService service, final NpcManager npcManager, final Argument<List<NpcIdentifier>> npcIds,
-                             final Argument<Number> radius, final Argument<Trigger> trigger) {
+    public NpcRangeObjective(final ObjectiveService service, final NpcManager npcManager, final SchedulerProvider schedulerProvider,
+                             final Argument<List<NpcIdentifier>> npcIds, final Argument<Number> radius, final Argument<Trigger> trigger) {
         super(service);
+        this.schedulerProvider = schedulerProvider;
         this.npcManager = npcManager;
         this.npcIds = npcIds;
         this.radius = radius;
         this.checkStuff = getStuff(trigger);
-        this.playersInRange = new ProfileKeyMap<>(service.getProfileProvider());
-        this.npcMoveTask = Bukkit.getScheduler().scheduleSyncRepeatingTask(BetonQuest.getInstance(),
-                () -> getExceptionHandler().handle(this::loop), 0, 20);
+        this.playersInRange = new ProfileKeyMap<>(service.getProfileProvider(), new ConcurrentHashMap<>());
+        this.npcMoveTask = schedulerProvider.runTaskTimer(this::loop, 0, 20);
     }
 
     @SuppressWarnings("PMD.CognitiveComplexity")
@@ -113,33 +119,40 @@ public class NpcRangeObjective extends DefaultObjective {
 
     @Override
     public void close() {
-        Bukkit.getScheduler().cancelTask(npcMoveTask);
+        npcMoveTask.cancel();
         super.close();
     }
 
-    private void loop() throws QuestException {
-        final List<UUID> profilesInside = new ArrayList<>();
+    private void loop() {
         final List<OnlineProfile> profiles = getService().getData().keySet().stream()
                 .map(Profile::getOnlineProfile)
                 .filter(Optional::isPresent)
                 .map(Optional::get)
                 .toList();
-        final QuestListException questListException = new QuestListException("Could not loop all online profiles");
         for (final OnlineProfile onlineProfile : profiles) {
-            try {
-                for (final NpcIdentifier npcId : npcIds.getValue(onlineProfile)) {
-                    if (isInRange(onlineProfile, npcId)) {
-                        profilesInside.add(onlineProfile.getProfileUUID());
-                        break;
-                    }
-                }
-            } catch (final QuestException e) {
-                questListException.addException(onlineProfile.toString(), e);
+            final Player player = onlineProfile.getPlayer();
+            if (schedulerProvider.isOwnedByCurrentRegion(player)) {
+                getExceptionHandler().handle(() -> loopProfile(onlineProfile));
+            } else {
+                schedulerProvider.runTaskForEntity(player, () -> getExceptionHandler().handle(() -> loopProfile(onlineProfile)));
             }
         }
-        for (final OnlineProfile onlineProfile : profiles) {
-            checkPlayer(onlineProfile, profilesInside.contains(onlineProfile.getProfileUUID()));
+    }
+
+    private void loopProfile(final OnlineProfile onlineProfile) throws QuestException {
+        final QuestListException questListException = new QuestListException("Could not loop all online profiles");
+        boolean inside = false;
+        try {
+            for (final NpcIdentifier npcId : npcIds.getValue(onlineProfile)) {
+                if (isInRange(onlineProfile, npcId)) {
+                    inside = true;
+                    break;
+                }
+            }
+        } catch (final QuestException e) {
+            questListException.addException(onlineProfile.toString(), e);
         }
+        checkPlayer(onlineProfile, inside);
         questListException.throwIfNotEmpty();
     }
 

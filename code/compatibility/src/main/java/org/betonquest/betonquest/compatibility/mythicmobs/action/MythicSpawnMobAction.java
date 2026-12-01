@@ -11,13 +11,12 @@ import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.quest.action.OnlineAction;
 import org.betonquest.betonquest.api.quest.action.PlayerlessAction;
 import org.betonquest.betonquest.compatibility.mythicmobs.MythicHider;
-import org.bukkit.Bukkit;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -33,9 +32,9 @@ public class MythicSpawnMobAction implements OnlineAction, PlayerlessAction {
     private static final NamespacedKey MARKED_KEY = new NamespacedKey("betonquest", "betonquest-marked");
 
     /**
-     * Plugin to start tasks.
+     * The scheduler to schedule the visibility and target updates with.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * The location where the mob should be spawned.
@@ -71,18 +70,19 @@ public class MythicSpawnMobAction implements OnlineAction, PlayerlessAction {
     /**
      * Constructs a new MythicSpawnMobAction.
      *
-     * @param plugin       the plugin to start tasks
-     * @param loc          the location where the mob should be spawned
-     * @param mobLevel     the name and level of the MythicMob to spawn
-     * @param amount       the amount of mobs to spawn
-     * @param mythicHider  the mythic hider, if the mob should be private (invisible to other players), or null
-     * @param targetPlayer whether the mob should target the player who triggered the action
-     * @param marked       the optional identifier for the marked mob
+     * @param schedulerProvider the scheduler to schedule the visibility and target updates with
+     * @param loc               the location where the mob should be spawned
+     * @param mobLevel          the name and level of the MythicMob to spawn
+     * @param amount            the amount of mobs to spawn
+     * @param mythicHider       the mythic hider, if the mob should be private (invisible to other players), or null
+     * @param targetPlayer      whether the mob should target the player who triggered the action
+     * @param marked            the optional identifier for the marked mob
      */
-    public MythicSpawnMobAction(final Plugin plugin, final Argument<Location> loc, final Argument<Map.Entry<MythicMob, Double>> mobLevel,
-                                final Argument<Number> amount, final FlagArgument<MythicHider> mythicHider,
-                                final FlagArgument<Boolean> targetPlayer, @Nullable final Argument<String> marked) {
-        this.plugin = plugin;
+    public MythicSpawnMobAction(final SchedulerProvider schedulerProvider, final Argument<Location> loc,
+                                final Argument<Map.Entry<MythicMob, Double>> mobLevel, final Argument<Number> amount,
+                                final FlagArgument<MythicHider> mythicHider, final FlagArgument<Boolean> targetPlayer,
+                                @Nullable final Argument<String> marked) {
+        this.schedulerProvider = schedulerProvider;
         this.loc = loc;
         this.mobLevel = mobLevel;
         this.amount = amount;
@@ -107,10 +107,11 @@ public class MythicSpawnMobAction implements OnlineAction, PlayerlessAction {
             }
             final Entity entity = targetMob.getEntity().getBukkitEntity();
 
-            this.mythicHider.getValue(profile).ifPresent(mythicHider ->
-                    Bukkit.getScheduler().runTaskLater(plugin, () -> mythicHider.applyVisibilityPrivate(profile, entity), 20L));
+            this.mythicHider.getValue(profile).ifPresent(mythicHider -> schedulerProvider.runTaskForEntity(entity,
+                    () -> mythicHider.applyVisibilityPrivate(profile, entity), () -> { }, 20L));
             if (targetPlayer.getValue(profile).orElse(false)) {
-                Bukkit.getScheduler().runTaskLater(plugin, () -> targetMob.setTarget(BukkitAdapter.adapt(player)), 20L);
+                schedulerProvider.runTaskForEntity(entity, () -> targetMob.setTarget(BukkitAdapter.adapt(player)),
+                        () -> { }, 20L);
             }
             if (mark != null) {
                 entity.getPersistentDataContainer().set(MARKED_KEY, PersistentDataType.STRING, mark);

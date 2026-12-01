@@ -9,6 +9,7 @@ import org.betonquest.betonquest.api.quest.objective.Objective;
 import org.betonquest.betonquest.api.quest.objective.ObjectiveFactory;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveService;
 import org.betonquest.betonquest.api.service.action.ActionManager;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
@@ -28,12 +29,19 @@ public class PasswordObjectiveFactory implements ObjectiveFactory {
     private final ActionManager actionManager;
 
     /**
+     * The scheduler provider to complete the objective in the player's region.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * Creates a new instance of the PasswordObjectiveFactory.
      *
-     * @param actionManager the action manager to run actions
+     * @param actionManager     the action manager to run actions
+     * @param schedulerProvider the scheduler provider to complete the objective in the player's region
      */
-    public PasswordObjectiveFactory(final ActionManager actionManager) {
+    public PasswordObjectiveFactory(final ActionManager actionManager, final SchedulerProvider schedulerProvider) {
         this.actionManager = actionManager;
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
@@ -47,7 +55,7 @@ public class PasswordObjectiveFactory implements ObjectiveFactory {
         final String resolvedPrefix = prefix == null ? null : prefix.getValue(null);
         final String passwordPrefix = resolvedPrefix == null || resolvedPrefix.isEmpty() ? resolvedPrefix : resolvedPrefix + ": ";
         final Argument<List<ActionIdentifier>> failEvents = instruction.identifier(ActionIdentifier.class).list().get("fail", Collections.emptyList());
-        final PasswordObjective objective = new PasswordObjective(service, actionManager, pattern, passwordPrefix, failEvents);
+        final PasswordObjective objective = new PasswordObjective(service, schedulerProvider, actionManager, pattern, passwordPrefix, failEvents);
         service.request(AsyncPlayerChatEvent.class).priority(EventPriority.LOW).onlineHandler(objective::onChat)
                 .player(AsyncPlayerChatEvent::getPlayer).subscribe(true);
         service.request(PlayerCommandPreprocessEvent.class).priority(EventPriority.LOW).onlineHandler(objective::onCommand)

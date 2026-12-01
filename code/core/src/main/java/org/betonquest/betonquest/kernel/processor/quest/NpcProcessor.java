@@ -33,7 +33,7 @@ import org.betonquest.betonquest.lib.profile.ProfileKeyMap;
 import org.betonquest.betonquest.quest.action.IngameNotificationSender;
 import org.betonquest.betonquest.quest.action.NotificationLevel;
 import org.betonquest.betonquest.quest.objective.interact.Interaction;
-import org.bukkit.Bukkit;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -69,11 +69,6 @@ public class NpcProcessor extends TypedQuestProcessor<NpcIdentifier, NpcWrapper<
      * The {@link Localizations} instance.
      */
     private final Localizations localizations;
-
-    /**
-     * The plugin instance.
-     */
-    private final Plugin plugin;
 
     /**
      * The {@link IdentifierFactory} to create {@link ConversationIdentifier}s.
@@ -137,6 +132,11 @@ public class NpcProcessor extends TypedQuestProcessor<NpcIdentifier, NpcWrapper<
     private final ConversationProcessor conversationProcessor;
 
     /**
+     * The scheduler provider to schedule region-aware tasks.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * The identifiers registry.
      */
     private final Identifiers identifiers;
@@ -170,6 +170,7 @@ public class NpcProcessor extends TypedQuestProcessor<NpcIdentifier, NpcWrapper<
      * @param saver                         the saver to save data
      * @param configAccessor                the config accessor
      * @param conversationProcessor         the conversation processor
+     * @param schedulerProvider             the scheduler provider to schedule region-aware tasks
      */
     @SuppressWarnings("PMD.ExcessiveParameterList")
     public NpcProcessor(final BetonQuestLogger log, final BetonQuestLoggerFactory loggerFactory,
@@ -179,10 +180,10 @@ public class NpcProcessor extends TypedQuestProcessor<NpcIdentifier, NpcWrapper<
                         final ProfileProvider profileProvider, final ActionManager actionManager,
                         final ConditionManager conditionManager, final ConversationStarter convStarter,
                         final Instructions instructionApi, final Identifiers identifiers, final Saver saver,
-                        final ConfigAccessor configAccessor, final ConversationProcessor conversationProcessor) {
+                        final ConfigAccessor configAccessor, final ConversationProcessor conversationProcessor,
+                        final SchedulerProvider schedulerProvider) {
         super(log, npcTypes, npcIdentifierFactory, instructionApi, "Npc", "npcs");
         this.loggerFactory = loggerFactory;
-        this.plugin = plugin;
         this.localizations = localizations;
         this.convStarter = convStarter;
         this.conversationIdentifierFactory = conversationIdentifierFactory;
@@ -193,10 +194,11 @@ public class NpcProcessor extends TypedQuestProcessor<NpcIdentifier, NpcWrapper<
         this.profileProvider = profileProvider;
         this.saver = saver;
         this.conversationProcessor = conversationProcessor;
+        this.schedulerProvider = schedulerProvider;
         this.identifiers = identifiers;
         plugin.getServer().getPluginManager().registerEvents(new NpcListener(), plugin);
         this.npcHider = new DefaultNpcHider(loggerFactory.create(DefaultNpcHider.class), this,
-                conditionManager, profileProvider, npcTypes, identifiers, instructionApi);
+                conditionManager, profileProvider, npcTypes, identifiers, instructionApi, schedulerProvider);
         this.busySender = new IngameNotificationSender(log, localizations, null, "NpcProcessor", NotificationLevel.ERROR, "busy");
     }
 
@@ -243,7 +245,7 @@ public class NpcProcessor extends TypedQuestProcessor<NpcIdentifier, NpcWrapper<
         interactionLimit = configAccessor.getInt("npc.interaction_limit", 500);
         acceptNpcLeftClick = configAccessor.getBoolean("npc.accept_left_click");
         final int updateInterval = configAccessor.getInt("hider.npc_update_interval", 5 * 20);
-        npcHider.reload(updateInterval, plugin);
+        npcHider.reload(updateInterval);
     }
 
     @Override
@@ -308,7 +310,7 @@ public class NpcProcessor extends TypedQuestProcessor<NpcIdentifier, NpcWrapper<
                 (onlineProfile1, id, center1, run)
                         -> new NpcConversation<>(loggerFactory.create(NpcConversation.class), localizations,
                         onlineProfile1, id, center1, actionManager, conditionManager, conversationProcessor,
-                        identifiers, saver, run, npc));
+                        schedulerProvider, identifiers, saver, run, npc));
         return true;
     }
 
@@ -376,7 +378,7 @@ public class NpcProcessor extends TypedQuestProcessor<NpcIdentifier, NpcWrapper<
          */
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onPlayerJoin(final PlayerJoinEvent event) {
-            Bukkit.getScheduler().runTask(plugin, () ->
+            schedulerProvider.runTaskForEntity(event.getPlayer(), () ->
                     npcHider.applyVisibility(profileProvider.getProfile(event.getPlayer())));
         }
 

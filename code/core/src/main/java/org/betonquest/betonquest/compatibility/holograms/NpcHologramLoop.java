@@ -16,19 +16,22 @@ import org.betonquest.betonquest.api.service.npc.NpcRegistry;
 import org.betonquest.betonquest.api.text.TextParser;
 import org.betonquest.betonquest.database.Connector;
 import org.betonquest.betonquest.kernel.processor.PostLoadTask;
+import org.betonquest.betonquest.util.scheduler.ScheduledTaskHandle;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Hides and shows holograms to players at a Npcs location. Based on conditions.
@@ -39,7 +42,7 @@ public class NpcHologramLoop extends HologramLoop implements PostLoadTask {
     /**
      * The task that lets holograms follow NPCs.
      */
-    private final BukkitTask followTask;
+    private final ScheduledTaskHandle followTask;
 
     /**
      * List of all {@link NpcHologram}s.
@@ -47,9 +50,9 @@ public class NpcHologramLoop extends HologramLoop implements PostLoadTask {
     private final List<NpcHologram> npcHolograms;
 
     /**
-     * Plugin instance for task scheduling.
+     * Scheduler provider for task scheduling.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * The npc manager to get npcs from.
@@ -68,7 +71,7 @@ public class NpcHologramLoop extends HologramLoop implements PostLoadTask {
      * @param log               the logger that will be used for logging
      * @param connector         the connector to use for database access
      * @param instructions      the instruction api to use
-     * @param plugin            the plugin to schedule tasks
+     * @param schedulerProvider the scheduler provider to schedule tasks
      * @param hologramProvider  the hologram provider to create new holograms
      * @param configAccessor    the config accessor to read config values from
      * @param identifierFactory the identifier factory to create {@link HologramIdentifier}s for this type
@@ -80,20 +83,21 @@ public class NpcHologramLoop extends HologramLoop implements PostLoadTask {
      */
     @SuppressWarnings("PMD.ExcessiveParameterList")
     public NpcHologramLoop(final BetonQuestLoggerFactory loggerFactory, final BetonQuestLogger log,
-                           final Connector connector, final Instructions instructions, final Plugin plugin,
-                           final HologramProvider hologramProvider, final ConfigAccessor configAccessor,
+                           final Connector connector, final Instructions instructions,
+                           final SchedulerProvider schedulerProvider, final HologramProvider hologramProvider,
+                           final ConfigAccessor configAccessor,
                            final IdentifierFactory<HologramIdentifier> identifierFactory, final ConditionManager conditionManager,
                            final NpcManager npcManager, final NpcRegistry npcRegistry, final TextParser textParser,
                            final ProfileProvider profileProvider) {
         super(loggerFactory, log, instructions, identifierFactory, "Npc Hologram", "npc_holograms",
                 connector, hologramProvider, textParser, configAccessor, conditionManager, profileProvider);
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.npcManager = npcManager;
         this.npcRegistry = npcRegistry;
         npcHolograms = new ArrayList<>();
-        followTask = plugin.getServer().getScheduler().runTaskTimer(plugin,
+        followTask = schedulerProvider.runTaskTimer(
                 () -> npcHolograms.stream().filter(NpcHologram::follow)
-                        .forEach(this::updateNpcHologram), 1L, 1L);
+                        .forEach(this::scheduleNpcHologramUpdate), 1L, 1L);
     }
 
     @Override
@@ -121,8 +125,8 @@ public class NpcHologramLoop extends HologramLoop implements PostLoadTask {
         final List<NpcIdentifier> npcIDs = instruction.read().value("npcs").identifier(NpcIdentifier.class).list().get().getValue(null);
         final boolean follow = section.getBoolean("follow", false);
         final Map<NpcIdentifier, Map<Object, BetonHologram>> npcBetonHolograms = new HashMap<>();
-        npcIDs.forEach(npcID -> npcBetonHolograms.put(npcID, new HashMap<>()));
-        final List<BetonHologram> holograms = new ArrayList<>();
+        npcIDs.forEach(npcID -> npcBetonHolograms.put(npcID, new ConcurrentHashMap<>()));
+        final List<BetonHologram> holograms = Collections.synchronizedList(new ArrayList<>());
         npcHolograms.add(new NpcHologram(npcBetonHolograms, holograms, vector, follow));
         return holograms;
     }
@@ -134,7 +138,7 @@ public class NpcHologramLoop extends HologramLoop implements PostLoadTask {
     @Override
     public void startAll() {
         log.debug("Delaying NPC Hologram creation...");
-        plugin.getServer().getScheduler().runTask(plugin, () -> {
+        schedulerProvider.runTask(() -> {
             log.debug("Loading delayed NPC Holograms.");
             npcHolograms.forEach(holo -> {
                 for (final Map.Entry<NpcIdentifier, Map<Object, BetonHologram>> entry : holo.npcHolograms.entrySet()) {
@@ -147,7 +151,7 @@ public class NpcHologramLoop extends HologramLoop implements PostLoadTask {
                                 .formatted(npcID, exception.getMessage()), exception);
                         continue;
                     }
-                    final Map<Object, BetonHologram> holograms = new HashMap<>();
+                    final Map<Object, BetonHologram> holograms = new ConcurrentHashMap<>();
                     entry.setValue(holograms);
                     for (final Npc<?> npc : npcs) {
                         if (!npc.isSpawned()) {
@@ -169,62 +173,84 @@ public class NpcHologramLoop extends HologramLoop implements PostLoadTask {
         });
     }
 
-    private void updateNpcHologram(final NpcHologram npcHologram) {
-        npcHologram.npcHolograms().entrySet().forEach(entry -> {
-                    final NpcIdentifier npcID = entry.getKey();
-                    final Set<Npc<?>> npcs;
-                    try {
-                        npcs = npcManager.getAll(null, npcID);
-                    } catch (final QuestException exception) {
-                        log.warn(npcID.getPackage(), "Could not get Npc for id '%s' in hologram loop: %s"
-                                .formatted(npcID, exception.getMessage()), exception);
-                        return;
-                    }
-                    final Map<Object, BetonHologram> oldHolograms = entry.getValue();
-                    entry.setValue(updateNpcs(npcHologram, npcs, oldHolograms));
-                    oldHolograms.values().forEach(betonHologram -> {
-                        npcHologram.holograms.remove(betonHologram);
-                        betonHologram.disable();
-                    });
+    /**
+     * Dispatches the update of a single NpcHologram to the schedulers owning the npc locations.
+     * <p>
+     * The npc locations and the hologram state are region-bound on Folia, so the global follow timer only
+     * resolves the npcs and schedules one update per npc on its location scheduler instead of touching the
+     * holograms itself.
+     *
+     * @param npcHologram the hologram group to update
+     */
+    private void scheduleNpcHologramUpdate(final NpcHologram npcHologram) {
+        npcHologram.npcHolograms().forEach((npcID, hologramsByNpc) -> {
+            final Set<Npc<?>> npcs;
+            try {
+                npcs = npcManager.getAll(null, npcID);
+            } catch (final QuestException exception) {
+                log.warn(npcID.getPackage(), "Could not get Npc for id '%s' in hologram loop: %s"
+                        .formatted(npcID, exception.getMessage()), exception);
+                return;
+            }
+            final Set<Object> presentNpcs = new HashSet<>();
+            for (final Npc<?> npc : npcs) {
+                final Optional<Location> location = npc.getLocation();
+                if (npc.isSpawned() && location.isPresent()) {
+                    presentNpcs.add(npc.getOriginal());
+                    schedulerProvider.runTaskForLocation(location.orElseThrow(),
+                            () -> updateNpcHologramForNpc(npcHologram, hologramsByNpc, npc));
                 }
-        );
+            }
+            removeStaleHolograms(npcHologram, hologramsByNpc, presentNpcs);
+        });
     }
 
-    private Map<Object, BetonHologram> updateNpcs(final NpcHologram npcHologram, final Set<Npc<?>> npcs,
-                                                  final Map<Object, BetonHologram> oldHolograms) {
-        final Map<Object, BetonHologram> newHolograms = new HashMap<>();
-        for (final Npc<?> npc : npcs) {
-            if (!npc.isSpawned()) {
-                continue;
+    private void updateNpcHologramForNpc(final NpcHologram npcHologram,
+                                         final Map<Object, BetonHologram> hologramsByNpc, final Npc<?> npc) {
+        if (!npc.isSpawned()) {
+            return;
+        }
+        final Optional<Location> npcLocation = npc.getLocation();
+        if (npcLocation.isEmpty()) {
+            return;
+        }
+        final BetonHologram hologram = hologramsByNpc.get(npc.getOriginal());
+        final Location location = npcLocation.get().add(npcHologram.vector());
+        if (hologram == null) {
+            final BetonHologram newHologram = hologramProvider.createHologram(location);
+            hologramsByNpc.put(npc.getOriginal(), newHologram);
+            npcHologram.holograms().add(newHologram);
+            updateBetonHologram(newHologram);
+        } else {
+            if (hologram.isDisabled()) {
+                hologram.enable();
             }
-            final Optional<Location> npcLocation = npc.getLocation();
-            if (npcLocation.isEmpty()) {
-                continue;
-            }
-            final BetonHologram hologram = oldHolograms.remove(npc.getOriginal());
-            final Location location = npcLocation.get().add(npcHologram.vector());
-            if (hologram == null) {
-                final BetonHologram newHologram = hologramProvider.createHologram(location);
-                newHolograms.put(npc.getOriginal(), newHologram);
-                npcHologram.holograms().add(newHologram);
-                updateBetonHologram(newHologram);
-            } else {
-                if (hologram.isDisabled()) {
-                    hologram.enable();
+            hologram.move(location);
+        }
+    }
+
+    private void removeStaleHolograms(final NpcHologram npcHologram,
+                                      final Map<Object, BetonHologram> hologramsByNpc, final Set<Object> presentNpcs) {
+        for (final Object original : new ArrayList<>(hologramsByNpc.keySet())) {
+            if (!presentNpcs.contains(original)) {
+                final BetonHologram hologram = hologramsByNpc.remove(original);
+                if (hologram != null) {
+                    schedulerProvider.runTaskForLocation(hologram.getLocation(), () -> {
+                        npcHologram.holograms().remove(hologram);
+                        hologram.disable();
+                    });
                 }
-                newHolograms.put(npc.getOriginal(), hologram);
-                hologram.move(location);
             }
         }
-        return newHolograms;
     }
 
     private void updateBetonHologram(final BetonHologram hologram) {
         values.values().stream()
                 .filter(hologramWrapper -> hologramWrapper.holograms().contains(hologram))
                 .forEach(hologramWrapper -> {
-                    hologramWrapper.initialiseContent();
-                    hologramWrapper.updateVisibility();
+                    schedulerProvider.runTaskForLocation(hologram.getLocation(),
+                            () -> hologramWrapper.initialiseContent(hologram));
+                    HologramRunner.updateVisibility(hologramWrapper, schedulerProvider);
                 });
     }
 
@@ -235,7 +261,7 @@ public class NpcHologramLoop extends HologramLoop implements PostLoadTask {
      */
     public void onExternalUpdate(@Nullable final Npc<?> npc) {
         if (npc == null) {
-            npcHolograms.forEach(this::updateNpcHologram);
+            npcHolograms.forEach(this::scheduleNpcHologramUpdate);
             return;
         }
         final Set<NpcIdentifier> ids = npcRegistry.getIdentifier(npc, null);
@@ -246,7 +272,7 @@ public class NpcHologramLoop extends HologramLoop implements PostLoadTask {
                 .filter(npcHologram -> ids.stream().anyMatch(npcId -> npcHologram.npcHolograms().containsKey(npcId)))
                 .toList();
         if (!list.isEmpty()) {
-            plugin.getServer().getScheduler().runTask(plugin, () -> list.forEach(this::updateNpcHologram));
+            schedulerProvider.runTask(() -> list.forEach(this::scheduleNpcHologramUpdate));
         }
     }
 

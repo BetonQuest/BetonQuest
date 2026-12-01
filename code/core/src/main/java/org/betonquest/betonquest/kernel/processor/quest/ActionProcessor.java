@@ -4,6 +4,7 @@ import org.betonquest.betonquest.api.QuestException;
 import org.betonquest.betonquest.api.identifier.ActionIdentifier;
 import org.betonquest.betonquest.api.identifier.IdentifierFactory;
 import org.betonquest.betonquest.api.logger.BetonQuestLogger;
+import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.quest.action.NullableActionAdapter;
 import org.betonquest.betonquest.api.service.action.ActionManager;
@@ -13,14 +14,14 @@ import org.betonquest.betonquest.id.IdentifierUtil;
 import org.betonquest.betonquest.kernel.processor.TypedQuestProcessor;
 import org.betonquest.betonquest.kernel.processor.adapter.ActionAdapter;
 import org.betonquest.betonquest.kernel.registry.quest.ActionTypeRegistry;
-import org.bukkit.Bukkit;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitScheduler;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
@@ -31,14 +32,9 @@ import java.util.concurrent.Future;
 public class ActionProcessor extends TypedQuestProcessor<ActionIdentifier, ActionAdapter> implements ActionManager {
 
     /**
-     * The Bukkit scheduler to run sync tasks.
+     * The scheduler provider to run sync tasks.
      */
-    private final BukkitScheduler scheduler;
-
-    /**
-     * The plugin instance.
-     */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Factory to create section actions for configuration sections.
@@ -51,18 +47,16 @@ public class ActionProcessor extends TypedQuestProcessor<ActionIdentifier, Actio
      * @param log                     the custom logger for this class
      * @param actionIdentifierFactory the factory to create action identifiers
      * @param actionTypes             the available action types
-     * @param scheduler               the bukkit scheduler to run sync tasks
+     * @param schedulerProvider       the scheduler provider to run sync tasks
      * @param instructionApi          the instruction api
-     * @param plugin                  the plugin instance
      * @param conditionManager        the condition manager instance
      */
     public ActionProcessor(final BetonQuestLogger log,
                            final IdentifierFactory<ActionIdentifier> actionIdentifierFactory,
-                           final ActionTypeRegistry actionTypes, final BukkitScheduler scheduler,
-                           final Instructions instructionApi, final Plugin plugin, final ConditionManager conditionManager) {
+                           final ActionTypeRegistry actionTypes, final SchedulerProvider schedulerProvider,
+                           final Instructions instructionApi, final ConditionManager conditionManager) {
         super(log, actionTypes, actionIdentifierFactory, instructionApi, "Action", "actions");
-        this.scheduler = scheduler;
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.sectionFactory = identifier -> {
             final List<ActionIdentifier> identifiers = IdentifierUtil.subsectionIdentifiers(identifierFactory, identifier);
             final NullableActionAdapter adapter = new NullableActionAdapter(profile -> this.run(profile, identifiers));
@@ -78,7 +72,8 @@ public class ActionProcessor extends TypedQuestProcessor<ActionIdentifier, Actio
 
     @Override
     public boolean run(@Nullable final Profile profile, final Collection<ActionIdentifier> actionIDS) {
-        if (Bukkit.isPrimaryThread()) {
+        final Player player = getPlayer(profile);
+        if (isCorrectThread(player)) {
             return actionIDS.stream().map(actionID -> run(profile, actionID)).reduce(true, Boolean::logicalAnd);
         }
 
@@ -90,9 +85,10 @@ public class ActionProcessor extends TypedQuestProcessor<ActionIdentifier, Actio
             (syncAsync ? syncList : asyncList).add(id);
         });
 
+        final Callable<Boolean> syncTask = () -> syncList.stream().map(actionID -> run(profile, actionID))
+                .reduce(true, Boolean::logicalAnd);
         final Future<Boolean> syncFuture = syncList.isEmpty() ? CompletableFuture.completedFuture(true)
-                : scheduler.callSyncMethod(plugin, () -> syncList.stream().map(actionID -> run(profile, actionID))
-                .reduce(true, Boolean::logicalAnd));
+                : (player == null ? schedulerProvider.callSync(syncTask) : schedulerProvider.callSyncForEntity(player, syncTask));
         final boolean asyncResult = asyncList.stream().map(actionID -> run(profile, actionID)).reduce(true, Boolean::logicalAnd);
 
         try {
@@ -115,15 +111,19 @@ public class ActionProcessor extends TypedQuestProcessor<ActionIdentifier, Actio
         } else {
             log.debug(actionID.getPackage(), "Firing action '%s' for %s.".formatted(actionID, profile));
         }
-        if (action.isPrimaryThreadEnforced() && !Bukkit.isPrimaryThread()) {
-            return callActionSync(profile, actionID, action);
+        final Player player = getPlayer(profile);
+        if (action.isPrimaryThreadEnforced() && !isCorrectThread(player)) {
+            return callActionSync(profile, actionID, action, player);
         }
         return callAction(profile, actionID, action);
     }
 
-    private boolean callActionSync(@Nullable final Profile profile, final ActionIdentifier actionID, final ActionAdapter action) {
+    private boolean callActionSync(@Nullable final Profile profile, final ActionIdentifier actionID, final ActionAdapter action,
+                                   @Nullable final Player player) {
         try {
-            return scheduler.callSyncMethod(plugin, () -> callAction(profile, actionID, action)).get();
+            final Callable<Boolean> callable = () -> callAction(profile, actionID, action);
+            return (player == null ? schedulerProvider.callSync(callable)
+                    : schedulerProvider.callSyncForEntity(player, callable)).get();
         } catch (final InterruptedException | ExecutionException e) {
             log.reportException(actionID.getPackage(), e);
             return true;
@@ -137,5 +137,14 @@ public class ActionProcessor extends TypedQuestProcessor<ActionIdentifier, Actio
             log.warn(actionID.getPackage(), "Error while firing '%s' action: %s".formatted(actionID, e.getMessage()), e);
             return true;
         }
+    }
+
+    @Nullable
+    private static Player getPlayer(@Nullable final Profile profile) {
+        return profile == null ? null : profile.getOnlineProfile().map(OnlineProfile::getPlayer).orElse(null);
+    }
+
+    private boolean isCorrectThread(@Nullable final Player player) {
+        return player == null ? schedulerProvider.isPrimaryThread() : schedulerProvider.isOwnedByCurrentRegion(player);
     }
 }

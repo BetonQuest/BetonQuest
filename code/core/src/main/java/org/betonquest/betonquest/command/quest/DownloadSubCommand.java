@@ -7,9 +7,9 @@ import org.betonquest.betonquest.api.logger.BetonQuestLogger;
 import org.betonquest.betonquest.api.logger.BetonQuestLoggerFactory;
 import org.betonquest.betonquest.logger.BetonQuestLogRecord;
 import org.betonquest.betonquest.logger.format.ChatFormatter;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.web.downloader.DownloadFailedException;
 import org.betonquest.betonquest.web.downloader.Downloader;
-import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -45,6 +45,11 @@ public class DownloadSubCommand extends QuestCommandPart {
     private final Plugin plugin;
 
     /**
+     * The scheduler provider to start tasks.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * The plugin configuration accessor.
      */
     private final ConfigAccessor config;
@@ -62,6 +67,7 @@ public class DownloadSubCommand extends QuestCommandPart {
         this.log = log;
         this.loggerFactory = constructorParams.loggerFactory();
         this.config = constructorParams.configAccessor();
+        this.schedulerProvider = constructorParams.schedulerProvider();
     }
 
     @Override
@@ -124,7 +130,7 @@ public class DownloadSubCommand extends QuestCommandPart {
         final Downloader downloader = new Downloader(loggerFactory.create(Downloader.class, "Downloader"),
                 plugin.getDataFolder(), githubNamespace, ref, offsetPath, sourcePath, targetPath, recursive, overwrite);
         sendMessage(sender, "download_scheduled");
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        schedulerProvider.runTaskAsync(() -> {
             try {
                 downloader.call();
                 sendMessageSync(sender, "download_success");
@@ -148,8 +154,9 @@ public class DownloadSubCommand extends QuestCommandPart {
         });
     }
 
-    private void sendMessageSync(final CommandSender sender, final String messageName, final VariableReplacement... replacements) {
-        Bukkit.getScheduler().runTask(plugin, () -> sendMessage(sender, messageName, replacements));
+    private void sendMessageSync(final CommandSender sender, final String messageName,
+                                 final VariableReplacement... replacements) {
+        schedulerProvider.runTask(() -> sendMessage(sender, messageName, replacements));
     }
 
     @Override

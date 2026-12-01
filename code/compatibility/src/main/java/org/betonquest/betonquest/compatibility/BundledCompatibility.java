@@ -1,5 +1,6 @@
 package org.betonquest.betonquest.compatibility;
 
+import org.betonquest.betonquest.BetonQuest;
 import org.betonquest.betonquest.api.config.ConfigAccessor;
 import org.betonquest.betonquest.api.integration.Integration;
 import org.betonquest.betonquest.api.integration.IntegrationService;
@@ -45,6 +46,7 @@ import org.betonquest.betonquest.kernel.ProcessorDataLoader;
 import org.betonquest.betonquest.lib.integration.policy.Policies;
 import org.betonquest.betonquest.lib.version.DefaultVersionType;
 import org.betonquest.betonquest.lib.version.VersionParser;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.ServicesManager;
 
@@ -77,6 +79,11 @@ public final class BundledCompatibility {
     private final IntegrationService integrationService;
 
     /**
+     * Scheduler to pass to integrations that need to schedule tasks.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * Creates a new Bundled Compatibility instance to register enabled integrations.
      *
      * @param log                the custom logger for this class
@@ -90,6 +97,7 @@ public final class BundledCompatibility {
         this.config = config;
         this.plugin = plugin;
         this.integrationService = integrationService;
+        this.schedulerProvider = ((BetonQuest) plugin).getComponentLoader().get(SchedulerProvider.class);
     }
 
     private boolean shouldNotRegister(final String name) {
@@ -129,8 +137,9 @@ public final class BundledCompatibility {
      */
     @SuppressWarnings("Convert2MethodRef") //ClassNotFoundException on load up if certain integrations are absent
     public void registerCompatiblePlugins(final ServicesManager servicesManager, final ProcessorDataLoader processorDataLoader) {
-        register("MythicMobs", () -> new MythicMobsIntegrator(plugin, config), MythicMobsIntegrator.REQUIRED_VERSION);
-        register("Citizens", () -> new CitizensIntegrator(), CitizensIntegrator.REQUIRED_VERSION);
+        register("MythicMobs", () -> new MythicMobsIntegrator(plugin, config, schedulerProvider),
+                MythicMobsIntegrator.REQUIRED_VERSION);
+        register("Citizens", () -> new CitizensIntegrator(schedulerProvider), CitizensIntegrator.REQUIRED_VERSION);
         register("Vault", () -> new VaultIntegrator(servicesManager), VaultIntegrator.REQUIRED_VERSION);
         register("Skript", () -> new SkriptIntegrator(), SkriptIntegrator.REQUIRED_VERSION);
         register("WorldGuard", () -> new WorldGuardIntegrator(), WorldGuardIntegrator.REQUIRED_VERSION);
@@ -139,7 +148,8 @@ public final class BundledCompatibility {
         register("MythicLib", () -> new MythicLibIntegrator(), MythicLibIntegrator.REQUIRED_VERSION);
         register("MMOCore", () -> new MMOCoreIntegrator(), MMOCoreIntegrator.REQUIRED_VERSION);
         register("MMOItems", () -> new MMOItemsIntegrator(), MMOItemsIntegrator.REQUIRED_VERSION);
-        register("EffectLib", () -> new EffectLibIntegrator(plugin, processorDataLoader), EffectLibIntegrator.REQUIRED_VERSION);
+        register("EffectLib", () -> new EffectLibIntegrator(plugin, processorDataLoader, schedulerProvider),
+                EffectLibIntegrator.REQUIRED_VERSION);
         register("Heroes", () -> new HeroesIntegrator(), HeroesIntegrator.REQUIRED_VERSION);
         register("Magic", () -> new MagicIntegrator(), MagicIntegrator.REQUIRED_VERSION);
         register("Denizen", () -> new DenizenIntegrator(), DenizenIntegrator.REQUIRED_VERSION);
@@ -159,8 +169,10 @@ public final class BundledCompatibility {
                 HolographicDisplaysIntegrator.REQUIRED_VERSION);
         register("fake-block", () -> new FakeBlockIntegrator(servicesManager), FakeBlockIntegrator.REQUIRED_VERSION);
         register("RedisChat", () -> new RedisChatIntegrator(), RedisChatIntegrator.REQUIRED_VERSION);
-        register("Train_Carts", () -> new TrainCartsIntegrator(), TrainCartsIntegrator.REQUIRED_VERSION);
-        register(FancyNpcsIntegrator.PREFIX, () -> new FancyNpcsIntegrator(plugin), FancyNpcsIntegrator.getPolicies());
+        register("Train_Carts", () -> new TrainCartsIntegrator(schedulerProvider),
+                TrainCartsIntegrator.REQUIRED_VERSION);
+        register(FancyNpcsIntegrator.PREFIX, () -> new FancyNpcsIntegrator(schedulerProvider),
+                FancyNpcsIntegrator.getPolicies());
         register(FancyHologramsIntegrator.NAME, () -> new FancyHologramsIntegrator(), FancyHologramsIntegrator.getPolicies());
         register(ZNPCsPlusIntegrator.PREFIX, () -> new ZNPCsPlusIntegrator(), ZNPCsPlusIntegrator.REQUIRED_VERSION);
         register("Nexo", () -> new NexoIntegrator(), NexoIntegrator.REQUIRED_VERSION);

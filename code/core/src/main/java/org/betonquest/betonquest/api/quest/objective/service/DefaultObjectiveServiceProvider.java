@@ -19,7 +19,7 @@ import org.betonquest.betonquest.kernel.processor.quest.ActionProcessor;
 import org.betonquest.betonquest.kernel.processor.quest.ConditionProcessor;
 import org.betonquest.betonquest.lib.bukkit.event.DefaultBukkitEventService;
 import org.betonquest.betonquest.lib.logger.DefaultQuestExceptionHandler;
-import org.bukkit.Bukkit;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventPriority;
 import org.bukkit.plugin.Plugin;
@@ -75,6 +75,11 @@ public class DefaultObjectiveServiceProvider implements ObjectiveServiceProvider
     private final Instructions instructionApi;
 
     /**
+     * The scheduler provider to determine the current thread.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * The map holding the objectives service data.
      */
     private final Map<ObjectiveIdentifier, DefaultObjectiveService> services;
@@ -88,10 +93,12 @@ public class DefaultObjectiveServiceProvider implements ObjectiveServiceProvider
      * @param loggerFactory      the logger factory
      * @param profileProvider    the profile provider
      * @param instructionApi     the instruction api
+     * @param schedulerProvider  the scheduler provider to determine the current thread
      */
     public DefaultObjectiveServiceProvider(final Plugin plugin, final ConditionProcessor conditionProcessor, final ActionProcessor actionProcessor,
                                            final BetonQuestLoggerFactory loggerFactory, final ProfileProvider profileProvider,
-                                           final Instructions instructionApi) {
+                                           final Instructions instructionApi,
+                                           final SchedulerProvider schedulerProvider) {
         this.eventService = new DefaultBukkitEventService(plugin, loggerFactory);
         this.loggerFactory = loggerFactory;
         this.instructionApi = instructionApi;
@@ -99,6 +106,7 @@ public class DefaultObjectiveServiceProvider implements ObjectiveServiceProvider
         this.profileProvider = profileProvider;
         this.actionProcessor = actionProcessor;
         this.conditionProcessor = conditionProcessor;
+        this.schedulerProvider = schedulerProvider;
         this.services = new HashMap<>();
     }
 
@@ -115,7 +123,7 @@ public class DefaultObjectiveServiceProvider implements ObjectiveServiceProvider
         }
         final Instruction objectiveInstruction = instructionApi.create(objectiveID, objectiveID.readRawInstruction());
         final DefaultObjectiveService service = new DefaultObjectiveService(objectiveID, actionProcessor,
-                conditionProcessor, this, loggerFactory, profileProvider, objectiveInstruction);
+                conditionProcessor, this, loggerFactory, profileProvider, objectiveInstruction, schedulerProvider);
         services.put(objectiveID, service);
         return service;
     }
@@ -183,7 +191,7 @@ public class DefaultObjectiveServiceProvider implements ObjectiveServiceProvider
     }
 
     private void runObjectiveChangeEvent(final ObjectiveIdentifier objectiveID, final Profile profile, final ObjectiveState previousState, final ObjectiveState newState) {
-        final boolean isAsync = !Bukkit.isPrimaryThread();
+        final boolean isAsync = !schedulerProvider.isPrimaryThread();
         new PlayerObjectiveChangeEvent(profile, isAsync, objectiveID, newState, previousState).callEvent();
     }
 

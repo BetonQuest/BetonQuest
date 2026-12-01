@@ -8,14 +8,16 @@ import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.service.placeholder.PlaceholderManager;
 import org.betonquest.betonquest.notify.NotifyIO;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitRunnable;
+import org.betonquest.betonquest.util.scheduler.ScheduledTaskHandle;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Displays the message as boss bar.
@@ -23,9 +25,9 @@ import java.util.Map;
 public class BossBarNotifyIO extends NotifyIO {
 
     /**
-     * Plugin to start tasks.
+     * Scheduler provider to start tasks.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * The flags for the boss bar.
@@ -60,16 +62,18 @@ public class BossBarNotifyIO extends NotifyIO {
     /**
      * Create a new Boss Bar Notify IO.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
-     * @param pack         the source pack to resolve placeholders
-     * @param data         the customization data for notifications
-     * @param plugin       the plugin to start tasks
+     * @param placeholders      the {@link PlaceholderManager} to create and resolve placeholders
+     * @param pack              the source pack to resolve placeholders
+     * @param data              the customization data for notifications
+     * @param schedulerProvider the scheduler provider to start tasks
      * @throws QuestException when data could not be parsed
      */
     @SuppressWarnings("PMD.CyclomaticComplexity")
-    public BossBarNotifyIO(final PlaceholderManager placeholders, @Nullable final QuestPackage pack, final Map<String, String> data, final Plugin plugin) throws QuestException {
+    public BossBarNotifyIO(final PlaceholderManager placeholders, @Nullable final QuestPackage pack,
+                           final Map<String, String> data,
+                           final SchedulerProvider schedulerProvider) throws QuestException {
         super(placeholders, pack, data);
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
 
         flags = new ArrayList<>();
         if (data.containsKey("barflags")) {
@@ -114,28 +118,25 @@ public class BossBarNotifyIO extends NotifyIO {
         for (final BossBar.Flag flag : flags) {
             bossBar.addFlag(flag);
         }
-        onlineProfile.getPlayer().showBossBar(bossBar);
+        final Player player = onlineProfile.getPlayer();
+        player.showBossBar(bossBar);
 
-        scheduleRemoval(bossBar, onlineProfile, stay);
+        scheduleRemoval(bossBar, player, stay);
         if (countdown > 0) {
             final int interval = stay / countdown;
             final float amount = progress / countdown;
-            scheduleAnimation(bossBar, interval, amount, countdown, progress);
+            scheduleAnimation(bossBar, player, interval, amount, countdown, progress);
         }
     }
 
-    private void scheduleRemoval(final BossBar bossBar, final OnlineProfile onlineProfile, final int stay) {
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                onlineProfile.getPlayer().hideBossBar(bossBar);
-            }
-        }.runTaskLater(plugin, stay);
+    private void scheduleRemoval(final BossBar bossBar, final Player player, final int stay) {
+        schedulerProvider.runTaskForEntity(player, () -> player.hideBossBar(bossBar), () -> { }, stay);
     }
 
-    private void scheduleAnimation(final BossBar bossBar, final int interval, final float amount,
+    private void scheduleAnimation(final BossBar bossBar, final Player player, final int interval, final float amount,
                                    final int startCountdown, final float startProgress) {
-        new BukkitRunnable() {
+        final AtomicReference<ScheduledTaskHandle> handle = new AtomicReference<>();
+        handle.set(schedulerProvider.runTaskTimerForEntity(player, new Runnable() {
             /**
              * The current countdown value.
              */
@@ -150,13 +151,13 @@ public class BossBarNotifyIO extends NotifyIO {
             @Override
             public void run() {
                 if (currentCountdown == 0) {
-                    cancel();
+                    handle.get().cancel();
                     return;
                 }
                 currentCountdown -= 1;
                 currentProgress -= amount;
                 bossBar.progress(Math.max(0.0F, currentProgress));
             }
-        }.runTaskTimer(plugin, interval, interval);
+        }, () -> { }, interval, interval));
     }
 }

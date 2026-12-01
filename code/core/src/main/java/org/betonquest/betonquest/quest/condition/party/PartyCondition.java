@@ -9,7 +9,7 @@ import org.betonquest.betonquest.api.profile.ProfileProvider;
 import org.betonquest.betonquest.api.quest.condition.NullableCondition;
 import org.betonquest.betonquest.api.service.condition.ConditionManager;
 import org.betonquest.betonquest.util.Utils;
-import org.bukkit.Bukkit;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.jetbrains.annotations.Nullable;
 
@@ -64,21 +64,29 @@ public class PartyCondition implements NullableCondition {
     private final ProfileProvider profileProvider;
 
     /**
+     * The scheduler provider to determine the current thread.
+     */
+    @SuppressWarnings("PMD.UnusedPrivateField")
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * Create a new party condition.
      *
-     * @param location         the location to check for party members
-     * @param range            the range to check for party members
-     * @param conditions       the conditions to check for to be a party member
-     * @param everyone         the conditions that everyone in the party must meet
-     * @param anyone           the conditions that at least one party member must meet
-     * @param count            the minimum number of party members
-     * @param conditionManager the condition manager
-     * @param profileProvider  the profile provider instance
+     * @param location          the location to check for party members
+     * @param range             the range to check for party members
+     * @param conditions        the conditions to check for to be a party member
+     * @param everyone          the conditions that everyone in the party must meet
+     * @param anyone            the conditions that at least one party member must meet
+     * @param count             the minimum number of party members
+     * @param conditionManager  the condition manager
+     * @param profileProvider   the profile provider instance
+     * @param schedulerProvider the scheduler provider to determine the current thread
      */
     public PartyCondition(final Argument<Location> location, final Argument<Number> range,
                           final Argument<List<ConditionIdentifier>> conditions, final Argument<List<ConditionIdentifier>> everyone,
                           final Argument<List<ConditionIdentifier>> anyone, @Nullable final Argument<Number> count,
-                          final ConditionManager conditionManager, final ProfileProvider profileProvider) {
+                          final ConditionManager conditionManager, final ProfileProvider profileProvider,
+                          final SchedulerProvider schedulerProvider) {
         this.location = location;
         this.range = range;
         this.conditions = conditions;
@@ -87,6 +95,7 @@ public class PartyCondition implements NullableCondition {
         this.count = count;
         this.conditionManager = conditionManager;
         this.profileProvider = profileProvider;
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
@@ -103,14 +112,14 @@ public class PartyCondition implements NullableCondition {
     }
 
     private boolean meetEveryoneConditions(final List<ConditionIdentifier> conditions, final Set<OnlineProfile> partyMembers) {
-        final Stream<OnlineProfile> everyoneStream = Bukkit.isPrimaryThread() ? partyMembers.stream() : partyMembers.parallelStream();
+        final Stream<OnlineProfile> everyoneStream = partyMembers.stream();
         return everyoneStream.allMatch(member -> conditionManager.testAll(member, conditions));
     }
 
     private boolean meetAnyoneConditions(final List<ConditionIdentifier> conditions, final Set<OnlineProfile> partyMembers) {
-        final Stream<ConditionIdentifier> anyoneStream = Bukkit.isPrimaryThread() ? conditions.stream() : conditions.stream().parallel();
+        final Stream<ConditionIdentifier> anyoneStream = conditions.stream();
         return anyoneStream.allMatch(condition -> {
-            final Stream<OnlineProfile> memberStream = Bukkit.isPrimaryThread() ? partyMembers.stream() : partyMembers.parallelStream();
+            final Stream<OnlineProfile> memberStream = partyMembers.stream();
             return memberStream.anyMatch(member -> conditionManager.test(member, condition));
         });
     }

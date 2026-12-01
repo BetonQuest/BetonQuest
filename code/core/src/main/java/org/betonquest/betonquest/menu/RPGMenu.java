@@ -29,6 +29,7 @@ import org.betonquest.betonquest.menu.kernel.MenuItemListener;
 import org.betonquest.betonquest.menu.kernel.MenuItemProcessor;
 import org.betonquest.betonquest.menu.kernel.MenuProcessor;
 import org.betonquest.betonquest.text.ParsedSectionTextCreator;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.Nullable;
 
@@ -49,9 +50,14 @@ public class RPGMenu {
     private final BetonQuestLoggerFactory loggerFactory;
 
     /**
-     * Bukkit manager to register listener and schedule tasks.
+     * Bukkit manager to register listener.
      */
     private final BukkitManager bukkitManager;
+
+    /**
+     * The scheduler provider to schedule region-aware tasks.
+     */
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Menu command.
@@ -93,6 +99,7 @@ public class RPGMenu {
      * @param placeholderRegistry       the placeholder registry
      * @param actionManager             the action manager
      * @param conditionManager          the condition manager
+     * @param schedulerProvider         the scheduler provider to schedule region-aware tasks
      */
     @SuppressWarnings("PMD.ExcessiveParameterList")
     public RPGMenu(final BetonQuestLogger log, final BetonQuestLoggerFactory loggerFactory, final BukkitManager bukkitManager,
@@ -103,10 +110,12 @@ public class RPGMenu {
                    final IdentifierFactory<MenuItemIdentifier> menuItemIdentifierFactory,
                    final ActionRegistry actionRegistry, final ConditionRegistry conditionRegistry,
                    final ObjectiveRegistry objectiveRegistry, final PlaceholderRegistry placeholderRegistry,
-                   final ActionManager actionManager, final ConditionManager conditionManager) {
+                   final ActionManager actionManager, final ConditionManager conditionManager,
+                   final SchedulerProvider schedulerProvider) {
         this.log = log;
         this.loggerFactory = loggerFactory;
         this.bukkitManager = bukkitManager;
+        this.schedulerProvider = schedulerProvider;
         this.pluginCommand = new RPGMenuCommand(loggerFactory.create(RPGMenuCommand.class), this, menuIdentifierFactory);
         pluginCommand.register();
         pluginCommand.syncCraftBukkitCommands();
@@ -157,7 +166,8 @@ public class RPGMenu {
     public void openMenu(final OnlineProfile onlineProfile, final MenuIdentifier menuID) throws QuestException {
         final Menu menu = menuProcessor.get(menuID);
         if (new MenuOpenEvent(onlineProfile, menuID).callEvent()) {
-            new OpenedMenu(loggerFactory.create(OpenedMenu.class), bukkitManager, onlineProfile, menu);
+            new OpenedMenu(loggerFactory.create(OpenedMenu.class), bukkitManager, onlineProfile, menu,
+                    schedulerProvider);
             log.debug(menu.getMenuID().getPackage(), "Opening menu '%s' for %s.".formatted(menuID, onlineProfile));
         } else {
             log.debug(menu.getMenuID().getPackage(), "A Bukkit listener canceled opening of menu '%s' for %s.".formatted(menuID, onlineProfile));

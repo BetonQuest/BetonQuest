@@ -252,6 +252,7 @@ nav:
               - 'Checking Requirements': Participate/Process/Code/Checking-Requirements.md
               - 'Adding a Dependency': Participate/Process/Code/Adding-a-new-Dependency.md
               - 'Writing JUnit Tests': Participate/Process/Code/Writing-JUnit-Tests.md
+              - 'Folia Support': Participate/Process/Code/Folia-Support.md
           - 'Maintaining the Changelog': Participate/Process/Maintaining-the-Changelog.md
           - 'Submitting Changes': Participate/Process/Submitting-Changes.md
           - 'AI Usage': Participate/Process/AI-Usage.md

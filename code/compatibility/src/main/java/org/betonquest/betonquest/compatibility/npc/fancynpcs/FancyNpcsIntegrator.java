@@ -8,7 +8,7 @@ import org.betonquest.betonquest.api.service.npc.NpcRegistry;
 import org.betonquest.betonquest.lib.integration.policy.Policies;
 import org.betonquest.betonquest.lib.version.DefaultVersionType;
 import org.betonquest.betonquest.lib.version.VersionParser;
-import org.bukkit.plugin.Plugin;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 
 /**
  * Integrator implementation for the FancyNpcs plugin.
@@ -26,17 +26,17 @@ public class FancyNpcsIntegrator implements Integration {
     public static final String REQUIRED_VERSION = "2.4.1";
 
     /**
-     * The plugin instance to run tasks on.
+     * The scheduler to pass to the Npc adapters.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
-     * The empty default Constructor.
+     * Creates a new FancyNpcs integrator.
      *
-     * @param plugin the plugin instance to run tasks on
+     * @param schedulerProvider the scheduler to run visibility updates with
      */
-    public FancyNpcsIntegrator(final Plugin plugin) {
-        this.plugin = plugin;
+    public FancyNpcsIntegrator(final SchedulerProvider schedulerProvider) {
+        this.schedulerProvider = schedulerProvider;
     }
 
     /**
@@ -54,9 +54,9 @@ public class FancyNpcsIntegrator implements Integration {
     public void enable(final BetonQuestApi api) {
         final NpcRegistry npcRegistry = api.npcs().registry();
         final ProfileProvider profileProvider = api.profiles();
-        api.bukkit().registerEvents(new FancyCatcher(plugin, profileProvider, npcRegistry));
-        api.bukkit().registerEvents(new FancyHider(plugin, api.npcs().manager()));
-        npcRegistry.register(PREFIX, new FancyFactory(plugin));
+        api.bukkit().registerEvents(new FancyCatcher(schedulerProvider, profileProvider, npcRegistry));
+        api.bukkit().registerEvents(new FancyHider(schedulerProvider, api.npcs().manager()));
+        npcRegistry.register(PREFIX, new FancyFactory(schedulerProvider));
         npcRegistry.registerIdentifier(new FancyIdentifier(PREFIX));
     }
 

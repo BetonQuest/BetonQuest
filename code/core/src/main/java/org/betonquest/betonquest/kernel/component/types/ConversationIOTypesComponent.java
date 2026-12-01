@@ -17,6 +17,7 @@ import org.betonquest.betonquest.conversation.io.SlowTellrawConvIOFactory;
 import org.betonquest.betonquest.conversation.io.TellrawConvIOFactory;
 import org.betonquest.betonquest.kernel.registry.feature.ConversationIORegistry;
 import org.betonquest.betonquest.lib.dependency.component.AbstractCoreComponent;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 
@@ -36,7 +37,7 @@ public class ConversationIOTypesComponent extends AbstractCoreComponent {
 
     @Override
     public Set<Class<?>> requires() {
-        return Set.of(Plugin.class, PluginManager.class,
+        return Set.of(Plugin.class, PluginManager.class, SchedulerProvider.class,
                 BetonQuestLoggerFactory.class, ProfileProvider.class, ConfigAccessor.class,
                 ConversationColors.class, DefaultFontRegistry.class, Localizations.class, ConversationIORegistry.class,
                 Conversations.class, ItemManager.class, Instructions.class);
@@ -45,6 +46,7 @@ public class ConversationIOTypesComponent extends AbstractCoreComponent {
     @Override
     protected void load(final DependencyProvider dependencyProvider) {
         final Plugin plugin = getDependency(Plugin.class);
+        final SchedulerProvider schedulerProvider = getDependency(SchedulerProvider.class);
         final PluginManager pluginManager = getDependency(PluginManager.class);
         final BetonQuestLoggerFactory loggerFactory = getDependency(BetonQuestLoggerFactory.class);
         final ProfileProvider profileProvider = getDependency(ProfileProvider.class);
@@ -57,12 +59,16 @@ public class ConversationIOTypesComponent extends AbstractCoreComponent {
         final ItemManager itemManager = getDependency(ItemManager.class);
         final Instructions instructions = getDependency(Instructions.class);
 
-        conversationIORegistry.register("simple", new SimpleConvIOFactory(loggerFactory, config, plugin, localizations, colors));
-        conversationIORegistry.register("tellraw", new TellrawConvIOFactory(loggerFactory, config, plugin, localizations, colors));
+        conversationIORegistry.register("simple", new SimpleConvIOFactory(loggerFactory, config, plugin, schedulerProvider,
+                localizations, colors));
+        conversationIORegistry.register("tellraw", new TellrawConvIOFactory(loggerFactory, config, plugin, schedulerProvider,
+                localizations, colors));
         final InventoryConvIOFactory.ConstructorParameters inventoryConvParams = new InventoryConvIOFactory.ConstructorParameters(
-                loggerFactory, config, fontRegistry, colors, plugin, pluginManager, localizations, instructions, conversations, itemManager, profileProvider);
+                loggerFactory, config, fontRegistry, colors, plugin, schedulerProvider, pluginManager, localizations,
+                instructions, conversations, itemManager, profileProvider);
         conversationIORegistry.register("chest", new InventoryConvIOFactory(inventoryConvParams, false));
         conversationIORegistry.register("combined", new InventoryConvIOFactory(inventoryConvParams, true));
-        conversationIORegistry.register("slowtellraw", new SlowTellrawConvIOFactory(loggerFactory, config, plugin, localizations, fontRegistry, colors));
+        conversationIORegistry.register("slowtellraw", new SlowTellrawConvIOFactory(loggerFactory, config, plugin,
+                schedulerProvider, localizations, fontRegistry, colors));
     }
 }

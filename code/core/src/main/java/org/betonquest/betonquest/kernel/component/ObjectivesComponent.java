@@ -20,6 +20,7 @@ import org.betonquest.betonquest.kernel.processor.quest.ConditionProcessor;
 import org.betonquest.betonquest.kernel.processor.quest.ObjectiveProcessor;
 import org.betonquest.betonquest.kernel.registry.quest.ObjectiveTypeRegistry;
 import org.betonquest.betonquest.lib.dependency.component.AbstractCoreComponent;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 
@@ -42,7 +43,7 @@ public class ObjectivesComponent extends AbstractCoreComponent {
         return Set.of(Plugin.class, PluginManager.class,
                 QuestPackageManager.class, BetonQuestLoggerFactory.class, ProfileProvider.class,
                 Identifiers.class, ConditionProcessor.class, ActionProcessor.class, Instructions.class,
-                ProcessorDataLoader.class);
+                ProcessorDataLoader.class, SchedulerProvider.class);
     }
 
     @Override
@@ -67,9 +68,10 @@ public class ObjectivesComponent extends AbstractCoreComponent {
         final ProfileProvider profileProvider = getDependency(ProfileProvider.class);
         final Plugin plugin = getDependency(Plugin.class);
         final ProcessorDataLoader processorDataLoader = getDependency(ProcessorDataLoader.class);
+        final SchedulerProvider schedulerProvider = getDependency(SchedulerProvider.class);
 
         final DefaultObjectiveServiceProvider objectiveServiceProvider = new DefaultObjectiveServiceProvider(plugin, conditionProcessor, actionProcessor,
-                loggerFactory, profileProvider, instructions);
+                loggerFactory, profileProvider, instructions, schedulerProvider);
         final ObjectiveIdentifierFactory objectiveIdentifierFactory = new ObjectiveIdentifierFactory(questPackageManager);
         identifiers.register(ObjectiveIdentifier.class, objectiveIdentifierFactory);
         final ObjectiveTypeRegistry objectiveTypeRegistry = new ObjectiveTypeRegistry(loggerFactory.create(ObjectiveTypeRegistry.class));

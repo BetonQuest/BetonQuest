@@ -8,15 +8,17 @@ import org.betonquest.betonquest.api.logger.BetonQuestLogger;
 import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.conversation.Conversation;
 import org.betonquest.betonquest.conversation.ConversationColors;
+import org.betonquest.betonquest.util.scheduler.ScheduledTaskHandle;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * A conversation input/output that displays messages using the tellraw command with a delay between messages.
@@ -28,11 +30,6 @@ public class SlowTellrawConvIO extends TellrawConvIO {
      * The delay in ticks between messages sent in the conversation.
      */
     private final int messageDelay;
-
-    /**
-     * Plugin instance to start tasks.
-     */
-    private final Plugin plugin;
 
     /**
      * The component line wrapper used for the conversation.
@@ -55,6 +52,7 @@ public class SlowTellrawConvIO extends TellrawConvIO {
      * @param log                  the logger that will be used for logging
      * @param config               the plugin configuration accessor
      * @param plugin               the plugin instance
+     * @param schedulerProvider    the scheduler provider for scheduling tasks
      * @param localizations        the Localizations instance
      * @param conv                 the conversation this IO is part of
      * @param onlineProfile        the online profile of the player participating in the conversation
@@ -62,12 +60,12 @@ public class SlowTellrawConvIO extends TellrawConvIO {
      * @param componentLineWrapper the component line wrapper used for formatting conversation messages
      * @param colors               the colors used in the conversation
      */
+    @SuppressWarnings("PMD.ExcessiveParameterList")
     public SlowTellrawConvIO(final BetonQuestLogger log, final ConfigAccessor config, final Plugin plugin,
-                             final Localizations localizations, final Conversation conv, final OnlineProfile onlineProfile,
-                             final int messageDelay, final FixedComponentLineWrapper componentLineWrapper,
-                             final ConversationColors colors) {
-        super(log, config, plugin, localizations, conv, onlineProfile, colors);
-        this.plugin = plugin;
+                             final SchedulerProvider schedulerProvider, final Localizations localizations,
+                             final Conversation conv, final OnlineProfile onlineProfile, final int messageDelay,
+                             final FixedComponentLineWrapper componentLineWrapper, final ConversationColors colors) {
+        super(log, config, plugin, schedulerProvider, localizations, conv, onlineProfile, colors);
         this.componentLineWrapper = componentLineWrapper;
         this.messageDelay = messageDelay;
         this.canReply = new AtomicBoolean();
@@ -100,18 +98,16 @@ public class SlowTellrawConvIO extends TellrawConvIO {
         linesToPrint.addAll(new ArrayList<>(componentLineWrapper.splitWidth(colors.getText()
                 .append(colors.getNpc().append(npcName)).append(Component.text(": ")).append(npcText))));
 
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                if (linesToPrint.isEmpty()) {
-                    displayText();
-                    canReply.set(true);
-                    this.cancel();
-                    return;
-                }
-                conv.sendMessage(linesToPrint.remove(0));
+        final AtomicReference<ScheduledTaskHandle> handle = new AtomicReference<>();
+        handle.set(schedulerProvider.runTaskTimerForEntity(onlineProfile.getPlayer(), () -> {
+            if (linesToPrint.isEmpty()) {
+                displayText();
+                canReply.set(true);
+                handle.get().cancel();
+                return;
             }
-        }.runTaskTimer(plugin, 0, messageDelay);
+            conv.sendMessage(linesToPrint.remove(0));
+        }, () -> canReply.set(true), 0L, messageDelay));
     }
 
     @Override
@@ -119,15 +115,14 @@ public class SlowTellrawConvIO extends TellrawConvIO {
         if (canReply.get()) {
             super.end(callback);
         } else {
-            new BukkitRunnable() {
-                @Override
-                public void run() {
-                    if (canReply.get()) {
-                        SlowTellrawConvIO.super.end(callback);
-                        this.cancel();
-                    }
+            final AtomicReference<ScheduledTaskHandle> handle = new AtomicReference<>();
+            handle.set(schedulerProvider.runTaskTimerForEntity(onlineProfile.getPlayer(), () -> {
+                if (canReply.get()) {
+                    SlowTellrawConvIO.super.end(callback);
+                    handle.get().cancel();
                 }
-            }.runTaskTimer(plugin, 1, 1);
+            }, () -> {
+            }, 1L, 1L));
         }
     }
 }

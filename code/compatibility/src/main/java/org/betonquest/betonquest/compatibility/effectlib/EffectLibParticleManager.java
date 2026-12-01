@@ -15,8 +15,8 @@ import org.betonquest.betonquest.api.service.instruction.Instructions;
 import org.betonquest.betonquest.api.service.npc.NpcManager;
 import org.betonquest.betonquest.compatibility.effectlib.identifier.ParticleIdentifier;
 import org.betonquest.betonquest.kernel.processor.SectionProcessor;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
-import org.bukkit.plugin.Plugin;
 
 import java.util.Collections;
 import java.util.List;
@@ -53,9 +53,9 @@ public class EffectLibParticleManager extends SectionProcessor<ParticleIdentifie
     private final EffectManager manager;
 
     /**
-     * Plugin instance to start a new task.
+     * Scheduler to start the effect tasks on.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Loads the particle configuration and starts the effects.
@@ -68,20 +68,20 @@ public class EffectLibParticleManager extends SectionProcessor<ParticleIdentifie
      * @param npcManager        the npc manager instance
      * @param conditionManager  the condition manager instance
      * @param manager           the effect manager starting and controlling particles
-     * @param plugin            the plugin to start new tasks with
+     * @param schedulerProvider the scheduler to start the effect tasks with
      */
     public EffectLibParticleManager(final BetonQuestLogger log, final BetonQuestLoggerFactory loggerFactory,
                                     final ProfileProvider profileProvider, final Instructions instructionApi,
                                     final IdentifierFactory<ParticleIdentifier> identifierFactory,
                                     final NpcManager npcManager, final ConditionManager conditionManager,
-                                    final EffectManager manager, final Plugin plugin) {
+                                    final EffectManager manager, final SchedulerProvider schedulerProvider) {
         super(log, instructionApi, identifierFactory, "Effect", "effectlib");
         this.loggerFactory = loggerFactory;
         this.profileProvider = profileProvider;
         this.npcManager = npcManager;
         this.conditionManager = conditionManager;
         this.manager = manager;
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
@@ -98,7 +98,7 @@ public class EffectLibParticleManager extends SectionProcessor<ParticleIdentifie
         final EffectConfiguration configuration = new EffectConfiguration(effectClass, locations, npcs, conditions, instruction.getSection(), checkInterval);
         final EffectLibRunnable libRunnable = new EffectLibRunnable(loggerFactory.create(EffectLibRunnable.class),
                 profileProvider, manager, configuration, npcManager, conditionManager);
-        libRunnable.runTaskTimer(plugin, 1, interval.getValue(null).intValue());
+        libRunnable.start(schedulerProvider, 1, interval.getValue(null).intValue());
 
         return Map.entry(getIdentifier(instruction.getPackage(), sectionName), libRunnable);
     }

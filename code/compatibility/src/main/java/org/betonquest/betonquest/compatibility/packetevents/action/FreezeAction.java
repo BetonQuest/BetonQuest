@@ -6,7 +6,7 @@ import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.quest.action.OnlineAction;
 import org.betonquest.betonquest.compatibility.packetevents.passenger.FakeArmorStandPassenger;
-import org.bukkit.Bukkit;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
@@ -26,6 +26,11 @@ public class FreezeAction implements OnlineAction {
     private final PacketEventsAPI<?> packetEventsAPI;
 
     /**
+     * The scheduler to unmount the passenger with.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * Freeze duration.
      */
     private final Argument<Number> ticks;
@@ -33,13 +38,16 @@ public class FreezeAction implements OnlineAction {
     /**
      * Create a new action that freezes a player.
      *
-     * @param plugin          the plugin instance
-     * @param packetEventsAPI the PacketEvents API instance
-     * @param ticks           the freeze duration
+     * @param plugin            the plugin instance
+     * @param packetEventsAPI   the PacketEvents API instance
+     * @param schedulerProvider the scheduler to unmount the passenger with
+     * @param ticks             the freeze duration
      */
-    public FreezeAction(final Plugin plugin, final PacketEventsAPI<?> packetEventsAPI, final Argument<Number> ticks) {
+    public FreezeAction(final Plugin plugin, final PacketEventsAPI<?> packetEventsAPI,
+                        final SchedulerProvider schedulerProvider, final Argument<Number> ticks) {
         this.plugin = plugin;
         this.packetEventsAPI = packetEventsAPI;
+        this.schedulerProvider = schedulerProvider;
         this.ticks = ticks;
     }
 
@@ -51,6 +59,6 @@ public class FreezeAction implements OnlineAction {
         final FakeArmorStandPassenger armorStandPassenger = new FakeArmorStandPassenger(plugin, packetEventsAPI, player);
         armorStandPassenger.mount(player.getLocation());
 
-        Bukkit.getScheduler().runTaskLater(plugin, armorStandPassenger::unmount, ticks);
+        schedulerProvider.runTaskForEntity(player, armorStandPassenger::unmount, () -> { }, ticks);
     }
 }

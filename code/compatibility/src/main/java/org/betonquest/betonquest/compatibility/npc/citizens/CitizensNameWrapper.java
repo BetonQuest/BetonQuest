@@ -7,6 +7,7 @@ import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.quest.npc.Npc;
 import org.betonquest.betonquest.api.quest.npc.NpcWrapper;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
@@ -23,6 +24,11 @@ public class CitizensNameWrapper implements NpcWrapper<NPC> {
     private final NPCRegistry registry;
 
     /**
+     * Scheduler to teleport the NPCs with.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * Name of the Npc.
      */
     private final Argument<String> npcName;
@@ -30,11 +36,14 @@ public class CitizensNameWrapper implements NpcWrapper<NPC> {
     /**
      * Create a new Citizens Npc Wrapper.
      *
-     * @param registry the registry of NPCs to use
-     * @param npcName  the name of the Npc
+     * @param registry          the registry of NPCs to use
+     * @param schedulerProvider the scheduler to teleport the NPCs with
+     * @param npcName           the name of the Npc
      */
-    public CitizensNameWrapper(final NPCRegistry registry, final Argument<String> npcName) {
+    public CitizensNameWrapper(final NPCRegistry registry, final SchedulerProvider schedulerProvider,
+                               final Argument<String> npcName) {
         this.registry = registry;
+        this.schedulerProvider = schedulerProvider;
         this.npcName = npcName;
     }
 
@@ -54,7 +63,7 @@ public class CitizensNameWrapper implements NpcWrapper<NPC> {
         if (selectedNpc == null) {
             throw new QuestException("Citizens NPC with name '%s' does not exist".formatted(npcName));
         }
-        return new CitizensAdapter(selectedNpc);
+        return new CitizensAdapter(selectedNpc, schedulerProvider);
     }
 
     @Override
@@ -63,7 +72,7 @@ public class CitizensNameWrapper implements NpcWrapper<NPC> {
         final String npcName = this.npcName.getValue(profile);
         for (final NPC npc : registry) {
             if (npc.getName().equals(npcName)) {
-                npcs.add(new CitizensAdapter(npc));
+                npcs.add(new CitizensAdapter(npc, schedulerProvider));
             }
         }
         if (npcs.isEmpty()) {
