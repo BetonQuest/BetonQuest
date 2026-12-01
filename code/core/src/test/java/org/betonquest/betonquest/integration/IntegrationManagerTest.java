@@ -17,8 +17,7 @@ import org.bukkit.Server;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginDescriptionFile;
 import org.bukkit.plugin.ServicesManager;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -45,9 +44,7 @@ class IntegrationManagerTest {
 
     private static final String INVALID_MINECRAFT_VERSION = "1.20.4";
 
-    private static ServicesManager servicesManager;
-
-    private static MockedStatic<Bukkit> bukkit;
+    private MockedStatic<Bukkit> bukkit;
 
     @Mock
     private BetonQuestLogger logger;
@@ -76,9 +73,9 @@ class IntegrationManagerTest {
 
     private IntegrationManager integrationManager;
 
-    @BeforeAll
-    static void setupOnce() {
-        servicesManager = mock(ServicesManager.class);
+    @BeforeEach
+    void setUp() {
+        final ServicesManager servicesManager = mock(ServicesManager.class);
         final Server server = mock(Server.class);
         lenient().when(server.getMinecraftVersion()).thenReturn(MINECRAFT_VERSION);
         bukkit = mockStatic(Bukkit.class);
@@ -86,15 +83,6 @@ class IntegrationManagerTest {
         bukkit.when(Bukkit::getServer).thenReturn(server);
         bukkit.when(Bukkit::getName).thenReturn("Test");
         bukkit.when(Bukkit::getMinecraftVersion).thenReturn(MINECRAFT_VERSION);
-    }
-
-    @AfterAll
-    static void shutdown() {
-        bukkit.close();
-    }
-
-    @BeforeEach
-    void setUp() {
         integrationSupplier = () -> integration;
         integrationManager = new IntegrationManager(logger, loggerFactory);
         lenient().when(loggerFactory.create(any(Class.class))).thenReturn(logger);
@@ -104,6 +92,11 @@ class IntegrationManagerTest {
         lenient().when(integratingPlugin.getDescription()).thenReturn(descriptionFile);
         lenient().when(descriptionFile.getVersion()).thenReturn(PLUGIN_VERSION.toString());
         pluginProvider = PluginProvider.forInstance(integratingPlugin);
+    }
+
+    @AfterEach
+    void shutdown() {
+        bukkit.close();
     }
 
     @Test

@@ -41,7 +41,9 @@ jobs:
             .idea
             docs
             mkdocs.yml
-            *.md
+            AGENTS.md
+            README.md
+            SECURITY.md
           MAVEN_WRAPPER_DIR: '~/.m2/wrapper'
           SUB_MODULE: 'betonquest'
       - name: Check module versions
