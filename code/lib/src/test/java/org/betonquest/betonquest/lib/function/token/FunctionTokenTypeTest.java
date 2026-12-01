@@ -1,7 +1,7 @@
 package org.betonquest.betonquest.lib.function.token;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -33,6 +33,12 @@ class FunctionTokenTypeTest {
         validCasesSet = new HashSet<>();
         invalidCasesSet = new HashSet<>();
         setupCases();
+    }
+
+    @AfterAll
+    static void postChecks() {
+        assertIterableEquals(EnumSet.of(FunctionTokenType.INVALID), EnumSet.complementOf(testedValid), "Not all valid tokens are tested valid cases");
+        assertIterableEquals(EnumSet.of(FunctionTokenType.INVALID), EnumSet.complementOf(testedInvalid), "Not all valid tokens are tested with invalid cases");
     }
 
     private static void test(final String input, final String value, final FunctionTokenType type, final String... invalidPrefixes) {
@@ -94,11 +100,5 @@ class FunctionTokenTypeTest {
         testedInvalid.add(type);
         final Matcher matcher = type.getRegex().matcher(input);
         assertFalse(matcher.matches(), "Token '%s' should not match regex '%s'".formatted(input, type.getRegex()));
-    }
-
-    @Test
-    void all_tokens_are_actually_tested() {
-        assertIterableEquals(EnumSet.of(FunctionTokenType.INVALID), EnumSet.complementOf(testedValid), "Not all valid tokens are tested valid cases");
-        assertIterableEquals(EnumSet.of(FunctionTokenType.INVALID), EnumSet.complementOf(testedInvalid), "Not all valid tokens are tested with invalid cases");
     }
 }
