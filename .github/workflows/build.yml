@@ -33,8 +33,15 @@ jobs:
           ROOT_REPOSITORY: BetonQuest/BetonQuest
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EXCLUDE_PATHS: |
+            .github/scripts/release*.sh
+            .github/*.md
+            .github/*.yml
+            .github/ISSUE_TEMPLATE
+            .junie
+            .idea
             docs
             mkdocs.yml
+            *.md
           MAVEN_WRAPPER_DIR: '~/.m2/wrapper'
           SUB_MODULE: 'betonquest'
       - name: Check module versions
