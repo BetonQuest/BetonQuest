@@ -33,8 +33,15 @@ jobs:
           ROOT_REPOSITORY: BetonQuest/BetonQuest
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EXCLUDE_PATHS: |
+            .github/scripts/release*.sh
+            .github/*.md
+            .github/*.yml
+            .github/ISSUE_TEMPLATE
+            .junie
+            .idea
             docs
             mkdocs.yml
+            *.md
           MAVEN_WRAPPER_DIR: '~/.m2/wrapper'
           SUB_MODULE: 'betonquest'
       - name: Check module versions
@@ -81,6 +88,7 @@ jobs:
 
   build-code:
     name: Build Code
+    if: needs.prepare.outputs.VERSION_IS_NEW == 'true'
     needs: [ prepare ]
     runs-on: ubuntu-latest
 
@@ -190,7 +198,7 @@ jobs:
 
   deploy-code:
     name: Deploy Code
-    if: "needs.prepare.outputs.VERSION_TYPE == 'release' || needs.prepare.outputs.VERSION_TYPE == 'development' && needs.prepare.outputs.VERSION_IS_NEW == 'true'"
+    if: "needs.prepare.outputs.VERSION_TYPE == 'release' || needs.prepare.outputs.VERSION_TYPE == 'development'"
     needs: [ prepare, build-code, build-docs ]
     runs-on: ubuntu-latest
 
@@ -246,7 +254,7 @@ jobs:
     concurrency:
       group: gh-pages-deploy
       queue: max
-    if: "needs.prepare.outputs.VERSION_TYPE == 'release' || needs.prepare.outputs.VERSION_TYPE == 'development'"
+    if: "always() && !cancelled() && !failure() && ( needs.prepare.outputs.VERSION_TYPE == 'release' || needs.prepare.outputs.VERSION_TYPE == 'development' )"
     needs: [ prepare, build-code, build-docs ]
     runs-on: ubuntu-latest
 
