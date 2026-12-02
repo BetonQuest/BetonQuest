@@ -52,11 +52,11 @@ public class Tokenizer {
     /**
      * Create a new Tokenizer in given package.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
-     * @param pack         name of the package
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param pack               name of the package
      */
-    public Tokenizer(final PlaceholderManager placeholders, final QuestPackage pack) {
-        this.placeholders = placeholders;
+    public Tokenizer(final PlaceholderManager placeholderManager, final QuestPackage pack) {
+        this.placeholders = placeholderManager;
         this.pack = pack;
     }
 

@@ -61,18 +61,18 @@ public class DefaultSectionInstruction implements SectionInstruction {
     /**
      * Creates a new DefaultSectionInstruction.
      *
-     * @param parsers        the parsers used to parse the section
-     * @param placeholders   the placeholder provider used to resolve placeholders in the section
-     * @param packageManager the package manager used to resolve relative paths
-     * @param questPackage   the quest package this instruction belongs to
-     * @param section        the section to parse
-     * @param loggerFactory  the logger factory to use
+     * @param parsers            the parsers used to parse the section
+     * @param placeholderManager the placeholder provider used to resolve placeholders in the section
+     * @param packageManager     the package manager used to resolve relative paths
+     * @param questPackage       the quest package this instruction belongs to
+     * @param section            the section to parse
+     * @param loggerFactory      the logger factory to use
      */
-    public DefaultSectionInstruction(final ArgumentParsers parsers, final PlaceholderManager placeholders,
+    public DefaultSectionInstruction(final ArgumentParsers parsers, final PlaceholderManager placeholderManager,
                                      final QuestPackageManager packageManager, final QuestPackage questPackage,
                                      final ConfigurationSection section, final BetonQuestLoggerFactory loggerFactory) {
         this.parsers = parsers;
-        this.placeholders = placeholders;
+        this.placeholders = placeholderManager;
         this.packageManager = packageManager;
         this.questPackage = questPackage;
         this.section = section;

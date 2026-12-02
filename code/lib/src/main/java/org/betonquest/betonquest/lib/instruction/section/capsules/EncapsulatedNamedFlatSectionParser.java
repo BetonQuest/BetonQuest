@@ -44,7 +44,7 @@ public class EncapsulatedNamedFlatSectionParser<T> implements InstructionArgumen
     }
 
     @Override
-    public List<Map.Entry<String, T>> apply(final PlaceholderManager placeholders, final QuestPackageManager packManager, final QuestPackage pack, final String path) throws QuestException {
+    public List<Map.Entry<String, T>> apply(final PlaceholderManager placeholderManager, final QuestPackageManager packageManager, final QuestPackage pack, final String path) throws QuestException {
         final ConfigurationSection sectionWithNamedFlatSections = parentInstruction.getSection().getConfigurationSection(path);
         if (sectionWithNamedFlatSections == null) {
             throw new QuestException("Section with named flat subsections '%s' does not exist".formatted(path));
@@ -53,7 +53,7 @@ public class EncapsulatedNamedFlatSectionParser<T> implements InstructionArgumen
         final List<Map.Entry<String, T>> values = new ArrayList<>(subSectionsKeys.size());
         for (final String subSectionKey : subSectionsKeys) {
             final String rawValue = sectionWithNamedFlatSections.getString(subSectionKey);
-            values.add(Map.entry(subSectionKey, parser.apply(placeholders, packManager, pack, rawValue)));
+            values.add(Map.entry(subSectionKey, parser.apply(placeholderManager, packageManager, pack, rawValue)));
         }
         return values;
     }

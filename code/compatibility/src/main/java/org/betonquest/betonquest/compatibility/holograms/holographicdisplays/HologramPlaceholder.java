@@ -33,13 +33,13 @@ public class HologramPlaceholder implements IndividualPlaceholder {
      * Creates new instance of HologramPlaceholder.
      *
      * @param log             the logger that will be used for logging
-     * @param placeholders    the {@link PlaceholderManager} to create and resolve placeholders
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
      * @param profileProvider the profile provider instance
      */
-    public HologramPlaceholder(final BetonQuestLogger log, final PlaceholderManager placeholders,
+    public HologramPlaceholder(final BetonQuestLogger log, final PlaceholderManager placeholderManager,
                                final ProfileProvider profileProvider) {
         this.log = log;
-        this.placeholders = placeholders;
+        this.placeholders = placeholderManager;
         this.profileProvider = profileProvider;
     }
 

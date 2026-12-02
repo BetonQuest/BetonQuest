@@ -17,10 +17,10 @@ public class ScheduleIdentifierFactory extends DefaultIdentifierFactory<Schedule
     /**
      * Create a new schedule identifier factory.
      *
-     * @param packManager the quest package manager to resolve relative paths
+     * @param packageManager the quest package manager to resolve relative paths
      */
-    public ScheduleIdentifierFactory(final QuestPackageManager packManager) {
-        super(packManager, "Schedule");
+    public ScheduleIdentifierFactory(final QuestPackageManager packageManager) {
+        super(packageManager, "Schedule");
     }
 
     @Override

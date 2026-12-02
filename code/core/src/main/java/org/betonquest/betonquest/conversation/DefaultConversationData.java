@@ -108,8 +108,8 @@ public class DefaultConversationData implements ConversationData {
      * Loads a conversation from a package.
      *
      * @param log                   the custom logger for this class
-     * @param packManager           the quest package manager to get quest packages from
-     * @param placeholders          the {@link PlaceholderManager} to create and resolve placeholders
+     * @param packageManager        the quest package manager to get quest packages from
+     * @param placeholderManager    the {@link PlaceholderManager} to create and resolve placeholders
      * @param conditionManager      the condition manager
      * @param instruction           the instruction to parse the conversation from
      * @param conversationProcessor the conversation processor
@@ -119,13 +119,13 @@ public class DefaultConversationData implements ConversationData {
      * @throws QuestException when there is a syntax error in the defined conversation or
      *                        when conversation options cannot be resolved or {@code convSection} is null
      */
-    public DefaultConversationData(final BetonQuestLogger log, final QuestPackageManager packManager,
-                                   final PlaceholderManager placeholders, final ConditionManager conditionManager, final SectionInstruction instruction,
+    public DefaultConversationData(final BetonQuestLogger log, final QuestPackageManager packageManager,
+                                   final PlaceholderManager placeholderManager, final ConditionManager conditionManager, final SectionInstruction instruction,
                                    final ConversationProcessor conversationProcessor, final ParsedSectionTextCreator textCreator,
                                    final ConfigurationSection convSection, final ConversationPublicData publicData) throws QuestException {
         this.log = log;
-        this.packManager = packManager;
-        this.placeholders = placeholders;
+        this.packManager = packageManager;
+        this.placeholders = placeholderManager;
         this.conditionManager = conditionManager;
         this.instruction = instruction;
         this.conversationProcessor = conversationProcessor;

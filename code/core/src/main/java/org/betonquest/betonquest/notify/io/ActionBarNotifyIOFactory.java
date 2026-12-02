@@ -22,10 +22,10 @@ public class ActionBarNotifyIOFactory implements NotifyIOFactory {
     /**
      * Creates a new Action Bar Notify IO factory.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
      */
-    public ActionBarNotifyIOFactory(final PlaceholderManager placeholders) {
-        this.placeholders = placeholders;
+    public ActionBarNotifyIOFactory(final PlaceholderManager placeholderManager) {
+        this.placeholders = placeholderManager;
     }
 
     @Override

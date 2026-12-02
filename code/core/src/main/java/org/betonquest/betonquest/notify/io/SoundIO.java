@@ -18,13 +18,13 @@ public class SoundIO extends NotifyIO {
     /**
      * Create a new Sound IO.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
-     * @param pack         the source pack to resolve placeholders
-     * @param data         the customization data for sound
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param pack               the source pack to resolve placeholders
+     * @param data               the customization data for sound
      * @throws QuestException when data could not be parsed
      */
-    public SoundIO(final PlaceholderManager placeholders, @Nullable final QuestPackage pack, final Map<String, String> data) throws QuestException {
-        super(placeholders, pack, data);
+    public SoundIO(final PlaceholderManager placeholderManager, @Nullable final QuestPackage pack, final Map<String, String> data) throws QuestException {
+        super(placeholderManager, pack, data);
     }
 
     @Override

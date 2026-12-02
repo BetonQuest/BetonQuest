@@ -83,7 +83,7 @@ public class ObjectiveProcessor extends QuestProcessor<ObjectiveIdentifier, Obje
      * Create a new Objective Processor to store Objectives and starts/stops/resumes them.
      *
      * @param log                        the custom logger for this class
-     * @param objectiveTypes             the available objective types
+     * @param objectiveTypeRegistry      the available objective types
      * @param objectiveIdentifierFactory the factory to create objective identifiers
      * @param instructionApi             the instruction api
      * @param pluginManager              the manager to register listener
@@ -91,7 +91,7 @@ public class ObjectiveProcessor extends QuestProcessor<ObjectiveIdentifier, Obje
      * @param service                    the event service for objectives
      * @param plugin                     the plugin instance to associate registered listener with
      */
-    public ObjectiveProcessor(final BetonQuestLogger log, final ObjectiveTypeRegistry objectiveTypes,
+    public ObjectiveProcessor(final BetonQuestLogger log, final ObjectiveTypeRegistry objectiveTypeRegistry,
                               final IdentifierFactory<ObjectiveIdentifier> objectiveIdentifierFactory,
                               final PluginManager pluginManager, final ObjectiveServiceProvider service,
                               final Instructions instructionApi, final Plugin plugin, final Supplier<PlayerDataStorage> playerDataStorage) {
@@ -99,7 +99,7 @@ public class ObjectiveProcessor extends QuestProcessor<ObjectiveIdentifier, Obje
         this.instructionApi = instructionApi;
         this.pluginManager = pluginManager;
         this.objectiveService = service;
-        this.types = objectiveTypes;
+        this.types = objectiveTypeRegistry;
         this.plugin = plugin;
         this.playerDataStorage = playerDataStorage;
         autoOnceObjectiveIds = new HashSet<>();

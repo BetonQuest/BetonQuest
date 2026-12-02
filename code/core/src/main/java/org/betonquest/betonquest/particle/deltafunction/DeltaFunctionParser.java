@@ -22,7 +22,7 @@ public record DeltaFunctionParser(IdentifierFactory<FunctionIdentifier> function
                                   Functions functions) implements InstructionArgumentParser<DeltaFunction> {
 
     @Override
-    public DeltaFunction apply(final PlaceholderManager placeholders, final QuestPackageManager packManager, final QuestPackage pack, final String string) throws QuestException {
+    public DeltaFunction apply(final PlaceholderManager placeholderManager, final QuestPackageManager packageManager, final QuestPackage pack, final String string) throws QuestException {
         try {
             final double value = Double.parseDouble(string);
             return new ConstantDeltaFunction(value);

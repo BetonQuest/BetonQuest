@@ -75,9 +75,9 @@ public class DefaultConfigAccessorFactory implements ConfigAccessorFactory {
     }
 
     @Override
-    public FileConfigAccessor createPatching(final File configurationFile, final Plugin plugin, final String resourceFile, @Nullable final PatchTransformerRegistry patchTransformerRegisterer) throws InvalidConfigurationException, FileNotFoundException {
+    public FileConfigAccessor createPatching(final File configurationFile, final Plugin plugin, final String resourceFile, @Nullable final PatchTransformerRegistry patchTransformerRegistry) throws InvalidConfigurationException, FileNotFoundException {
         final ConfigAccessor resourceAccessor = create(plugin, resourceFile);
-        final Patcher patcher = createPatcher(resourceAccessor, patchTransformerRegisterer, createPatchAccessor(plugin, resourceFile));
+        final Patcher patcher = createPatcher(resourceAccessor, patchTransformerRegistry, createPatchAccessor(plugin, resourceFile));
         return new StandardPatchingConfigAccessor(configurationFile, plugin, resourceFile, patcher);
     }
 

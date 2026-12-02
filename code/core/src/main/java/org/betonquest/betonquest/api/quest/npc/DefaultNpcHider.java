@@ -86,13 +86,13 @@ public class DefaultNpcHider {
      * @param npcManager         the processor to get nps
      * @param conditionManager   the condition manager to check conditions
      * @param profileProvider    the profile provider instance
-     * @param npcTypes           the Npc types to get NpcIds
+     * @param npcRegistry        the NPC registry to get NpcIds from
      * @param identifierRegistry the identifier registry to get identifiers from
      * @param instructionApi     the instruction api to resolve sections
      */
     public DefaultNpcHider(final BetonQuestLogger log, final NpcManager npcManager,
                            final ConditionManager conditionManager, final ProfileProvider profileProvider,
-                           final NpcRegistry npcTypes, final Identifiers identifierRegistry,
+                           final NpcRegistry npcRegistry, final Identifiers identifierRegistry,
                            final Instructions instructionApi) {
         this.log = log;
         this.identifierRegistry = identifierRegistry;
@@ -100,7 +100,7 @@ public class DefaultNpcHider {
         this.npcManager = npcManager;
         this.conditionManager = conditionManager;
         this.profileProvider = profileProvider;
-        this.npcTypes = npcTypes;
+        this.npcTypes = npcRegistry;
         this.npcs = new HashMap<>();
     }
 

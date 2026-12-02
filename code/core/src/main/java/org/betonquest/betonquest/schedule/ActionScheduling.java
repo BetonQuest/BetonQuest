@@ -30,13 +30,13 @@ public class ActionScheduling extends SectionProcessor<ScheduleIdentifier, Sched
      *
      * @param log               the logger that will be used for logging
      * @param instructionApi    the instruction api to use
-     * @param scheduleTypes     map containing the schedule types, provided by {@link org.betonquest.betonquest.BetonQuest}
+     * @param scheduleRegistry  map containing the schedule types, provided by {@link org.betonquest.betonquest.BetonQuest}
      * @param identifierFactory the identifier factory to create {@link ScheduleIdentifier}s for this type
      */
     public ActionScheduling(final BetonQuestLogger log, final Instructions instructionApi,
-                            final ScheduleRegistry scheduleTypes, final IdentifierFactory<ScheduleIdentifier> identifierFactory) {
+                            final ScheduleRegistry scheduleRegistry, final IdentifierFactory<ScheduleIdentifier> identifierFactory) {
         super(log, instructionApi, identifierFactory, "Schedule", "schedules");
-        this.scheduleTypes = scheduleTypes;
+        this.scheduleTypes = scheduleRegistry;
     }
 
     @Override

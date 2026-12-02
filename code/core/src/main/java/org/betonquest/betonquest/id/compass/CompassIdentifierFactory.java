@@ -17,10 +17,10 @@ public class CompassIdentifierFactory extends DefaultIdentifierFactory<CompassId
     /**
      * Create a new identifier factory.
      *
-     * @param packManager the quest package manager to resolve relative paths
+     * @param packageManager the quest package manager to resolve relative paths
      */
-    public CompassIdentifierFactory(final QuestPackageManager packManager) {
-        super(packManager, "Compass");
+    public CompassIdentifierFactory(final QuestPackageManager packageManager) {
+        super(packageManager, "Compass");
     }
 
     @Override

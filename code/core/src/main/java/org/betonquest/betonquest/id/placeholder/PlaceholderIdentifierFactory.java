@@ -17,10 +17,10 @@ public class PlaceholderIdentifierFactory extends DefaultIdentifierFactory<Place
     /**
      * Create a new identifier factory.
      *
-     * @param packManager the quest package manager to resolve relative paths
+     * @param packageManager the quest package manager to resolve relative paths
      */
-    public PlaceholderIdentifierFactory(final QuestPackageManager packManager) {
-        super(packManager, "Placeholder");
+    public PlaceholderIdentifierFactory(final QuestPackageManager packageManager) {
+        super(packageManager, "Placeholder");
     }
 
     @Override

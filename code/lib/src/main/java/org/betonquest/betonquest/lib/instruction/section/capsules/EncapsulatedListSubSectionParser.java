@@ -44,7 +44,7 @@ public class EncapsulatedListSubSectionParser<T> implements InstructionArgumentP
     }
 
     @Override
-    public List<T> apply(final PlaceholderManager placeholders, final QuestPackageManager packManager, final QuestPackage pack, final String path) throws QuestException {
+    public List<T> apply(final PlaceholderManager placeholderManager, final QuestPackageManager packageManager, final QuestPackage pack, final String path) throws QuestException {
         final List<Map<?, ?>> list = parentInstruction.getSection().getMapList(path);
         final List<T> values = new ArrayList<>(list.size());
         final YamlConfiguration tmp = new YamlConfiguration();

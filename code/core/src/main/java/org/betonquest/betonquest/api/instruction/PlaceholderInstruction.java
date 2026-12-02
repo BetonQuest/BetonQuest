@@ -25,18 +25,18 @@ public class PlaceholderInstruction extends DefaultInstruction {
     /**
      * Constructs a new {@link PlaceholderInstruction} with the given quest package, placeholder identifier, and instruction.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
-     * @param packManager  the quest package manager to get quest packages from
-     * @param pack         The quest package that this instruction belongs to.
-     * @param identifier   The identifier of the placeholder.
-     * @param parsers      The parsers to use for parsing the instruction's arguments.
-     * @param instruction  The instruction string. It should start and end with '%' character.
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param packageManager     the quest package manager to get quest packages from
+     * @param pack               the quest package that this instruction belongs to.
+     * @param identifier         the identifier of the placeholder.
+     * @param parsers            the parsers to use for parsing the instruction's arguments.
+     * @param instruction        the instruction string. It should start and end with '%' character.
      * @throws QuestException if the instruction could not be tokenized,
      *                        or if the instruction does not start and end with '%' character.
      */
-    public PlaceholderInstruction(final PlaceholderManager placeholders, final QuestPackageManager packManager, final QuestPackage pack,
+    public PlaceholderInstruction(final PlaceholderManager placeholderManager, final QuestPackageManager packageManager, final QuestPackage pack,
                                   final Identifier identifier, final ArgumentParsers parsers, final String instruction) throws QuestException {
-        super(placeholders, packManager, DOT_TOKENIZER, pack, identifier, parsers, cleanInstruction(instruction));
+        super(placeholderManager, packageManager, DOT_TOKENIZER, pack, identifier, parsers, cleanInstruction(instruction));
     }
 
     /**

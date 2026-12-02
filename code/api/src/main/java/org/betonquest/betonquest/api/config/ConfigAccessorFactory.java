@@ -99,10 +99,10 @@ public interface ConfigAccessorFactory {
      * if you want to use the default patches use {@link #createPatching(File, Plugin, String)} instead.
      * <br><br>
      *
-     * @param configurationFile          the {@link File} that is represented by this {@link FileConfigAccessor}
-     * @param plugin                     the plugin that is the source of the resource file
-     * @param resourceFile               the resource file to load from the plugin
-     * @param patchTransformerRegisterer a function that registers the transformers to be used for patching
+     * @param configurationFile        the {@link File} that is represented by this {@link FileConfigAccessor}
+     * @param plugin                   the plugin that is the source of the resource file
+     * @param resourceFile             the resource file to load from the plugin
+     * @param patchTransformerRegistry the registry of transformers to be used for patching
      * @return the created {@link FileConfigAccessor}
      * @throws InvalidConfigurationException thrown if the configurationFile or the resourceFile could not be loaded,
      *                                       or the resourceFile could not be saved to the configurationFile
@@ -110,5 +110,5 @@ public interface ConfigAccessorFactory {
      *                                       could not be found
      * @since 3.0.0
      */
-    FileConfigAccessor createPatching(File configurationFile, Plugin plugin, String resourceFile, @Nullable PatchTransformerRegistry patchTransformerRegisterer) throws InvalidConfigurationException, FileNotFoundException;
+    FileConfigAccessor createPatching(File configurationFile, Plugin plugin, String resourceFile, @Nullable PatchTransformerRegistry patchTransformerRegistry) throws InvalidConfigurationException, FileNotFoundException;
 }

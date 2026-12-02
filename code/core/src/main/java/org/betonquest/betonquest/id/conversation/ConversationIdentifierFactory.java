@@ -17,10 +17,10 @@ public class ConversationIdentifierFactory extends DefaultIdentifierFactory<Conv
     /**
      * Create a new identifier factory.
      *
-     * @param packManager the quest package manager to resolve relative paths
+     * @param packageManager the quest package manager to resolve relative paths
      */
-    public ConversationIdentifierFactory(final QuestPackageManager packManager) {
-        super(packManager, "Conversation");
+    public ConversationIdentifierFactory(final QuestPackageManager packageManager) {
+        super(packageManager, "Conversation");
     }
 
     @Override

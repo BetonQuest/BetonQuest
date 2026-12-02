@@ -17,10 +17,10 @@ public class QuestCancelerIdentifierFactory extends DefaultIdentifierFactory<Que
     /**
      * Create a new identifier factory.
      *
-     * @param packManager the quest package manager to resolve relative paths
+     * @param packageManager the quest package manager to resolve relative paths
      */
-    public QuestCancelerIdentifierFactory(final QuestPackageManager packManager) {
-        super(packManager, "Canceler");
+    public QuestCancelerIdentifierFactory(final QuestPackageManager packageManager) {
+        super(packageManager, "Canceler");
     }
 
     @Override

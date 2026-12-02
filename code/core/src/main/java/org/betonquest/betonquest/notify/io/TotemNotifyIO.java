@@ -33,13 +33,13 @@ public class TotemNotifyIO extends NotifyIO {
     /**
      * Creates a new TotemNotifyIO instance based on the user's instruction string.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
-     * @param pack         the related {@link QuestPackage}
-     * @param data         map with user instructions.
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param pack               the related {@link QuestPackage}
+     * @param data               map with user instructions.
      * @throws QuestException if the user's input couldn't be parsed.
      */
-    public TotemNotifyIO(final PlaceholderManager placeholders, @Nullable final QuestPackage pack, final Map<String, String> data) throws QuestException {
-        super(placeholders, pack, data);
+    public TotemNotifyIO(final PlaceholderManager placeholderManager, @Nullable final QuestPackage pack, final Map<String, String> data) throws QuestException {
+        super(placeholderManager, pack, data);
         customModelData = getNumberData("custommodeldata", 0);
     }
 

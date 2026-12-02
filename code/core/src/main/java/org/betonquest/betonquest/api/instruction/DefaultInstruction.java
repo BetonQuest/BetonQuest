@@ -89,35 +89,35 @@ public class DefaultInstruction implements Instruction {
     /**
      * Create an instruction using the quoting tokenizer.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
-     * @param packManager  the quest package manager to get quest packages from
-     * @param pack         quest package the instruction belongs to
-     * @param identifier   identifier of the instruction
-     * @param parsers      The parsers to use for parsing the instruction's arguments.
-     * @param instruction  instruction string to parse
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param packageManager     the quest package manager to get quest packages from
+     * @param pack               the quest package the instruction belongs to
+     * @param identifier         the identifier of the instruction
+     * @param parsers            the parsers to use for parsing the instruction's arguments.
+     * @param instruction        the instruction string to parse
      * @throws QuestException if the instruction could not be tokenized
      */
-    public DefaultInstruction(final PlaceholderManager placeholders, final QuestPackageManager packManager, final QuestPackage pack,
+    public DefaultInstruction(final PlaceholderManager placeholderManager, final QuestPackageManager packageManager, final QuestPackage pack,
                               @Nullable final Identifier identifier, final ArgumentParsers parsers, final String instruction) throws QuestException {
-        this(placeholders, packManager, new QuotingTokenizer(QuotingTokenizerSettings.DEFAULT), pack, useFallbackIdIfNecessary(pack, identifier), parsers, instruction);
+        this(placeholderManager, packageManager, new QuotingTokenizer(QuotingTokenizerSettings.DEFAULT), pack, useFallbackIdIfNecessary(pack, identifier), parsers, instruction);
     }
 
     /**
      * Create an instruction using the given tokenizer.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
-     * @param packManager  the quest package manager to get quest packages from
-     * @param tokenizer    Tokenizer that can split on spaces but interpret quotes and escapes.
-     * @param pack         quest package the instruction belongs to
-     * @param identifier   identifier of the instruction
-     * @param parsers      The parsers to use for parsing the instruction's arguments.
-     * @param instruction  instruction string to parse
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param packageManager     the quest package manager to get quest packages from
+     * @param tokenizer          the tokenizer that can split on spaces but interpret quotes and escapes.
+     * @param pack               quest package the instruction belongs to
+     * @param identifier         the identifier of the instruction
+     * @param parsers            the parsers to use for parsing the instruction's arguments.
+     * @param instruction        the instruction string to parse
      * @throws QuestException if the instruction could not be tokenized
      */
-    public DefaultInstruction(final PlaceholderManager placeholders, final QuestPackageManager packManager, final Tokenizer tokenizer,
+    public DefaultInstruction(final PlaceholderManager placeholderManager, final QuestPackageManager packageManager, final Tokenizer tokenizer,
                               final QuestPackage pack, final Identifier identifier, final ArgumentParsers parsers, final String instruction) throws QuestException {
-        this.placeholders = placeholders;
-        this.packManager = packManager;
+        this.placeholders = placeholderManager;
+        this.packManager = packageManager;
         this.pack = pack;
         this.identifier = identifier;
         this.instructionString = instruction;
@@ -127,7 +127,7 @@ public class DefaultInstruction implements Instruction {
         } catch (final TokenizerException e) {
             throw new QuestException("Could not tokenize instruction '%s': %s".formatted(instruction, e.getMessage()), e);
         }
-        this.chainableInstruction = new DefaultChainableInstruction(placeholders, packManager, pack, new DefaultInstructionReader(instructionParts));
+        this.chainableInstruction = new DefaultChainableInstruction(placeholderManager, packageManager, pack, new DefaultInstructionReader(instructionParts));
     }
 
     /**

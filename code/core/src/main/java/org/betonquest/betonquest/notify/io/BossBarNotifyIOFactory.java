@@ -28,11 +28,11 @@ public class BossBarNotifyIOFactory implements NotifyIOFactory {
     /**
      * Create a new Factory.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
-     * @param plugin       the plugin to start tasks
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param plugin             the plugin to start tasks
      */
-    public BossBarNotifyIOFactory(final PlaceholderManager placeholders, final Plugin plugin) {
-        this.placeholders = placeholders;
+    public BossBarNotifyIOFactory(final PlaceholderManager placeholderManager, final Plugin plugin) {
+        this.placeholders = placeholderManager;
         this.plugin = plugin;
     }
 

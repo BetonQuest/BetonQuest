@@ -17,10 +17,10 @@ public class FunctionIdentifierFactory extends DefaultIdentifierFactory<Function
     /**
      * Creates a new identifier factory.
      *
-     * @param packManager the quest package manager to resolve relative paths
+     * @param packageManager the quest package manager to resolve relative paths
      */
-    public FunctionIdentifierFactory(final QuestPackageManager packManager) {
-        super(packManager, "Function");
+    public FunctionIdentifierFactory(final QuestPackageManager packageManager) {
+        super(packageManager, "Function");
     }
 
     @Override
