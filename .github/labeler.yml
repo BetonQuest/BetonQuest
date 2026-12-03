@@ -1,0 +1,21 @@
+github_actions:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/workflows/**'
+          - '.github/actions/**'
+
+Lib:
+  - changed-files:
+      - any-glob-to-any-file: 'code/lib/**'
+
+API:
+  - changed-files:
+      - any-glob-to-any-file: 'code/api/**'
+
+Documentation:
+  - changed-files:
+      - any-glob-to-any-file: 'docs/**'
+
+Integration:
+  - changed-files:
+      - any-glob-to-any-file: 'code/compatibility/**'
