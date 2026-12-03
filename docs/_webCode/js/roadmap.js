@@ -7,6 +7,9 @@ var WIDTH = 0;
 var SCALE = 1;
 var ALL_CLUSTER;
 var SITE_NESTING = "";
+const BLOCK_TEXTURE_SIZE = 300;
+const BLOCK_PROJECTED_WIDTH = 268;
+const BLOCK_TOP_EDGE_SLOPE = 1 / 2;
 
 document$.subscribe(async () => {
   let scriptElement = document.getElementById("roadmapScript");
@@ -59,7 +62,6 @@ document$.subscribe(async () => {
   const LEFT_ALIGNMENT = BASE_LEFT - HEXAGON_SIZE * META["cluster"]["left-scale"];
   const RIGHT_ALIGNMENT = BASE_LEFT - HEXAGON_SIZE * META["cluster"]["right-scale"];
   const HEIGHT_OFFSET = HEXAGON_SIZE * META["cluster"]["height-offset-scale"];
-  const CLUSTER_CENTER_OFFSET_SCALE = META["cluster"]["center-offset"]["scale"];
   const HOVER_FILTER = META["hover-filter"];
 
   LEFT_INFO_AREA_WIDTH = LEFT_ALIGNMENT - HEXAGON_SIZE * 1.55;
@@ -109,8 +111,7 @@ document$.subscribe(async () => {
       top: BASE_HEIGHT,
     },
     cluster: {
-      offset: HEIGHT_OFFSET,
-      scale: CLUSTER_CENTER_OFFSET_SCALE
+      offset: HEIGHT_OFFSET
     }
   };
 
@@ -283,8 +284,7 @@ async function buildRoadmap(ctx, elements, settings, imageCache, infoCache) {
     let hexagonTiles = await buildTileHexagon(id, infoCache,
       elements.left ? settings.align.left : settings.align.right,
       settings.base.top + settings.cluster.offset * elements.pos,
-      settings.base.size, elements.tiles, elements.decorations, imageCache, settings.cluster.scale,
-      settings.hover.filter);
+      settings.base.size, elements.tiles, elements.decorations, imageCache, settings.hover.filter);
     return {
       id: id,
       tiles: hexagonTiles,
@@ -296,9 +296,9 @@ async function buildRoadmap(ctx, elements, settings, imageCache, infoCache) {
   }));
 }
 
-async function buildTileHexagon(id, infoCache, x, y, size, tiles, decorations, imageCache, offsetScales, hoverFilter) {
+async function buildTileHexagon(id, infoCache, x, y, size, tiles, decorations, imageCache, hoverFilter) {
   return Promise.all(Object.entries(tiles).map(async ([orientation, tile]) => {
-    return mapOrientation(orientation, size, offsetScales)
+    return mapOrientation(orientation, size)
       .then(offsets => buildTile(x + offsets.x, y + offsets.y, size, tile, decorations ? decorations[orientation] : undefined,
         imageCache, id + ":" + orientation, infoCache, hoverFilter));
   }));
@@ -345,30 +345,38 @@ function cross(point, start, end) {
 }
 
 async function buildHex(x, y, size) {
+  const {horizontalExtent, verticalExtent, sideVerticalExtent} = calculateHexGeometry(size);
   return {
     x: x,
     y: y,
     size: size,
     bottom: {
-      x: x + size / 2,
-      y: y + size / 2
+      x: x + horizontalExtent,
+      y: y + verticalExtent
     },
     top: {
-      x: x - size / 2,
-      y: y - size / 2
+      x: x - horizontalExtent,
+      y: y - verticalExtent
     },
     start: {
       x: x,
-      y: y - size / 2
+      y: y - verticalExtent
     },
     vertices: [
-      {x: x + size / 2, y: y - size / 4},
-      {x: x + size / 2, y: y + size / 4},
-      {x: x, y: y + size / 2},
-      {x: x - size / 2, y: y + size / 4},
-      {x: x - size / 2, y: y - size / 4}
+      {x: x + horizontalExtent, y: y - sideVerticalExtent},
+      {x: x + horizontalExtent, y: y + sideVerticalExtent},
+      {x: x, y: y + verticalExtent},
+      {x: x - horizontalExtent, y: y + sideVerticalExtent},
+      {x: x - horizontalExtent, y: y - sideVerticalExtent}
     ],
   };
+}
+
+function calculateHexGeometry(size) {
+  const horizontalExtent = size * BLOCK_PROJECTED_WIDTH / (2 * BLOCK_TEXTURE_SIZE);
+  const verticalExtent = size / 2;
+  const sideVerticalExtent = verticalExtent - horizontalExtent * BLOCK_TOP_EDGE_SLOPE;
+  return {horizontalExtent, verticalExtent, sideVerticalExtent};
 }
 
 async function drawTileDecoration(ctx, id, hex, deco, imageBox, hoverFilter) {
@@ -410,24 +418,26 @@ function clipHex(ctx, hex, offset) {
   ctx.clip();
 }
 
-async function mapOrientation(orientation, size, scales) {
-  const dx = size * scales.x;
-  const dy = size * scales.y;
+async function mapOrientation(orientation, size) {
+  const {horizontalExtent, verticalExtent, sideVerticalExtent} = calculateHexGeometry(size);
+  const horizontalStep = 2 * horizontalExtent;
+  const diagonalStepX = horizontalExtent;
+  const diagonalStepY = verticalExtent + sideVerticalExtent;
   switch (orientation) {
     case "center":
       return {x: 0, y: 0};
     case "east":
-      return {x: dx, y: 0};
+      return {x: horizontalStep, y: 0};
     case "west":
-      return {x: -dx, y: 0};
+      return {x: -horizontalStep, y: 0};
     case "north-east":
-      return {x: dx / 2, y: -dy};
+      return {x: diagonalStepX, y: -diagonalStepY};
     case "north-west":
-      return {x: -dx / 2, y: -dy};
+      return {x: -diagonalStepX, y: -diagonalStepY};
     case "south-east":
-      return {x: dx / 2, y: dy};
+      return {x: diagonalStepX, y: diagonalStepY};
     case "south-west":
-      return {x: -dx / 2, y: dy};
+      return {x: -diagonalStepX, y: diagonalStepY};
     default:
       console.error("Invalid orientation: " + orientation);
       return {x: 0, y: 0};
