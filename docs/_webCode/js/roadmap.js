@@ -10,6 +10,7 @@ var SITE_NESTING = "";
 const BLOCK_TEXTURE_SIZE = 300;
 const BLOCK_PROJECTED_WIDTH = 268;
 const BLOCK_TOP_EDGE_SLOPE = 1 / 2;
+const TILE_SEAM_OVERLAP = 1;
 
 document$.subscribe(async () => {
   let scriptElement = document.getElementById("roadmapScript");
@@ -423,21 +424,26 @@ async function mapOrientation(orientation, size) {
   const horizontalStep = 2 * horizontalExtent;
   const diagonalStepX = horizontalExtent;
   const diagonalStepY = verticalExtent + sideVerticalExtent;
+  const overlap = (x, y) => {
+    const distance = Math.hypot(x, y);
+    const scale = Math.max(0, distance - TILE_SEAM_OVERLAP) / distance;
+    return {x: x * scale, y: y * scale};
+  };
   switch (orientation) {
     case "center":
       return {x: 0, y: 0};
     case "east":
-      return {x: horizontalStep, y: 0};
+      return overlap(horizontalStep, 0);
     case "west":
-      return {x: -horizontalStep, y: 0};
+      return overlap(-horizontalStep, 0);
     case "north-east":
-      return {x: diagonalStepX, y: -diagonalStepY};
+      return overlap(diagonalStepX, -diagonalStepY);
     case "north-west":
-      return {x: -diagonalStepX, y: -diagonalStepY};
+      return overlap(-diagonalStepX, -diagonalStepY);
     case "south-east":
-      return {x: diagonalStepX, y: diagonalStepY};
+      return overlap(diagonalStepX, diagonalStepY);
     case "south-west":
-      return {x: -diagonalStepX, y: diagonalStepY};
+      return overlap(-diagonalStepX, diagonalStepY);
     default:
       console.error("Invalid orientation: " + orientation);
       return {x: 0, y: 0};
