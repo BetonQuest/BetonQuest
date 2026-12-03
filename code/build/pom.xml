@@ -130,6 +130,33 @@
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>copy-resources</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>copy-resources</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+              <resources combine.children="append">
+                <resource>
+                  <directory>../../</directory>
+                  <filtering>true</filtering>
+                  <includes>
+                    <include>LICENSE</include>
+                    <include>CHANGELOG.md</include>
+                    <include>API-CHANGELOG.md</include>
+                  </includes>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-shade-plugin</artifactId>
         <executions>
           <execution>
@@ -164,6 +191,10 @@
                 <relocation>
                   <pattern>org.bstats</pattern>
                   <shadedPattern>${maven-shade-plugin.path}.dependencies.org.bstats</shadedPattern>
+                </relocation>
+                <relocation>
+                  <pattern>dev.faststats</pattern>
+                  <shadedPattern>${maven-shade-plugin.path}.dependencies.dev.faststats</shadedPattern>
                 </relocation>
                 <relocation>
                   <pattern>org.apache.maven</pattern>
