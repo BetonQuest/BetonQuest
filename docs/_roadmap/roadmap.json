@@ -12,12 +12,6 @@
     "cluster": {
       "tile-size": 200,
       "height-offset-scale": 2.297,
-      "center-offset": {
-        "scale": {
-          "x": 0.895,
-          "y": 0.765
-        }
-      },
       "left-scale": 0.50,
       "right-scale": 0.06
     },
