@@ -7,7 +7,7 @@ import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.instruction.FlagArgument;
 import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.quest.npc.NpcWrapper;
-import org.bukkit.plugin.Plugin;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
@@ -20,9 +20,9 @@ import java.util.stream.Collectors;
 public class FancyWrapper implements NpcWrapper<Npc> {
 
     /**
-     * The plugin instance to run tasks on.
+     * The scheduler to pass to the Npc adapters.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * FancyNpcs Npc Manager.
@@ -42,13 +42,14 @@ public class FancyWrapper implements NpcWrapper<Npc> {
     /**
      * Create a new FancyNpcs Npc Wrapper.
      *
-     * @param plugin     the plugin instance to run tasks on
-     * @param npcManager the Npc Manager to get Npcs from
-     * @param npcId      the npc identifier
-     * @param byName     whether to use the identifier as name or id
+     * @param schedulerProvider the scheduler to run visibility updates with
+     * @param npcManager        the Npc Manager to get Npcs from
+     * @param npcId             the npc identifier
+     * @param byName            whether to use the identifier as name or id
      */
-    public FancyWrapper(final Plugin plugin, final NpcManager npcManager, final Argument<String> npcId, final FlagArgument<Boolean> byName) {
-        this.plugin = plugin;
+    public FancyWrapper(final SchedulerProvider schedulerProvider, final NpcManager npcManager,
+                        final Argument<String> npcId, final FlagArgument<Boolean> byName) {
+        this.schedulerProvider = schedulerProvider;
         this.npcManager = npcManager;
         this.npcId = npcId;
         this.byName = byName;
@@ -75,7 +76,7 @@ public class FancyWrapper implements NpcWrapper<Npc> {
         if (npc == null) {
             throw new QuestException("Fancy Npc with %s '%s' does not exist".formatted(byName ? "name" : "id", npcId));
         }
-        return new FancyAdapter(plugin, npc);
+        return new FancyAdapter(schedulerProvider, npc);
     }
 
     @Override
@@ -98,6 +99,6 @@ public class FancyWrapper implements NpcWrapper<Npc> {
         if (npcs.isEmpty()) {
             throw new QuestException("Fancy Npc with %s '%s' does not exist".formatted(byName ? "name" : "id", npcId));
         }
-        return npcs.stream().map(npc -> new FancyAdapter(plugin, npc)).collect(Collectors.toSet());
+        return npcs.stream().map(npc -> new FancyAdapter(schedulerProvider, npc)).collect(Collectors.toSet());
     }
 }

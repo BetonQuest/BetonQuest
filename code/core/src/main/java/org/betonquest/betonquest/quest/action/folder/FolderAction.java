@@ -6,36 +6,46 @@ import org.betonquest.betonquest.api.identifier.ConditionIdentifier;
 import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.instruction.FlagArgument;
 import org.betonquest.betonquest.api.logger.BetonQuestLogger;
+import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.quest.action.NullableAction;
 import org.betonquest.betonquest.api.service.action.ActionManager;
 import org.betonquest.betonquest.api.service.condition.ConditionManager;
 import org.betonquest.betonquest.lib.argument.type.TimeUnit;
-import org.bukkit.Bukkit;
+import org.betonquest.betonquest.util.scheduler.ScheduledTaskHandle;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * The folder action is a collection of other actions that can be run after a delay and with a periode between the action.
  * The actions can be randomly chosen to run or not.
  */
+@SuppressWarnings("PMD.CouplingBetweenObjects")
 public class FolderAction implements NullableAction {
 
     /**
-     * The plugin instance used for bukkit scheduling purposes.
+     * The plugin instance used to register the quit listener.
      */
     private final Plugin plugin;
+
+    /**
+     * The scheduler provider to schedule the actions with.
+     */
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Custom {@link BetonQuestLogger} instance for this class.
@@ -103,28 +113,30 @@ public class FolderAction implements NullableAction {
     /**
      * Create a folder action with the given parameters.
      *
-     * @param plugin           the plugin instance used for bukkit scheduling purposes
-     * @param log              custom logger for this class
-     * @param pluginManager    the plugin manager to register the quit listener
-     * @param actionManager    the action manager
-     * @param conditionManager the condition manager
-     * @param actions          actions to run
-     * @param randomGenerator  the random instance to use
-     * @param delay            delay to apply before running the actions
-     * @param period           delay to apply between each action
-     * @param random           number of actions to run
-     * @param timeUnit         time unit to use for the delay and period
-     * @param cancelOnLogout   whether the action should be canceled on logout
-     * @param cancelConditions conditions to check if the action should be canceled
+     * @param plugin            the plugin instance used to register the quit listener
+     * @param schedulerProvider the scheduler provider to schedule the actions with
+     * @param log               custom logger for this class
+     * @param pluginManager     the plugin manager to register the quit listener
+     * @param actionManager     the action manager
+     * @param conditionManager  the condition manager
+     * @param actions           actions to run
+     * @param randomGenerator   the random instance to use
+     * @param delay             delay to apply before running the actions
+     * @param period            delay to apply between each action
+     * @param random            number of actions to run
+     * @param timeUnit          time unit to use for the delay and period
+     * @param cancelOnLogout    whether the action should be canceled on logout
+     * @param cancelConditions  conditions to check if the action should be canceled
      */
     @SuppressWarnings("PMD.ExcessiveParameterList")
-    public FolderAction(final Plugin plugin, final BetonQuestLogger log, final PluginManager pluginManager,
-                        final ActionManager actionManager, final ConditionManager conditionManager,
+    public FolderAction(final Plugin plugin, final SchedulerProvider schedulerProvider, final BetonQuestLogger log,
+                        final PluginManager pluginManager, final ActionManager actionManager, final ConditionManager conditionManager,
                         final Argument<List<ActionIdentifier>> actions, final Random randomGenerator,
                         @Nullable final Argument<Number> delay, @Nullable final Argument<Number> period,
                         @Nullable final Argument<Number> random, final Argument<TimeUnit> timeUnit,
                         final FlagArgument<Boolean> cancelOnLogout, final Argument<List<ConditionIdentifier>> cancelConditions) {
         this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.log = log;
         this.pluginManager = pluginManager;
         this.actionManager = actionManager;
@@ -184,32 +196,27 @@ public class FolderAction implements NullableAction {
         }
         if (!chosenList.isEmpty()) {
             final FolderActionCanceler actionCanceler = createFolderActionCanceler(profile);
-            callSameSyncAsyncContext(new BukkitRunnable() {
-                @Override
-                public void run() {
-                    final ActionIdentifier action = chosenList.pollFirst();
-                    if (actionCanceler.isCancelled() || action == null || checkCancelConditions(profile)) {
-                        actionCanceler.destroy();
-                        this.cancel();
-                        return;
-                    }
-                    actionManager.run(profile, action);
+            final AtomicReference<ScheduledTaskHandle> handle = new AtomicReference<>();
+            handle.set(callSameSyncAsyncContext(profile, () -> {
+                final ActionIdentifier action = chosenList.pollFirst();
+                if (actionCanceler.isCancelled() || action == null || checkCancelConditions(profile)) {
+                    actionCanceler.destroy();
+                    handle.get().cancel();
+                    return;
                 }
-            }, delayTicks == 0 ? periodTicks : delayTicks, periodTicks);
+                actionManager.run(profile, action);
+            }, delayTicks == 0 ? periodTicks : delayTicks, periodTicks));
         }
     }
 
     private void handleDelayNoPeriod(@Nullable final Profile profile, final Deque<ActionIdentifier> chosenList, final long delayTicks) throws QuestException {
         final FolderActionCanceler actionCanceler = createFolderActionCanceler(profile);
-        callSameSyncAsyncContext(new BukkitRunnable() {
-            @Override
-            public void run() {
-                actionCanceler.destroy();
-                if (actionCanceler.isCancelled()) {
-                    return;
-                }
-                executeAllActions(profile, chosenList);
+        callSameSyncAsyncContext(profile, () -> {
+            actionCanceler.destroy();
+            if (actionCanceler.isCancelled()) {
+                return;
             }
+            executeAllActions(profile, chosenList);
         }, delayTicks, -1);
     }
 
@@ -236,20 +243,25 @@ public class FolderAction implements NullableAction {
         return () -> false;
     }
 
-    private void callSameSyncAsyncContext(final BukkitRunnable runnable, final long delay, final long period) {
-        if (Bukkit.getServer().isPrimaryThread()) {
+    private ScheduledTaskHandle callSameSyncAsyncContext(@Nullable final Profile profile, final Runnable task,
+                                                         final long delay, final long period) {
+        final Optional<Player> player = profile == null ? Optional.empty() : profile.getOnlineProfile().map(OnlineProfile::getPlayer);
+        if (player.isPresent()) {
             if (period == -1) {
-                runnable.runTaskLater(plugin, delay);
-            } else {
-                runnable.runTaskTimer(plugin, delay, period);
+                return schedulerProvider.runTaskForEntity(player.get(), task, () -> { }, delay);
             }
-        } else {
-            if (period == -1) {
-                runnable.runTaskLaterAsynchronously(plugin, delay);
-            } else {
-                runnable.runTaskTimerAsynchronously(plugin, delay, period);
-            }
+            return schedulerProvider.runTaskTimerForEntity(player.get(), task, () -> { }, delay, period);
         }
+        if (schedulerProvider.isPrimaryThread()) {
+            if (period == -1) {
+                return schedulerProvider.runTaskLater(task, delay);
+            }
+            return schedulerProvider.runTaskTimer(task, delay, period);
+        }
+        if (period == -1) {
+            return schedulerProvider.runTaskLaterAsync(task, delay);
+        }
+        return schedulerProvider.runTaskTimerAsync(task, delay, period);
     }
 
     /**

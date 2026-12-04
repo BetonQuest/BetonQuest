@@ -27,6 +27,7 @@ import org.betonquest.betonquest.kernel.ProcessorDataLoader;
 import org.betonquest.betonquest.lib.dependency.component.AbstractCoreComponent;
 import org.betonquest.betonquest.menu.RPGMenu;
 import org.betonquest.betonquest.text.ParsedSectionTextCreator;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 
 import java.util.Set;
 
@@ -49,7 +50,8 @@ public class RPGMenuComponent extends AbstractCoreComponent {
                 ProfileProvider.class, ArgumentParsers.class, Instructions.class, Identifiers.class,
                 ParsedSectionTextCreator.class, Localizations.class, Reloader.class,
                 ActionManager.class, ConditionManager.class, ProcessorDataLoader.class, BetonQuestApi.class,
-                ActionRegistry.class, ConditionRegistry.class, ObjectiveRegistry.class, PlaceholderRegistry.class);
+                ActionRegistry.class, ConditionRegistry.class, ObjectiveRegistry.class, PlaceholderRegistry.class,
+                SchedulerProvider.class);
     }
 
     @Override
@@ -77,6 +79,7 @@ public class RPGMenuComponent extends AbstractCoreComponent {
         final ArgumentParsers argumentParsers = getDependency(ArgumentParsers.class);
         final Reloader reloader = getDependency(Reloader.class);
         final ProcessorDataLoader processorDataLoader = getDependency(ProcessorDataLoader.class);
+        final SchedulerProvider schedulerProvider = getDependency(SchedulerProvider.class);
 
         final MenuIdentifierFactory menuIdentifierFactory = new MenuIdentifierFactory(packManager);
         identifiers.register(MenuIdentifier.class, menuIdentifierFactory);
@@ -85,7 +88,7 @@ public class RPGMenuComponent extends AbstractCoreComponent {
         final RPGMenu rpgMenu = new RPGMenu(loggerFactory.create(RPGMenu.class), loggerFactory, bukkitManager, instructions, config,
                 localizations, parsedSectionTextCreator, profileProvider, argumentParsers,
                 menuIdentifierFactory, menuItemIdentifierFactory, actionRegistry, conditionRegistry,
-                objectiveRegistry, placeholderRegistry, actionManager, conditionManager);
+                objectiveRegistry, placeholderRegistry, actionManager, conditionManager, schedulerProvider);
 
         dependencyProvider.take(RPGMenu.class, rpgMenu);
         reloader.register(ReloadPhase.PROFILES, rpgMenu::syncCommands);

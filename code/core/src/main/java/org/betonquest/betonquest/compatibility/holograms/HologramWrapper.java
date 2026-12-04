@@ -48,8 +48,7 @@ public record HologramWrapper(QuestExceptionHandler handler, ConditionManager co
      * Checks whether all conditions are met by a players and displays or hides the hologram.
      */
     public void updateVisibility() {
-        final int maxRange = getMaxRangeFromArgument(null);
-        if (cleanedLines.isEmpty() && maxRange <= 0) {
+        if (isUnconditionallyVisible()) {
             for (final BetonHologram hologram : holograms) {
                 hologram.showAll();
             }
@@ -58,6 +57,15 @@ public record HologramWrapper(QuestExceptionHandler handler, ConditionManager co
         for (final OnlineProfile onlineProfile : profileProvider.getOnlineProfiles()) {
             updateVisibilityForPlayer(onlineProfile);
         }
+    }
+
+    /**
+     * Checks whether the hologram is always visible without evaluating any conditions or range.
+     *
+     * @return {@code true} if the hologram has no conditions and no maximum range
+     */
+    public boolean isUnconditionallyVisible() {
+        return cleanedLines.isEmpty() && getMaxRangeFromArgument(null) <= 0;
     }
 
     /**
@@ -105,18 +113,23 @@ public record HologramWrapper(QuestExceptionHandler handler, ConditionManager co
      */
     public void initialiseContent() {
         for (final BetonHologram betonHologram : holograms) {
-            betonHologram.clear();
+            initialiseContent(betonHologram);
         }
+    }
+
+    /**
+     * Fills a single hologram with content. Called after a hologram is first created or if plugin is reloaded.
+     *
+     * @param hologram the hologram to fill with content
+     */
+    public void initialiseContent(final BetonHologram hologram) {
+        hologram.clear();
         final int length = cleanedLines.stream().mapToInt(AbstractLine::getLinesAdded).sum();
-        for (final BetonHologram betonHologram : holograms) {
-            betonHologram.createLines(0, length);
-        }
+        hologram.createLines(0, length);
         int index = 0;
         for (final AbstractLine line : cleanedLines) {
             final int finalIndex = index;
-            for (final BetonHologram hologram : holograms) {
-                handler.handle(() -> line.setLine(hologram, finalIndex));
-            }
+            handler.handle(() -> line.setLine(hologram, finalIndex));
             index += line.getLinesAdded();
         }
     }
@@ -125,6 +138,17 @@ public record HologramWrapper(QuestExceptionHandler handler, ConditionManager co
      * Updates the content if necessary.
      */
     public void updateContent() {
+        for (final BetonHologram hologram : holograms) {
+            updateContent(hologram);
+        }
+    }
+
+    /**
+     * Updates the content of a single hologram if necessary.
+     *
+     * @param hologram the hologram to update
+     */
+    public void updateContent(final BetonHologram hologram) {
         if (staticContent) {
             return;
         }
@@ -133,9 +157,7 @@ public record HologramWrapper(QuestExceptionHandler handler, ConditionManager co
         for (final AbstractLine line : cleanedLines) {
             if (line.isNotStaticText()) {
                 final int finalIndex = index;
-                for (final BetonHologram hologram : holograms) {
-                    handler.handle(() -> line.setLine(hologram, finalIndex));
-                }
+                handler.handle(() -> line.setLine(hologram, finalIndex));
             }
             index += line.getLinesAdded();
         }

@@ -14,8 +14,7 @@ import org.betonquest.betonquest.data.PlayerDataStorage;
 import org.betonquest.betonquest.database.PlayerData;
 import org.betonquest.betonquest.database.Saver;
 import org.betonquest.betonquest.database.UpdateType;
-import org.bukkit.Bukkit;
-import org.bukkit.plugin.Plugin;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
@@ -28,9 +27,9 @@ import java.util.Locale;
 public class ObjectiveAction implements NullableAction {
 
     /**
-     * The BetonQuest instance.
+     * The scheduler provider to schedule asynchronous work with.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Custom {@link BetonQuestLogger} instance for this class.
@@ -75,7 +74,7 @@ public class ObjectiveAction implements NullableAction {
     /**
      * Creates a new ObjectiveAction.
      *
-     * @param plugin            the BetonQuest instance
+     * @param schedulerProvider the scheduler provider to schedule asynchronous work with
      * @param log               the logger
      * @param profileProvider   the profile provider
      * @param saver             the database saver
@@ -86,11 +85,11 @@ public class ObjectiveAction implements NullableAction {
      * @param action            the action to do with the objectives
      * @throws QuestException if the action is invalid
      */
-    public ObjectiveAction(final Plugin plugin, final BetonQuestLogger log, final ProfileProvider profileProvider, final Saver saver,
-                           final ObjectiveManager objectiveManager, final PlayerDataStorage playerDataStorage,
+    public ObjectiveAction(final SchedulerProvider schedulerProvider, final BetonQuestLogger log, final ProfileProvider profileProvider,
+                           final Saver saver, final ObjectiveManager objectiveManager, final PlayerDataStorage playerDataStorage,
                            final QuestPackage questPackage, final Argument<List<ObjectiveIdentifier>> objectives,
                            final String action) throws QuestException {
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.profileProvider = profileProvider;
         this.saver = saver;
         this.log = log;
@@ -137,7 +136,7 @@ public class ObjectiveAction implements NullableAction {
     }
 
     private void handleForOfflinePlayer(final Profile profile, final ObjectiveIdentifier objectiveID) {
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        schedulerProvider.runTaskAsync(() -> {
             final PlayerData playerData = playerDataStorage.get(profile);
             switch (action.toLowerCase(Locale.ROOT)) {
                 case "start", "add" -> playerData.addNewRawObjective(objectiveID);

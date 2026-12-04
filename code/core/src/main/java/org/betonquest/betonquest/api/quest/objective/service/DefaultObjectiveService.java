@@ -15,6 +15,7 @@ import org.betonquest.betonquest.api.instruction.Instruction;
 import org.betonquest.betonquest.api.logger.BetonQuestLogger;
 import org.betonquest.betonquest.api.logger.BetonQuestLoggerFactory;
 import org.betonquest.betonquest.api.logger.QuestExceptionHandler;
+import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.profile.ProfileProvider;
 import org.betonquest.betonquest.api.quest.objective.ObjectiveState;
@@ -25,6 +26,8 @@ import org.betonquest.betonquest.kernel.processor.quest.ActionProcessor;
 import org.betonquest.betonquest.kernel.processor.quest.ConditionProcessor;
 import org.betonquest.betonquest.lib.logger.DefaultQuestExceptionHandler;
 import org.betonquest.betonquest.lib.profile.ProfileKeyMap;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.Nullable;
 
@@ -79,6 +82,11 @@ public class DefaultObjectiveService implements ObjectiveService {
     private final ProfileProvider profileProvider;
 
     /**
+     * The scheduler provider to schedule the event on the tick thread.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * The properties of the objective.
      */
     private final ObjectiveProperties properties;
@@ -103,17 +111,20 @@ public class DefaultObjectiveService implements ObjectiveService {
      * @param loggerFactory        the logger factory to use
      * @param profileProvider      the profile provider to use
      * @param objectiveInstruction the objective instruction to parse
+     * @param schedulerProvider    the scheduler provider to schedule the event on the tick thread
      * @throws QuestException if the objective service data of the instruction could not be parsed
      */
     public DefaultObjectiveService(final ObjectiveIdentifier objectiveID, final ActionProcessor actionProcessor,
                                    final ConditionProcessor conditionProcessor, final ObjectiveServiceProvider objectiveService,
                                    final BetonQuestLoggerFactory loggerFactory, final ProfileProvider profileProvider,
-                                   final Instruction objectiveInstruction) throws QuestException {
+                                   final Instruction objectiveInstruction,
+                                   final SchedulerProvider schedulerProvider) throws QuestException {
         this.objectiveID = objectiveID;
         this.objectiveService = objectiveService;
         this.actionProcessor = actionProcessor;
         this.conditionProcessor = conditionProcessor;
         this.profileProvider = profileProvider;
+        this.schedulerProvider = schedulerProvider;
         this.logger = loggerFactory.create(DefaultObjectiveService.class);
         this.properties = new DefaultObjectiveProperties(this.logger);
         this.questExceptionHandler = new DefaultQuestExceptionHandler(objectiveID.getPackage(), this.logger, objectiveID.getFull());
@@ -163,7 +174,12 @@ public class DefaultObjectiveService implements ObjectiveService {
         saver.add(new Saver.Record(UpdateType.REMOVE_OBJECTIVES, profile.getProfileUUID().toString(), objectiveID.getFull()));
         saver.add(new Saver.Record(UpdateType.ADD_OBJECTIVES, profile.getProfileUUID().toString(), objectiveID.getFull(), freshData));
         final QuestDataUpdateEvent event = new QuestDataUpdateEvent(profile, objectiveID, freshData);
-        plugin.getServer().getScheduler().runTask(plugin, event::callEvent);
+        final Player player = profile.getOnlineProfile().map(OnlineProfile::getPlayer).orElse(null);
+        if (player == null) {
+            schedulerProvider.runTask(event::callEvent);
+        } else {
+            schedulerProvider.runTaskForEntity(player, event::callEvent);
+        }
         profile.getOnlineProfile()
                 .ifPresent(onlineProfile -> plugin.getPlayerDataStorage().get(onlineProfile).getJournal().update());
     }

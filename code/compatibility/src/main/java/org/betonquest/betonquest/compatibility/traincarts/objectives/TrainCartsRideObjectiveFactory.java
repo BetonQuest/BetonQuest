@@ -9,9 +9,9 @@ import org.betonquest.betonquest.api.instruction.Instruction;
 import org.betonquest.betonquest.api.quest.objective.Objective;
 import org.betonquest.betonquest.api.quest.objective.ObjectiveFactory;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveService;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.plugin.Plugin;
 
 /**
  * Factory for creating {@link TrainCartsRideObjective} instances from {@link Instruction}s.
@@ -19,24 +19,25 @@ import org.bukkit.plugin.Plugin;
 public class TrainCartsRideObjectiveFactory implements ObjectiveFactory {
 
     /**
-     * Plugin used for scheduling.
+     * Scheduler used for the ride timer.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Creates a new instance of the TrainCartsRideObjectiveFactory.
      *
-     * @param plugin the plugin used for scheduling
+     * @param schedulerProvider the scheduler used for the ride timer
      */
-    public TrainCartsRideObjectiveFactory(final Plugin plugin) {
-        this.plugin = plugin;
+    public TrainCartsRideObjectiveFactory(final SchedulerProvider schedulerProvider) {
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
     public Objective parseInstruction(final Instruction instruction, final ObjectiveService service) throws QuestException {
         final Argument<String> name = instruction.string().get("name", "");
         final Argument<Number> targetAmount = instruction.number().atLeast(1).get("amount", 1);
-        final TrainCartsRideObjective objective = new TrainCartsRideObjective(service, plugin, targetAmount, name);
+        final TrainCartsRideObjective objective = new TrainCartsRideObjective(service, schedulerProvider,
+                targetAmount, name);
         service.request(MemberSeatEnterEvent.class).onlineHandler(objective::onMemberSeatEnter)
                 .entity(MemberSeatEnterEvent::getEntity).ignoreConditions().subscribe(false);
         service.request(MemberSeatExitEvent.class).onlineHandler(objective::onMemberSeatExit)

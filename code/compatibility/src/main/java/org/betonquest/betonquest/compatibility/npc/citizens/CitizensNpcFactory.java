@@ -7,6 +7,7 @@ import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.instruction.Instruction;
 import org.betonquest.betonquest.api.quest.npc.NpcFactory;
 import org.betonquest.betonquest.api.quest.npc.NpcWrapper;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 
 /**
  * Creates validated Npc Wrapper for Citizens Npcs.
@@ -19,12 +20,19 @@ public class CitizensNpcFactory implements NpcFactory {
     private final NPCRegistry registry;
 
     /**
+     * Scheduler to teleport the NPCs with.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * Create a new Npc Factory with a specific registry.
      *
-     * @param registry the registry of NPCs to use
+     * @param registry          the registry of NPCs to use
+     * @param schedulerProvider the scheduler to teleport the NPCs with
      */
-    public CitizensNpcFactory(final NPCRegistry registry) {
+    public CitizensNpcFactory(final NPCRegistry registry, final SchedulerProvider schedulerProvider) {
         this.registry = registry;
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
@@ -32,9 +40,9 @@ public class CitizensNpcFactory implements NpcFactory {
         final boolean byName = instruction.bool().getFlag("byName", true)
                 .getValue(null).orElse(false);
         if (byName) {
-            return new CitizensNameWrapper(registry, instruction.string().get());
+            return new CitizensNameWrapper(registry, schedulerProvider, instruction.string().get());
         }
         final Argument<Number> npcId = instruction.number().atLeast(0).get();
-        return new CitizensWrapper(registry, npcId);
+        return new CitizensWrapper(registry, schedulerProvider, npcId);
     }
 }

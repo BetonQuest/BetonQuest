@@ -6,10 +6,10 @@ import org.betonquest.betonquest.api.instruction.Instruction;
 import org.betonquest.betonquest.api.quest.objective.Objective;
 import org.betonquest.betonquest.api.quest.objective.ObjectiveFactory;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveService;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.ProjectileHitEvent;
-import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -18,24 +18,24 @@ import org.jspecify.annotations.Nullable;
 public class ArrowShootObjectiveFactory implements ObjectiveFactory {
 
     /**
-     * The plugin instance.
+     * The scheduler provider to schedule the hit check with.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Creates a new instance of the ArrowShootObjectiveFactory.
      *
-     * @param plugin the plugin instance
+     * @param schedulerProvider the scheduler provider to schedule the hit check with
      */
-    public ArrowShootObjectiveFactory(final Plugin plugin) {
-        this.plugin = plugin;
+    public ArrowShootObjectiveFactory(final SchedulerProvider schedulerProvider) {
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
     public Objective parseInstruction(final Instruction instruction, final ObjectiveService service) throws QuestException {
         final Argument<Location> location = instruction.location().get();
         final Argument<Number> range = instruction.number().get();
-        final ArrowShootObjective objective = new ArrowShootObjective(service, plugin, location, range);
+        final ArrowShootObjective objective = new ArrowShootObjective(service, schedulerProvider, location, range);
         service.request(ProjectileHitEvent.class).onlineHandler(objective::onArrowHit)
                 .player(this::fromEvent).subscribe(true);
         return objective;

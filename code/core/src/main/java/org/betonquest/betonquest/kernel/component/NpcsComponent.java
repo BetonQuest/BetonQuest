@@ -23,6 +23,7 @@ import org.betonquest.betonquest.kernel.processor.feature.ConversationProcessor;
 import org.betonquest.betonquest.kernel.processor.quest.NpcProcessor;
 import org.betonquest.betonquest.kernel.registry.quest.NpcTypeRegistry;
 import org.betonquest.betonquest.lib.dependency.component.AbstractCoreComponent;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.plugin.Plugin;
 
 import java.util.Set;
@@ -41,7 +42,7 @@ public class NpcsComponent extends AbstractCoreComponent {
 
     @Override
     public Set<Class<?>> requires() {
-        return Set.of(Plugin.class,
+        return Set.of(Plugin.class, SchedulerProvider.class,
                 QuestPackageManager.class, BetonQuestLoggerFactory.class, ProfileProvider.class, ConfigAccessor.class,
                 Saver.class, Localizations.class, Instructions.class, Identifiers.class,
                 ConversationProcessor.class, ActionManager.class, ConditionManager.class,
@@ -69,6 +70,7 @@ public class NpcsComponent extends AbstractCoreComponent {
         final Identifiers identifiers = getDependency(Identifiers.class);
         final Plugin plugin = getDependency(Plugin.class);
         final ProcessorDataLoader processorDataLoader = getDependency(ProcessorDataLoader.class);
+        final SchedulerProvider schedulerProvider = getDependency(SchedulerProvider.class);
 
         final NpcIdentifierFactory npcIdentifierFactory = new NpcIdentifierFactory(questPackageManager);
         identifiers.register(NpcIdentifier.class, npcIdentifierFactory);
@@ -76,7 +78,7 @@ public class NpcsComponent extends AbstractCoreComponent {
         final NpcProcessor npcProcessor = new NpcProcessor(loggerFactory.create(NpcProcessor.class), loggerFactory, plugin,
                 npcIdentifierFactory, conversationIdentifierFactory, npcTypeRegistry, localizations,
                 profileProvider, actionManager, conditionManager, conversationProcessor.getStarter(), instructions,
-                identifiers, saver, config, conversationProcessor);
+                identifiers, saver, config, conversationProcessor, schedulerProvider);
 
         dependencyProvider.take(NpcIdentifierFactory.class, npcIdentifierFactory);
         dependencyProvider.take(NpcTypeRegistry.class, npcTypeRegistry);

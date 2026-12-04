@@ -7,8 +7,10 @@ import io.lumine.mythic.core.mobs.ActiveMob;
 import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.quest.npc.Npc;
 import org.betonquest.betonquest.compatibility.mythicmobs.MythicHider;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -29,6 +31,11 @@ public class WrappingMMNpcAdapter implements Npc<ActiveMob> {
     private final MythicHider mythicHider;
 
     /**
+     * Scheduler to teleport the spawned mob in its owning region.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * Spawned Mob instance.
      */
     @Nullable
@@ -37,12 +44,15 @@ public class WrappingMMNpcAdapter implements Npc<ActiveMob> {
     /**
      * Creates a new empty Adapter with a Mob Type.
      *
-     * @param type        mob type to spawn
-     * @param mythicHider the hider for mobs
+     * @param type              mob type to spawn
+     * @param mythicHider       the hider for mobs
+     * @param schedulerProvider the scheduler to teleport the spawned mob with
      */
-    public WrappingMMNpcAdapter(final MythicMob type, final MythicHider mythicHider) {
+    public WrappingMMNpcAdapter(final MythicMob type, final MythicHider mythicHider,
+                                final SchedulerProvider schedulerProvider) {
         this.type = type;
         this.mythicHider = mythicHider;
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
@@ -78,7 +88,8 @@ public class WrappingMMNpcAdapter implements Npc<ActiveMob> {
         if (spawned == null) {
             spawn(location);
         } else {
-            spawned.teleport(location);
+            final Entity entity = spawned.getOriginal().getEntity().getBukkitEntity();
+            schedulerProvider.teleportAsync(entity, location, PlayerTeleportEvent.TeleportCause.PLUGIN);
         }
     }
 

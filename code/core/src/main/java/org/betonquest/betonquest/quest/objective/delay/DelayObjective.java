@@ -10,11 +10,13 @@ import org.betonquest.betonquest.api.config.Localizations;
 import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.instruction.FlagArgument;
 import org.betonquest.betonquest.api.instruction.argument.parser.NumberParser;
+import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveProperties;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveService;
-import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scheduler.BukkitTask;
+import org.betonquest.betonquest.util.scheduler.ScheduledTaskHandle;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.bukkit.entity.Player;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -24,7 +26,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map.Entry;
+import java.util.Optional;
 
 /**
  * Player has to wait specified amount of time. He may logout, the objective
@@ -48,51 +50,62 @@ public class DelayObjective extends DefaultObjective {
     private final FlagArgument<Boolean> seconds;
 
     /**
-     * The runnable task that checks the delay.
+     * The handle of the task that checks the delay.
      */
-    private final BukkitTask runnable;
+    private final ScheduledTaskHandle task;
+
+    /**
+     * The scheduler provider used to run profile checks on the owning region.
+     */
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Constructor for the DelayObjective.
      *
-     * @param service  the objective service
-     * @param interval the interval in ticks at which the objective checks if the time is up
-     * @param delay    the delay time in seconds, minutes, or ticks
-     * @param ticks    the flag for parsing the delay time as ticks
-     * @param seconds  the flag for parsing the delay time as seconds
+     * @param service           the objective service
+     * @param schedulerProvider the scheduler provider to schedule the check with
+     * @param interval          the interval in ticks at which the objective checks if the time is up
+     * @param delay             the delay time in seconds, minutes, or ticks
+     * @param ticks             the flag for parsing the delay time as ticks
+     * @param seconds           the flag for parsing the delay time as seconds
      * @throws QuestException if there is an error in the instruction
      */
-    public DelayObjective(final ObjectiveService service, final Argument<Number> interval,
+    public DelayObjective(final ObjectiveService service, final SchedulerProvider schedulerProvider, final Argument<Number> interval,
                           final Argument<Number> delay, final FlagArgument<Boolean> ticks, final FlagArgument<Boolean> seconds) throws QuestException {
         super(service);
+        this.schedulerProvider = schedulerProvider;
         this.delay = delay;
         this.ticks = ticks;
         this.seconds = seconds;
-        this.runnable = new BukkitRunnable() {
-            @Override
-            public void run() {
-                final List<Profile> players = new LinkedList<>();
-                final long time = System.currentTimeMillis();
-                for (final Entry<Profile, String> entry : service.getData().entrySet()) {
-                    final Profile profile = entry.getKey();
-                    final boolean profileConditions = getExceptionHandler().handle(() -> service.checkConditions(profile), false);
-                    if (profileConditions && time >= getTargetTimestamp(profile)) {
-                        // don't complete the objective, it will throw CME/
-                        // store the player instead, complete later
-                        players.add(profile);
-                    }
-                }
-                for (final Profile profile : players) {
-                    service.complete(profile);
-                }
+        this.task = schedulerProvider.runTaskTimer(() -> {
+            final List<Profile> profiles = new LinkedList<>(service.getData().keySet());
+            final long time = System.currentTimeMillis();
+            for (final Profile profile : profiles) {
+                checkProfile(profile, time);
             }
-        }.runTaskTimer(BetonQuest.getInstance(), 0, interval.getValue(null).longValue());
+        }, 0, interval.getValue(null).longValue());
         service.setDefaultData(this::getDefaultDataInstruction);
         final ObjectiveProperties properties = service.getProperties();
         properties.setProperty("left", profile ->
                 getExceptionHandler().handle(() -> LegacyComponentSerializer.legacySection().serialize(parseLeftProperty(profile)), ""));
         properties.setProperty("date", this::parseDateProperty);
         properties.setProperty("rawseconds", this::parseRawSecondsProperty);
+    }
+
+    private void checkProfile(final Profile profile, final long time) {
+        final Optional<Player> player = profile.getOnlineProfile().map(OnlineProfile::getPlayer);
+        if (player.isPresent() && !schedulerProvider.isOwnedByCurrentRegion(player.get())) {
+            schedulerProvider.runTaskForEntity(player.get(), () -> checkProfileConditions(profile, time));
+        } else {
+            checkProfileConditions(profile, time);
+        }
+    }
+
+    private void checkProfileConditions(final Profile profile, final long time) {
+        final boolean profileConditions = getExceptionHandler().handle(() -> getService().checkConditions(profile), false);
+        if (profileConditions && time >= getTargetTimestamp(profile)) {
+            getService().complete(profile);
+        }
     }
 
     private long timeToMilliSeconds(final Profile profile, final long time) throws QuestException {
@@ -107,7 +120,7 @@ public class DelayObjective extends DefaultObjective {
 
     @Override
     public void close() {
-        runnable.cancel();
+        task.cancel();
         super.close();
     }
 

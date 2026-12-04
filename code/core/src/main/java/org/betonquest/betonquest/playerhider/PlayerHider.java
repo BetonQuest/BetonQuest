@@ -11,10 +11,11 @@ import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.profile.ProfileProvider;
 import org.betonquest.betonquest.api.service.condition.ConditionManager;
 import org.betonquest.betonquest.api.service.instruction.Instructions;
+import org.betonquest.betonquest.util.scheduler.ScheduledTaskHandle;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitScheduler;
-import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -55,25 +56,33 @@ public class PlayerHider {
     private final ProfileProvider profileProvider;
 
     /**
+     * The scheduler provider to schedule the refresh task.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * The running hider.
      */
     @Nullable
-    private BukkitTask bukkitTask;
+    private ScheduledTaskHandle task;
 
     /**
      * Initialize and start a new {@link PlayerHider}.
      *
-     * @param plugin           the plugin instance
-     * @param log              the logger to use
-     * @param conditionManager the condition manager instance
-     * @param profileProvider  the profile provider instance
+     * @param plugin            the plugin instance
+     * @param log               the logger to use
+     * @param conditionManager  the condition manager instance
+     * @param profileProvider   the profile provider instance
+     * @param schedulerProvider the scheduler provider to schedule the refresh task
      */
     public PlayerHider(final Plugin plugin, final BetonQuestLogger log,
-                       final ConditionManager conditionManager, final ProfileProvider profileProvider) {
+                       final ConditionManager conditionManager, final ProfileProvider profileProvider,
+                       final SchedulerProvider schedulerProvider) {
         this.plugin = plugin;
         this.log = log;
         this.conditionManager = conditionManager;
         this.profileProvider = profileProvider;
+        this.schedulerProvider = schedulerProvider;
         hiders = new ArrayList<>();
     }
 
@@ -106,27 +115,26 @@ public class PlayerHider {
     /**
      * Starts the {@link PlayerHider}.
      *
-     * @param scheduler the scheduler to use
-     * @param config    the config accessor
+     * @param config the config accessor
      */
-    @SuppressWarnings("PMD.LambdaCanBeMethodReference")
-    public void start(final BukkitScheduler scheduler, final ConfigAccessor config) {
+    public void start(final ConfigAccessor config) {
         final long updateInterval = config.getLong("hider.player_update_interval", 20);
         if (updateInterval <= 0) {
             return;
         }
-        bukkitTask = scheduler.runTaskTimer(plugin, () -> updateVisibility(), 1, updateInterval);
+        task = schedulerProvider.runTaskTimer(this::updateVisibility, 1, updateInterval);
     }
 
     /**
      * Stops the running {@link PlayerHider}.
      */
     public void stop() {
-        if (bukkitTask == null) {
+        if (task == null) {
             log.debug("Attempted to stop PlayerHider, but it was not running.");
             return;
         }
-        bukkitTask.cancel();
+        task.cancel();
+        task = null;
     }
 
     private Collection<ConditionIdentifier> getConditions(final Instructions instructions, final QuestPackage pack, final String key,
@@ -149,7 +157,7 @@ public class PlayerHider {
         final Collection<? extends OnlineProfile> onlineProfiles = profileProvider.getOnlineProfiles();
         final Map<OnlineProfile, List<OnlineProfile>> profilesToHide = getProfilesToHide(onlineProfiles, onlineProfiles);
         for (final OnlineProfile source : onlineProfiles) {
-            updateVisibilityForProfiles(onlineProfiles, source, profilesToHide.get(source));
+            runForPlayer(source, () -> updateVisibilityForProfiles(onlineProfiles, source, profilesToHide.get(source)));
         }
     }
 
@@ -161,7 +169,7 @@ public class PlayerHider {
     public void updateVisibility(final OnlineProfile profile) {
         final Collection<? extends OnlineProfile> onlineProfiles = profileProvider.getOnlineProfiles();
         final Map<OnlineProfile, List<OnlineProfile>> profilesToHide = getProfilesToHide(onlineProfiles, List.of(profile));
-        updateVisibilityForProfiles(onlineProfiles, profile, profilesToHide.get(profile));
+        runForPlayer(profile, () -> updateVisibilityForProfiles(onlineProfiles, profile, profilesToHide.get(profile)));
     }
 
     private void updateVisibilityForProfiles(final Collection<? extends OnlineProfile> onlineProfiles, final OnlineProfile source,
@@ -178,6 +186,15 @@ public class PlayerHider {
                     source.getPlayer().showPlayer(plugin, target.getPlayer());
                 }
             }
+        }
+    }
+
+    private void runForPlayer(final OnlineProfile onlineProfile, final Runnable task) {
+        final Player player = onlineProfile.getPlayer();
+        if (schedulerProvider.isOwnedByCurrentRegion(player)) {
+            task.run();
+        } else {
+            schedulerProvider.runTaskForEntity(player, task);
         }
     }
 

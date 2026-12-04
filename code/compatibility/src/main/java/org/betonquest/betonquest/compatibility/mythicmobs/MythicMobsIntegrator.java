@@ -23,6 +23,7 @@ import org.betonquest.betonquest.compatibility.mythicmobs.npc.MythicMobsInteract
 import org.betonquest.betonquest.compatibility.mythicmobs.npc.MythicMobsNpcFactory;
 import org.betonquest.betonquest.compatibility.mythicmobs.npc.MythicMobsReverseIdentifier;
 import org.betonquest.betonquest.compatibility.mythicmobs.objective.MythicMobKillObjectiveFactory;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
@@ -50,6 +51,11 @@ public class MythicMobsIntegrator implements Integration {
     private final ConfigAccessor config;
 
     /**
+     * Scheduler to run the hide loop and mob updates with.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * Active MythicHider instance.
      */
     @Nullable
@@ -58,12 +64,15 @@ public class MythicMobsIntegrator implements Integration {
     /**
      * Creates a new MythicMobsIntegrator.
      *
-     * @param plugin the plugin instance
-     * @param config the config to load update interval from
+     * @param plugin            the plugin instance
+     * @param config            the config to load update interval from
+     * @param schedulerProvider the scheduler to run the hide loop and mob updates with
      */
-    public MythicMobsIntegrator(final Plugin plugin, final ConfigAccessor config) {
+    public MythicMobsIntegrator(final Plugin plugin, final ConfigAccessor config,
+                                final SchedulerProvider schedulerProvider) {
         this.plugin = plugin;
         this.config = config;
+        this.schedulerProvider = schedulerProvider;
     }
 
     @SuppressWarnings("PMD.CloseResource")
@@ -74,7 +83,7 @@ public class MythicMobsIntegrator implements Integration {
         final MobExecutor mobExecutor = mythicBukkit.getMobManager();
 
         final BukkitManager bukkitManager = api.bukkit();
-        mythicHider = new MythicHider(api.profiles(), plugin);
+        mythicHider = new MythicHider(api.profiles(), plugin, schedulerProvider);
         mythicHider.reload(config.getInt("hider.npc_update_interval", 5 * 20));
         bukkitManager.registerEvents(mythicHider);
 
@@ -82,12 +91,12 @@ public class MythicMobsIntegrator implements Integration {
         api.conditions().registry().register("mythicmobdistance", new MythicMobDistanceConditionFactory(mobExecutor, new MythicMobParser(mobExecutor)));
         api.objectives().registry().register("mmobkill", new MythicMobKillObjectiveFactory());
         api.actions().registry().registerCombined("mspawnmob", new MythicSpawnMobActionFactory(
-                new MythicMobDoubleParser(mobExecutor), plugin, mythicHider));
+                new MythicMobDoubleParser(mobExecutor), schedulerProvider, mythicHider));
         api.actions().registry().register("mcast", new MythicCastSkillActionFactory(loggerFactory, apiHelper));
 
         final NpcRegistry npcRegistry = api.npcs().registry();
         final Listener interactCatcher = new MythicMobsInteractCatcher(api.profiles(), npcRegistry, mobExecutor, mythicHider);
-        final MythicMobsNpcFactory npcFactory = new MythicMobsNpcFactory(mobExecutor, mythicHider);
+        final MythicMobsNpcFactory npcFactory = new MythicMobsNpcFactory(mobExecutor, mythicHider, schedulerProvider);
         bukkitManager.registerEvents(new DynamicListenerRegister(bukkitManager, interactCatcher, npcFactory));
         npcRegistry.register("mythicmobs", npcFactory);
         npcRegistry.registerIdentifier(new MythicMobsReverseIdentifier());

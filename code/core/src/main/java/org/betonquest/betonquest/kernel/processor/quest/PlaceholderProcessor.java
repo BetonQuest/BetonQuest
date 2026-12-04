@@ -7,6 +7,7 @@ import org.betonquest.betonquest.api.identifier.IdentifierFactory;
 import org.betonquest.betonquest.api.identifier.PlaceholderIdentifier;
 import org.betonquest.betonquest.api.instruction.Instruction;
 import org.betonquest.betonquest.api.logger.BetonQuestLogger;
+import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.quest.TypeFactory;
 import org.betonquest.betonquest.api.service.instruction.Instructions;
@@ -14,11 +15,11 @@ import org.betonquest.betonquest.api.service.placeholder.PlaceholderManager;
 import org.betonquest.betonquest.kernel.processor.TypedQuestProcessor;
 import org.betonquest.betonquest.kernel.processor.adapter.PlaceholderAdapter;
 import org.betonquest.betonquest.kernel.registry.quest.PlaceholderTypeRegistry;
-import org.bukkit.Bukkit;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitScheduler;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 
 /**
@@ -52,14 +53,9 @@ public class PlaceholderProcessor extends TypedQuestProcessor<PlaceholderIdentif
     private final QuestPackageManager packManager;
 
     /**
-     * The Bukkit scheduler to run sync tasks.
+     * The scheduler provider to run sync tasks.
      */
-    private final BukkitScheduler scheduler;
-
-    /**
-     * The plugin instance.
-     */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Create a new {@link PlaceholderManager} to store placeholders, resolves them and create new.
@@ -67,20 +63,19 @@ public class PlaceholderProcessor extends TypedQuestProcessor<PlaceholderIdentif
      * @param log                          the custom logger for this class
      * @param packManager                  the quest package manager to get quest packages from
      * @param placeholderTypes             the available placeholder types
-     * @param scheduler                    the bukkit scheduler to run sync tasks
+     * @param schedulerProvider            the scheduler provider to run sync tasks
      * @param placeholderIdentifierFactory the factory to create placeholder identifiers
      * @param instructionApi               the instruction api
-     * @param plugin                       the plugin instance
      */
     public PlaceholderProcessor(final BetonQuestLogger log, final QuestPackageManager packManager,
-                                final PlaceholderTypeRegistry placeholderTypes, final BukkitScheduler scheduler,
+                                final PlaceholderTypeRegistry placeholderTypes,
+                                final SchedulerProvider schedulerProvider,
                                 final IdentifierFactory<PlaceholderIdentifier> placeholderIdentifierFactory,
-                                final Instructions instructionApi, final Plugin plugin) {
+                                final Instructions instructionApi) {
         super(log, placeholderTypes, placeholderIdentifierFactory,
                 instructionApi, "Placeholder", "placeholders");
         this.packManager = packManager;
-        this.scheduler = scheduler;
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
@@ -117,8 +112,9 @@ public class PlaceholderProcessor extends TypedQuestProcessor<PlaceholderIdentif
         } catch (final QuestException e) {
             throw new QuestException("Could not create placeholder '%s': %s".formatted(name, e.getMessage()), e);
         }
-        if (placeholder.isPrimaryThreadEnforced() && !Bukkit.isPrimaryThread()) {
-            return valueSync(profile, name, placeholder);
+        final Player player = getPlayer(profile);
+        if (placeholder.isPrimaryThreadEnforced() && !isCorrectThread(player)) {
+            return valueSync(profile, name, placeholder, player);
         }
         return value(profile, name, placeholder);
     }
@@ -138,9 +134,12 @@ public class PlaceholderProcessor extends TypedQuestProcessor<PlaceholderIdentif
         return getValue(pack, '%' + value + '%', profile);
     }
 
-    private String valueSync(@Nullable final Profile profile, final String placeholderString, final PlaceholderAdapter placeholder) throws QuestException {
+    private String valueSync(@Nullable final Profile profile, final String placeholderString, final PlaceholderAdapter placeholder,
+                             @Nullable final Player player) throws QuestException {
         try {
-            return scheduler.callSyncMethod(plugin, () -> value(profile, placeholderString, placeholder)).get();
+            final Callable<String> callable = () -> value(profile, placeholderString, placeholder);
+            return (player == null ? schedulerProvider.callSync(callable)
+                    : schedulerProvider.callSyncForEntity(player, callable)).get();
         } catch (final InterruptedException | ExecutionException e) {
             log.reportException(placeholder.getPackage(), e);
             throw new QuestException(e);
@@ -153,5 +152,14 @@ public class PlaceholderProcessor extends TypedQuestProcessor<PlaceholderIdentif
         } catch (final QuestException e) {
             throw new QuestException("Error while resolving '%s' placeholder: %s".formatted(placeholderString, e.getMessage()), e);
         }
+    }
+
+    @Nullable
+    private static Player getPlayer(@Nullable final Profile profile) {
+        return profile == null ? null : profile.getOnlineProfile().map(OnlineProfile::getPlayer).orElse(null);
+    }
+
+    private boolean isCorrectThread(@Nullable final Player player) {
+        return player == null ? schedulerProvider.isPrimaryThread() : schedulerProvider.isOwnedByCurrentRegion(player);
     }
 }

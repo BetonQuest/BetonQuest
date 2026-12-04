@@ -11,6 +11,7 @@ import org.betonquest.betonquest.api.service.identifier.Identifiers;
 import org.betonquest.betonquest.conversation.Conversation;
 import org.betonquest.betonquest.database.Saver;
 import org.betonquest.betonquest.kernel.processor.feature.ConversationProcessor;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 
 /**
@@ -36,6 +37,7 @@ public class NpcConversation<T> extends Conversation {
      * @param actionManager         the {@link ActionManager} instance
      * @param conditionManager      the {@link ConditionManager} instance
      * @param conversationProcessor the {@link ConversationProcessor} instance
+     * @param schedulerProvider     the scheduler provider for conversation tasks
      * @param identifiers           the {@link Identifiers} instance
      * @param saver                 the {@link Saver} instance
      * @param endCallable           the callable that removes the conversation from the active ones
@@ -46,9 +48,11 @@ public class NpcConversation<T> extends Conversation {
     public NpcConversation(final BetonQuestLogger log, final Localizations localizations, final OnlineProfile onlineProfile,
                            final ConversationIdentifier conversationID, final Location center,
                            final ActionManager actionManager, final ConditionManager conditionManager,
-                           final ConversationProcessor conversationProcessor, final Identifiers identifiers, final Saver saver,
+                           final ConversationProcessor conversationProcessor, final SchedulerProvider schedulerProvider,
+                           final Identifiers identifiers, final Saver saver,
                            final Runnable endCallable, final Npc<T> npc) throws QuestException {
-        super(log, localizations, onlineProfile, conversationID, actionManager, conditionManager, conversationProcessor, identifiers, saver, center, endCallable);
+        super(log, localizations, onlineProfile, conversationID, actionManager, conditionManager, conversationProcessor,
+                schedulerProvider, identifiers, saver, center, endCallable);
         this.npc = npc;
     }
 

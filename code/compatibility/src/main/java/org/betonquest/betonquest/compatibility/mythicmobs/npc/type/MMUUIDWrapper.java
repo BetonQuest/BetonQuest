@@ -8,6 +8,7 @@ import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.quest.npc.Npc;
 import org.betonquest.betonquest.compatibility.mythicmobs.MythicHider;
 import org.betonquest.betonquest.compatibility.mythicmobs.npc.MythicMobsNpcAdapter;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -27,12 +28,14 @@ public class MMUUIDWrapper extends GenericMythicTypeWrapper {
     /**
      * Creates a new instance.
      *
-     * @param mobExecutor the instance to get the mob from
-     * @param mythicHider the hider for mobs
-     * @param uuid        the identifying uuid of the entity
+     * @param mobExecutor       the instance to get the mob from
+     * @param mythicHider       the hider for mobs
+     * @param schedulerProvider the scheduler to teleport spawned mobs with
+     * @param uuid              the identifying uuid of the entity
      */
-    public MMUUIDWrapper(final MobExecutor mobExecutor, final MythicHider mythicHider, final Argument<UUID> uuid) {
-        super(mobExecutor, mythicHider, "entity UUID");
+    public MMUUIDWrapper(final MobExecutor mobExecutor, final MythicHider mythicHider,
+                         final SchedulerProvider schedulerProvider, final Argument<UUID> uuid) {
+        super(mobExecutor, mythicHider, schedulerProvider, "entity UUID");
         this.uuid = uuid;
     }
 

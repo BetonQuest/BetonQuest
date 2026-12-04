@@ -7,13 +7,13 @@ import org.betonquest.betonquest.api.quest.objective.Objective;
 import org.betonquest.betonquest.api.quest.objective.ObjectiveFactory;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveService;
 import org.betonquest.betonquest.lib.argument.type.TimeUnit;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -24,17 +24,17 @@ import java.util.List;
 public class DamageObjectiveFactory implements ObjectiveFactory {
 
     /**
-     * The plugin instance.
+     * The scheduler provider to schedule the cooldown removal with.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Creates a new DamageObjectiveFactory instance.
      *
-     * @param plugin the plugin instance
+     * @param schedulerProvider the scheduler provider to schedule the cooldown removal with
      */
-    public DamageObjectiveFactory(final Plugin plugin) {
-        this.plugin = plugin;
+    public DamageObjectiveFactory(final SchedulerProvider schedulerProvider) {
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
@@ -46,7 +46,7 @@ public class DamageObjectiveFactory implements ObjectiveFactory {
         final Argument<Number> minAmount = instruction.number().get("min", 0.0);
         final Argument<Number> interval = instruction.number().get("interval", 0L);
         final Argument<TimeUnit> timeUnit = instruction.enumeration(TimeUnit.class).get("unit", TimeUnit.SECONDS);
-        final DamageObjective objective = new DamageObjective(service, plugin, targetAmount, action, type, minAmount, interval, timeUnit);
+        final DamageObjective objective = new DamageObjective(service, schedulerProvider, targetAmount, action, type, minAmount, interval, timeUnit);
         service.request(EntityDamageByEntityEvent.class)
                 .priority(EventPriority.HIGHEST)
                 .onlineHandler(objective::onDamageDealt)

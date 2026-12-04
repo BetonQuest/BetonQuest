@@ -6,9 +6,11 @@ import org.betonquest.betonquest.api.config.ConfigAccessor;
 import org.betonquest.betonquest.api.config.Localizations;
 import org.betonquest.betonquest.api.logger.BetonQuestLogger;
 import org.betonquest.betonquest.api.profile.OnlineProfile;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
@@ -16,7 +18,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
 import java.util.HashMap;
@@ -40,6 +41,8 @@ public abstract class ChatConvIO implements ConversationIO, Listener {
 
     private final Plugin plugin;
 
+    protected final SchedulerProvider schedulerProvider;
+
     private final Localizations localizations;
 
     private final double maxNpcDistance;
@@ -55,21 +58,23 @@ public abstract class ChatConvIO implements ConversationIO, Listener {
     /**
      * Creates a new ChatConvIO instance.
      *
-     * @param log           the logger that will be used for logging
-     * @param config        the plugin configuration accessor
-     * @param plugin        the plugin instance
-     * @param localizations the Localizations instance
-     * @param conv          the conversation this IO is part of
-     * @param onlineProfile the online profile of the player participating in the conversation
-     * @param colors        the colors used in the conversation
+     * @param log               the logger that will be used for logging
+     * @param config            the plugin configuration accessor
+     * @param plugin            the plugin instance
+     * @param schedulerProvider the scheduler provider for scheduling tasks
+     * @param localizations     the Localizations instance
+     * @param conv              the conversation this IO is part of
+     * @param onlineProfile     the online profile of the player participating in the conversation
+     * @param colors            the colors used in the conversation
      */
     @SuppressWarnings("NullAway.Init")
     public ChatConvIO(final BetonQuestLogger log, final ConfigAccessor config, final Plugin plugin,
-                      final Localizations localizations, final Conversation conv, final OnlineProfile onlineProfile,
-                      final ConversationColors colors) {
+                      final SchedulerProvider schedulerProvider, final Localizations localizations,
+                      final Conversation conv, final OnlineProfile onlineProfile, final ConversationColors colors) {
         this.log = log;
         this.config = config;
         this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.localizations = localizations;
         this.options = new HashMap<>();
         this.conv = conv;
@@ -104,6 +109,19 @@ public abstract class ChatConvIO implements ConversationIO, Listener {
     }
 
     /**
+     * Teleports the player asynchronously, logging failures.
+     *
+     * @param player   the player to teleport
+     * @param location the target location
+     */
+    private void teleportPlayer(final Player player, final Location location) {
+        schedulerProvider.teleportAsync(player, location).exceptionally(throwable -> {
+            log.warn(conv.getPackage(), "Failed to teleport player back: %s".formatted(throwable.getMessage()), throwable);
+            return false;
+        });
+    }
+
+    /**
      * Moves the player back a few blocks in the conversation's center
      * direction.
      *
@@ -112,7 +130,7 @@ public abstract class ChatConvIO implements ConversationIO, Listener {
     private void moveBack(final PlayerMoveEvent event) {
         if (!event.getTo().getWorld().equals(conv.getCenter().getWorld()) || event.getTo()
                 .distance(conv.getCenter()) > maxNpcDistance * 2) {
-            event.getPlayer().teleport(conv.getCenter());
+            teleportPlayer(event.getPlayer(), conv.getCenter());
             return;
         }
         final float yaw = event.getTo().getYaw();
@@ -124,7 +142,7 @@ public abstract class ChatConvIO implements ConversationIO, Listener {
         newLocation.add(vector);
         newLocation.setPitch(pitch);
         newLocation.setYaw(yaw);
-        event.getPlayer().teleport(newLocation);
+        teleportPlayer(event.getPlayer(), newLocation);
         if (config.getBoolean("conversation.stop.notify")) {
             try {
                 conv.sendMessage(localizations.getMessage(onlineProfile, "pullback"));
@@ -159,12 +177,7 @@ public abstract class ChatConvIO implements ConversationIO, Listener {
         } catch (final NumberFormatException e) {
             log.debug(conv.getPackage(), "Invalid answer from player: '%s'.".formatted(message), e);
         }
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                display();
-            }
-        }.runTask(plugin);
+        schedulerProvider.runTaskForEntity(onlineProfile.getPlayer(), this::display);
     }
 
     @Override

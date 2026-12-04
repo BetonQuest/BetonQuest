@@ -14,7 +14,7 @@ import org.betonquest.betonquest.notify.io.SoundIOFactory;
 import org.betonquest.betonquest.notify.io.SubTitleNotifyIOFactory;
 import org.betonquest.betonquest.notify.io.TitleNotifyIOFactory;
 import org.betonquest.betonquest.notify.io.TotemNotifyIOFactory;
-import org.bukkit.plugin.Plugin;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 
 import java.util.Set;
 
@@ -32,21 +32,22 @@ public class NotifyIOTypesComponent extends AbstractCoreComponent {
 
     @Override
     public Set<Class<?>> requires() {
-        return Set.of(Plugin.class, NotifyIORegistry.class, Conversations.class, PlaceholderProcessor.class);
+        return Set.of(NotifyIORegistry.class, Conversations.class, PlaceholderProcessor.class,
+                SchedulerProvider.class);
     }
 
     @Override
     protected void load(final DependencyProvider dependencyProvider) {
-        final Plugin plugin = getDependency(Plugin.class);
         final NotifyIORegistry notifyIORegistry = getDependency(NotifyIORegistry.class);
         final Conversations conversations = getDependency(Conversations.class);
         final PlaceholderProcessor placeholderProcessor = getDependency(PlaceholderProcessor.class);
+        final SchedulerProvider schedulerProvider = getDependency(SchedulerProvider.class);
 
         notifyIORegistry.register("suppress", new SuppressNotifyIOFactory());
         notifyIORegistry.register("chat", new ChatNotifyIOFactory(placeholderProcessor, conversations));
-        notifyIORegistry.register("advancement", new AdvancementNotifyIOFactory(placeholderProcessor, plugin));
+        notifyIORegistry.register("advancement", new AdvancementNotifyIOFactory(placeholderProcessor, schedulerProvider));
         notifyIORegistry.register("actionbar", new ActionBarNotifyIOFactory(placeholderProcessor));
-        notifyIORegistry.register("bossbar", new BossBarNotifyIOFactory(placeholderProcessor, plugin));
+        notifyIORegistry.register("bossbar", new BossBarNotifyIOFactory(placeholderProcessor, schedulerProvider));
         notifyIORegistry.register("title", new TitleNotifyIOFactory(placeholderProcessor));
         notifyIORegistry.register("totem", new TotemNotifyIOFactory(placeholderProcessor));
         notifyIORegistry.register("subtitle", new SubTitleNotifyIOFactory(placeholderProcessor));

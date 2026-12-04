@@ -12,8 +12,8 @@ import org.betonquest.betonquest.api.service.instruction.Instructions;
 import org.betonquest.betonquest.api.text.TextParser;
 import org.betonquest.betonquest.database.Connector;
 import org.betonquest.betonquest.kernel.processor.PostLoadTask;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
-import org.bukkit.plugin.Plugin;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,9 +24,9 @@ import java.util.List;
 public class LocationHologramLoop extends HologramLoop implements PostLoadTask {
 
     /**
-     * Plugin to start tasks.
+     * Scheduler provider to start tasks.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Starts a loop, which checks hologram conditions and shows them to players.
@@ -38,7 +38,7 @@ public class LocationHologramLoop extends HologramLoop implements PostLoadTask {
      * @param identifierFactory the identifier factory to create {@link HologramIdentifier}s for this type
      * @param configAccessor    the betonquest config accessor
      * @param hologramProvider  the hologram provider to create new holograms
-     * @param plugin            the plugin to start tasks
+     * @param schedulerProvider the scheduler provider to start tasks
      * @param textParser        the text parser used to parse text and colors
      * @param conditionManager  the condition manager
      * @param profileProvider   the profile provider
@@ -47,11 +47,12 @@ public class LocationHologramLoop extends HologramLoop implements PostLoadTask {
     public LocationHologramLoop(final BetonQuestLoggerFactory loggerFactory, final BetonQuestLogger log,
                                 final Connector connector, final Instructions instructionApi,
                                 final IdentifierFactory<HologramIdentifier> identifierFactory, final ConfigAccessor configAccessor,
-                                final HologramProvider hologramProvider, final Plugin plugin, final TextParser textParser,
-                                final ConditionManager conditionManager, final ProfileProvider profileProvider) {
+                                final HologramProvider hologramProvider, final SchedulerProvider schedulerProvider,
+                                final TextParser textParser, final ConditionManager conditionManager,
+                                final ProfileProvider profileProvider) {
         super(loggerFactory, log, instructionApi, identifierFactory, "Hologram", "holograms",
                 connector, hologramProvider, textParser, configAccessor, conditionManager, profileProvider);
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
@@ -64,6 +65,6 @@ public class LocationHologramLoop extends HologramLoop implements PostLoadTask {
 
     @Override
     public void startAll() {
-        HologramRunner.start(plugin);
+        HologramRunner.start(schedulerProvider);
     }
 }

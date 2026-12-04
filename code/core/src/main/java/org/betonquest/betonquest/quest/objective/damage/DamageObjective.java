@@ -9,10 +9,9 @@ import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveProperties;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveService;
 import org.betonquest.betonquest.lib.argument.type.TimeUnit;
-import org.bukkit.Bukkit;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.plugin.Plugin;
 
 import java.util.List;
 import java.util.Set;
@@ -59,29 +58,29 @@ public class DamageObjective extends DefaultObjective {
     private final Set<Player> selectionCooldowns = ConcurrentHashMap.newKeySet();
 
     /**
-     * Plugin instance to schedule tasks.
+     * The scheduler provider to schedule the cooldown removal with.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Constructs a new {@code DamageObjective}.
      *
-     * @param service      the objective service
-     * @param plugin       the plugin instance to run tasks
-     * @param targetAmount the target amount of damage required
-     * @param action       the action specifying whether the player deals or takes damage
-     * @param type         the list of damage types or causes allowed
-     * @param minAmount    the minimum amount of damage required per event
-     * @param interval     the time interval amount between valid damage events
-     * @param timeUnit     the unit of time used to convert the interval duration
+     * @param service           the objective service
+     * @param schedulerProvider the scheduler provider to schedule the cooldown removal with
+     * @param targetAmount      the target amount of damage required
+     * @param action            the action specifying whether the player deals or takes damage
+     * @param type              the list of damage types or causes allowed
+     * @param minAmount         the minimum amount of damage required per event
+     * @param interval          the time interval amount between valid damage events
+     * @param timeUnit          the unit of time used to convert the interval duration
      * @throws QuestException if the instruction is invalid
      */
-    public DamageObjective(final ObjectiveService service, final Plugin plugin, final Argument<Number> targetAmount,
+    public DamageObjective(final ObjectiveService service, final SchedulerProvider schedulerProvider, final Argument<Number> targetAmount,
                            final Argument<DamageAction> action, final Argument<List<EntityDamageEvent.DamageCause>> type,
                            final Argument<Number> minAmount, final Argument<Number> interval,
                            final Argument<TimeUnit> timeUnit) throws QuestException {
         super(service);
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.targetAmount = targetAmount;
         this.action = action;
         this.type = type;
@@ -162,7 +161,8 @@ public class DamageObjective extends DefaultObjective {
         final TimeUnit unit = timeUnit.getValue(profile);
         final long requiredInterval = unit.getTicks(rawAmount);
 
-        Bukkit.getScheduler().runTaskLater(plugin, () -> selectionCooldowns.remove(player), requiredInterval);
+        schedulerProvider.runTaskForEntity(player, () -> selectionCooldowns.remove(player),
+                () -> selectionCooldowns.remove(player), requiredInterval);
         return false;
     }
 

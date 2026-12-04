@@ -18,6 +18,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `rnd` and `pi` as inbuilt subroutines for functions
 - `function` placeholder to get a function value
 - Package-specific cache stored in `.cache/packages/<package>.yml` accessible via `QuestPackage`
+- Folia support through a runtime-routing SchedulerProvider abstraction
 ### Changed
 - `particle` action of EffectLib integration is now called `el_particle`
 - Schedule last execution times are now cached in each package's cache file under `schedules` instead of a single global file

@@ -7,7 +7,7 @@ import org.betonquest.betonquest.api.QuestException;
 import org.betonquest.betonquest.api.instruction.Instruction;
 import org.betonquest.betonquest.api.quest.npc.NpcFactory;
 import org.betonquest.betonquest.api.quest.npc.NpcWrapper;
-import org.bukkit.plugin.Plugin;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 
 /**
  * Factory to get FancyNpcs Npcs.
@@ -15,22 +15,23 @@ import org.bukkit.plugin.Plugin;
 public class FancyFactory implements NpcFactory {
 
     /**
-     * The plugin instance to run tasks on.
+     * The scheduler to pass to the Npc adapters.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
-     * The empty default constructor.
+     * Creates a new FancyNpcs Npc factory.
      *
-     * @param plugin the plugin instance to run tasks on
+     * @param schedulerProvider the scheduler to run visibility updates with
      */
-    public FancyFactory(final Plugin plugin) {
-        this.plugin = plugin;
+    public FancyFactory(final SchedulerProvider schedulerProvider) {
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
     public NpcWrapper<Npc> parseInstruction(final Instruction instruction) throws QuestException {
         final NpcManager npcManager = FancyNpcsPlugin.get().getNpcManager();
-        return new FancyWrapper(plugin, npcManager, instruction.string().get(), instruction.bool().getFlag("byName", true));
+        return new FancyWrapper(schedulerProvider, npcManager, instruction.string().get(),
+                instruction.bool().getFlag("byName", true));
     }
 }

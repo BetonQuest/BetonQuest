@@ -8,6 +8,7 @@ import org.betonquest.betonquest.conversation.Conversation;
 import org.betonquest.betonquest.conversation.ConversationColors;
 import org.betonquest.betonquest.conversation.ConversationIO;
 import org.betonquest.betonquest.conversation.ConversationIOFactory;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.plugin.Plugin;
 
 /**
@@ -31,6 +32,11 @@ public class SimpleConvIOFactory implements ConversationIOFactory {
     private final Plugin plugin;
 
     /**
+     * The scheduler provider to pass to the conversation IO.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * The Localizations instance.
      */
     private final Localizations localizations;
@@ -45,21 +51,25 @@ public class SimpleConvIOFactory implements ConversationIOFactory {
      *
      * @param loggerFactory the logger factory to create new logger instances
      * @param config        the plugin configuration accessor
-     * @param plugin        the plugin instance
-     * @param localizations the Localizations instance
+     * @param plugin            the plugin instance
+     * @param schedulerProvider the scheduler provider to pass to the conversation IO
+     * @param localizations     the Localizations instance
      * @param colors        the colors used for the conversation
      */
     public SimpleConvIOFactory(final BetonQuestLoggerFactory loggerFactory, final ConfigAccessor config, final Plugin plugin,
-                               final Localizations localizations, final ConversationColors colors) {
+                               final SchedulerProvider schedulerProvider, final Localizations localizations,
+                               final ConversationColors colors) {
         this.loggerFactory = loggerFactory;
         this.config = config;
         this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.localizations = localizations;
         this.colors = colors;
     }
 
     @Override
     public ConversationIO parse(final Conversation conversation, final OnlineProfile onlineProfile) {
-        return new SimpleConvIO(loggerFactory.create(SimpleConvIO.class), config, plugin, localizations, conversation, onlineProfile, colors);
+        return new SimpleConvIO(loggerFactory.create(SimpleConvIO.class), config, plugin, schedulerProvider,
+                localizations, conversation, onlineProfile, colors);
     }
 }

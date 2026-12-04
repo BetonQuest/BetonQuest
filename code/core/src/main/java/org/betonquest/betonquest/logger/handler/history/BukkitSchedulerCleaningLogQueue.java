@@ -1,8 +1,7 @@
 package org.betonquest.betonquest.logger.handler.history;
 
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitScheduler;
-import org.bukkit.scheduler.BukkitTask;
+import org.betonquest.betonquest.util.scheduler.ScheduledTaskHandle;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
@@ -11,8 +10,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.logging.LogRecord;
 
 /**
- * LogRecord Queue that cleans old records by using a {@link org.bukkit.scheduler.BukkitScheduler} to drop expired
- * records regularly.
+ * LogRecord Queue that cleans old records by using a {@link SchedulerProvider} to drop expired records regularly.
  */
 public class BukkitSchedulerCleaningLogQueue extends QueueBackedLogRecordQueue {
 
@@ -27,8 +25,8 @@ public class BukkitSchedulerCleaningLogQueue extends QueueBackedLogRecordQueue {
     private final InstantSource instantSource;
 
     /**
-     * Create a log record queue cleaned by a bukkit scheduler. The scheduler will not be started until
-     * {@link #runCleanupTimerAsynchronously(BukkitScheduler, Plugin, long, long)} is called.
+     * Create a log record queue cleaned by a scheduler. The scheduler will not be started until
+     * {@link #runCleanupTimerAsynchronously(SchedulerProvider, long, long)} is called.
      *
      * @param instantSource instant source
      * @param validFor      duration that log records should be valid for
@@ -42,14 +40,14 @@ public class BukkitSchedulerCleaningLogQueue extends QueueBackedLogRecordQueue {
     /**
      * Start a new task that regularly removes old entries from the log queue.
      *
-     * @param scheduler scheduler to run the task in
-     * @param plugin    plugin to schedule for
-     * @param delay     the ticks to wait before running the task for the first time
-     * @param period    the ticks to wait between runs
-     * @return a BukkitTask that contains the id number
+     * @param schedulerProvider scheduler provider to run the task in
+     * @param delay             the ticks to wait before running the task for the first time
+     * @param period            the ticks to wait between runs
+     * @return a handle that cancels the task
      */
-    public BukkitTask runCleanupTimerAsynchronously(final BukkitScheduler scheduler, final Plugin plugin, final long delay, final long period) {
-        return scheduler.runTaskTimerAsynchronously(plugin, () -> {
+    public ScheduledTaskHandle runCleanupTimerAsynchronously(final SchedulerProvider schedulerProvider,
+                                                             final long delay, final long period) {
+        return schedulerProvider.runTaskTimerAsync(() -> {
             while (isExpired(getRecordQueue().peek())) {
                 getRecordQueue().remove();
             }

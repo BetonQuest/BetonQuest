@@ -14,11 +14,10 @@ import org.betonquest.betonquest.api.service.identifier.Identifiers;
 import org.betonquest.betonquest.api.service.instruction.Instructions;
 import org.betonquest.betonquest.api.service.npc.NpcManager;
 import org.betonquest.betonquest.api.service.npc.NpcRegistry;
+import org.betonquest.betonquest.util.scheduler.ScheduledTaskHandle;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -30,7 +29,7 @@ import java.util.Set;
 /**
  * Hides (or shows) Npcs based on conditions defined in the {@code hide_npcs} section of a {@link QuestPackage}.
  */
-@SuppressWarnings("PMD.CouplingBetweenObjects")
+@SuppressWarnings({"PMD.CouplingBetweenObjects", "PMD.TooManyMethods"})
 public class DefaultNpcHider {
 
     /**
@@ -74,10 +73,15 @@ public class DefaultNpcHider {
     private final Instructions instructionApi;
 
     /**
+     * The scheduler provider to schedule the refresh task.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * The task refreshing npc visibility.
      */
     @Nullable
-    private BukkitTask task;
+    private ScheduledTaskHandle task;
 
     /**
      * Create and start a new Npc Hider.
@@ -89,11 +93,12 @@ public class DefaultNpcHider {
      * @param npcTypes           the Npc types to get NpcIds
      * @param identifierRegistry the identifier registry to get identifiers from
      * @param instructionApi     the instruction api to resolve sections
+     * @param schedulerProvider  the scheduler provider to schedule the refresh task
      */
     public DefaultNpcHider(final BetonQuestLogger log, final NpcManager npcManager,
                            final ConditionManager conditionManager, final ProfileProvider profileProvider,
                            final NpcRegistry npcTypes, final Identifiers identifierRegistry,
-                           final Instructions instructionApi) {
+                           final Instructions instructionApi, final SchedulerProvider schedulerProvider) {
         this.log = log;
         this.identifierRegistry = identifierRegistry;
         this.instructionApi = instructionApi;
@@ -101,6 +106,7 @@ public class DefaultNpcHider {
         this.conditionManager = conditionManager;
         this.profileProvider = profileProvider;
         this.npcTypes = npcTypes;
+        this.schedulerProvider = schedulerProvider;
         this.npcs = new HashMap<>();
     }
 
@@ -137,22 +143,17 @@ public class DefaultNpcHider {
      * Individual packs need to be loaded with the {@link #load(QuestPackage)}
      *
      * @param updateInterval the interval in ticks to check refresh hiding, non-positive values will deactivate updates
-     * @param plugin         the plugin instance to schedule update
      */
-    public void reload(final int updateInterval, final Plugin plugin) {
+    public void reload(final int updateInterval) {
         if (task != null) {
             task.cancel();
+            task = null;
         }
         npcs.clear();
         if (updateInterval <= 0) {
             return;
         }
-        task = new BukkitRunnable() {
-            @Override
-            public void run() {
-                applyVisibility();
-            }
-        }.runTaskTimer(plugin, 0, updateInterval);
+        task = schedulerProvider.runTaskTimer(this::applyVisibility, 0, updateInterval);
     }
 
     /**
@@ -230,6 +231,10 @@ public class DefaultNpcHider {
      * @param onlineProfile the online profile of the player
      */
     public void applyVisibility(final OnlineProfile onlineProfile) {
+        runForPlayer(onlineProfile, () -> applyVisibilityForPlayer(onlineProfile));
+    }
+
+    private void applyVisibilityForPlayer(final OnlineProfile onlineProfile) {
         for (final NpcIdentifier npcId : npcs.keySet()) {
             applyVisibility(onlineProfile, npcId);
         }
@@ -242,7 +247,7 @@ public class DefaultNpcHider {
      */
     public void applyVisibility(final NpcIdentifier npcId) {
         for (final OnlineProfile onlineProfile : profileProvider.getOnlineProfiles()) {
-            applyVisibility(onlineProfile, npcId);
+            runForPlayer(onlineProfile, () -> applyVisibility(onlineProfile, npcId));
         }
     }
 
@@ -251,9 +256,16 @@ public class DefaultNpcHider {
      */
     public void applyVisibility() {
         for (final OnlineProfile onlineProfile : profileProvider.getOnlineProfiles()) {
-            for (final NpcIdentifier npcId : npcs.keySet()) {
-                applyVisibility(onlineProfile, npcId);
-            }
+            runForPlayer(onlineProfile, () -> applyVisibilityForPlayer(onlineProfile));
+        }
+    }
+
+    private void runForPlayer(final OnlineProfile onlineProfile, final Runnable task) {
+        final Player player = onlineProfile.getPlayer();
+        if (schedulerProvider.isOwnedByCurrentRegion(player)) {
+            task.run();
+        } else {
+            schedulerProvider.runTaskForEntity(player, task);
         }
     }
 }

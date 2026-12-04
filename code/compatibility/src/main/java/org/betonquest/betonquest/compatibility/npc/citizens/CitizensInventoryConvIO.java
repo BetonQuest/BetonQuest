@@ -14,6 +14,7 @@ import org.betonquest.betonquest.api.service.item.ItemManager;
 import org.betonquest.betonquest.conversation.Conversation;
 import org.betonquest.betonquest.conversation.ConversationColors;
 import org.betonquest.betonquest.conversation.InventoryConvIO;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.plugin.Plugin;
@@ -42,9 +43,14 @@ public class CitizensInventoryConvIO extends InventoryConvIO {
     private static final Pattern SKIN_JSON_URL_PATTERN = Pattern.compile("\"SKIN\" ?: ?\\{\\n *\"url\" ?: ?\"(?<url>.*)\"");
 
     /**
-     * Plugin instance used for scheduling.
+     * Scheduler used to read the NPC skin on the tick thread.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
+
+    /**
+     * Profile of the player participating in the conversation.
+     */
+    private final OnlineProfile onlineProfile;
 
     /**
      * Creates a new CitizensInventoryConvIO instance.
@@ -60,6 +66,7 @@ public class CitizensInventoryConvIO extends InventoryConvIO {
      * @param plugin               the plugin instance
      * @param localizations        the {@link Localizations} instance
      * @param conversations        the conversations instance
+     * @param schedulerProvider    the scheduler to read the NPC skin with
      * @param showNumber           whether to show the number of the conversation
      * @param showNPCText          whether to show the NPC text
      * @param printMessages        whether to print messages
@@ -70,23 +77,27 @@ public class CitizensInventoryConvIO extends InventoryConvIO {
                                    final ConversationColors colors, final Plugin plugin, final PluginManager pluginManager,
                                    final Instructions instructions, final Localizations localizations, final ItemManager itemManager,
                                    final ProfileProvider profileProvider, final Conversations conversations,
-                                   final boolean showNumber, final boolean showNPCText, final boolean printMessages,
+                                   final SchedulerProvider schedulerProvider, final boolean showNumber,
+                                   final boolean showNPCText, final boolean printMessages,
                                    final FixedComponentLineWrapper componentLineWrapper) {
-        super(conv, onlineProfile, log, plugin, pluginManager, instructions, localizations, itemManager, profileProvider,
-                conversations, colors, showNumber, showNPCText, printMessages, componentLineWrapper);
-        this.plugin = plugin;
+        super(conv, onlineProfile, log, plugin, schedulerProvider, pluginManager, instructions, localizations,
+                itemManager, profileProvider, conversations, colors, showNumber, showNPCText, printMessages,
+                componentLineWrapper);
+        this.schedulerProvider = schedulerProvider;
+        this.onlineProfile = onlineProfile;
     }
 
     @Override
     protected SkullMeta updateSkullMeta(final SkullMeta meta, final String plainTextNpcName) {
         // this only applied to Citizens NPC conversations
         if (conv instanceof final NpcConversation<?> npcConv && npcConv.getNPC().getOriginal() instanceof final NPC npc) {
-            if (Bukkit.isPrimaryThread()) {
+            if (schedulerProvider.isPrimaryThread()) {
                 throw new IllegalStateException("Must be called async");
             }
 
             try {
-                final SkinTrait skinTrait = Bukkit.getScheduler().callSyncMethod(plugin, () -> npc.getOrAddTrait(SkinTrait.class)).get();
+                final SkinTrait skinTrait = schedulerProvider.callSyncForEntity(onlineProfile.getPlayer(),
+                        () -> npc.getOrAddTrait(SkinTrait.class)).get();
                 final String texture = skinTrait.getTexture();
                 if (texture != null) {
 

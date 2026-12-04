@@ -38,6 +38,7 @@ import org.betonquest.betonquest.kernel.registry.feature.ConversationIORegistry;
 import org.betonquest.betonquest.kernel.registry.feature.InterceptorRegistry;
 import org.betonquest.betonquest.lib.profile.ProfileKeyMap;
 import org.betonquest.betonquest.text.ParsedSectionTextCreator;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.plugin.Plugin;
@@ -122,6 +123,7 @@ public class ConversationProcessor extends SectionProcessor<ConversationIdentifi
      * @param log                  the custom logger for this class
      * @param loggerFactory        the logger factory to create new class specific logger
      * @param plugin               the plugin instance used for new conversation data
+     * @param schedulerProvider    the scheduler provider for conversation tasks
      * @param textCreator          the text creator to parse text
      * @param placeholderProcessor the placeholder processor to resolve placeholders
      * @param questPackageManager  the quest package manager to load quest packages
@@ -139,7 +141,8 @@ public class ConversationProcessor extends SectionProcessor<ConversationIdentifi
      */
     @SuppressWarnings("PMD.ExcessiveParameterList")
     public ConversationProcessor(final BetonQuestLogger log, final BetonQuestLoggerFactory loggerFactory,
-                                 final Plugin plugin, final ParsedSectionTextCreator textCreator,
+                                 final Plugin plugin, final SchedulerProvider schedulerProvider,
+                                 final ParsedSectionTextCreator textCreator,
                                  final QuestPackageManager questPackageManager, final PlaceholderProcessor placeholderProcessor,
                                  final ProfileProvider profileProvider, final ConfigAccessor configAccessor,
                                  final ConversationIORegistry convIORegistry, final InterceptorRegistry interceptorRegistry,
@@ -150,9 +153,10 @@ public class ConversationProcessor extends SectionProcessor<ConversationIdentifi
         super(log, placeholders, identifierFactory, "Conversation", "conversations");
         this.loggerFactory = loggerFactory;
         this.activeConversations = new ProfileKeyMap<>(profileProvider, new ConcurrentHashMap<>());
-        this.interceptorManager = new ConversationInterceptorManager(plugin, profileProvider);
+        this.interceptorManager = new ConversationInterceptorManager(schedulerProvider, profileProvider);
         this.starter = new ConversationStarter(loggerFactory, loggerFactory.create(ConversationStarter.class),
-                activeConversations, plugin, localizations, actionManager, conditionManager, this, identifiers, saver);
+                activeConversations, schedulerProvider, localizations, actionManager, conditionManager, this,
+                identifiers, saver);
         this.textCreator = textCreator;
         this.questPackageManager = questPackageManager;
         this.placeholderProcessor = placeholderProcessor;

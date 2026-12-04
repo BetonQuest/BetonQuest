@@ -20,6 +20,7 @@ import org.betonquest.betonquest.mc_1_21_4.listener.BundleListener;
 import org.betonquest.betonquest.mc_1_21_4.notify.io.UpdatedTotemNotifyIOFactory;
 import org.betonquest.betonquest.mc_1_21_4.particle.datafunction.TrailProvider;
 import org.betonquest.betonquest.mc_1_21_4.quest.condition.biome.UpdatedBiomeConditionFactory;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.entity.Player;
 
 /**
@@ -52,9 +53,11 @@ public class BundledMC_1_21_4 implements Integration {
         final TextParser textParser = componentLoader.get(TextParser.class);
 
         final TriFunction<Player, ConversationAction, Boolean, ConversationSession> inputFunction = (player, control, setSpeed)
-                -> new InputEventSession(betonQuest, player, control, setSpeed, betonQuest.getPluginConfig().getBoolean("conversation.io.menu.base_speed"));
+                -> new InputEventSession(betonQuest, componentLoader.get(SchedulerProvider.class), player, control,
+                setSpeed, betonQuest.getPluginConfig().getBoolean("conversation.io.menu.base_speed"));
+        final SchedulerProvider schedulerProvider = componentLoader.get(SchedulerProvider.class);
         componentLoader.get(ConversationIORegistry.class).register("menu", new MenuConvIOFactory(
-                api.loggerFactory(), betonQuest.getPluginConfig(), betonQuest,
+                api.loggerFactory(), betonQuest.getPluginConfig(), betonQuest, schedulerProvider,
                 api.localizations(), inputFunction, textParser,
                 api.fonts(), componentLoader.get(ConversationColors.class)));
 

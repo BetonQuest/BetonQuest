@@ -10,6 +10,7 @@ import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.profile.ProfileProvider;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveService;
 import org.betonquest.betonquest.lib.profile.ProfileValueMap;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.bukkit.block.BrewingStand;
 import org.bukkit.event.inventory.BrewEvent;
@@ -17,8 +18,6 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -33,9 +32,9 @@ import java.util.stream.Collectors;
 public class BrewObjective extends CountingObjective {
 
     /**
-     * The plugin instance.
+     * The scheduler provider to schedule the inventory check with.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * The potion item to brew.
@@ -56,19 +55,19 @@ public class BrewObjective extends CountingObjective {
     /**
      * The target amount of potions to brew.
      *
-     * @param service         the objective service
-     * @param targetAmount    the target amount of potions to brew
-     * @param plugin          the plugin instance
-     * @param profileProvider the profile provider to get the profile of the player
-     * @param potion          the potion item to brew
-     * @param ingredient      the brewing ingredient, if one is required
+     * @param service           the objective service
+     * @param targetAmount      the target amount of potions to brew
+     * @param schedulerProvider the scheduler provider to schedule the inventory check with
+     * @param profileProvider   the profile provider to get the profile of the player
+     * @param potion            the potion item to brew
+     * @param ingredient        the brewing ingredient, if one is required
      * @throws QuestException if there is an error in the instruction
      */
-    public BrewObjective(final ObjectiveService service, final Argument<Number> targetAmount, final Plugin plugin,
+    public BrewObjective(final ObjectiveService service, final Argument<Number> targetAmount, final SchedulerProvider schedulerProvider,
                          final ProfileProvider profileProvider, final Argument<ItemWrapper> potion,
                          @Nullable final Argument<ItemWrapper> ingredient) throws QuestException {
         super(service, targetAmount, "objective.potions_to_brew");
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.potion = potion;
         this.ingredient = ingredient;
         this.locations = new ProfileValueMap<>(profileProvider);
@@ -87,18 +86,15 @@ public class BrewObjective extends CountingObjective {
         }
 
         final ItemStack[] contentBefore = topInventory.getContents();
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                final ItemStack[] contentAfter = topInventory.getContents();
-                if (itemsAdded(contentBefore, contentAfter)) {
-                    final BrewingStand brewingStand = (BrewingStand) topInventory.getHolder();
-                    if (brewingStand != null) {
-                        locations.put(brewingStand.getLocation(), onlineProfile);
-                    }
+        schedulerProvider.runTaskForEntity(onlineProfile.getPlayer(), () -> {
+            final ItemStack[] contentAfter = topInventory.getContents();
+            if (itemsAdded(contentBefore, contentAfter)) {
+                final BrewingStand brewingStand = (BrewingStand) topInventory.getHolder();
+                if (brewingStand != null) {
+                    locations.put(brewingStand.getLocation(), onlineProfile);
                 }
             }
-        }.runTask(plugin);
+        });
     }
 
     @SuppressWarnings("PMD.UseVarargs")

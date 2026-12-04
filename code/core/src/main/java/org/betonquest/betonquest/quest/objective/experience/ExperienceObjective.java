@@ -1,7 +1,6 @@
 package org.betonquest.betonquest.quest.objective.experience;
 
 import net.kyori.adventure.text.Component;
-import org.betonquest.betonquest.BetonQuest;
 import org.betonquest.betonquest.api.DefaultObjective;
 import org.betonquest.betonquest.api.QuestException;
 import org.betonquest.betonquest.api.bukkit.event.PlayerObjectiveChangeEvent;
@@ -13,7 +12,7 @@ import org.betonquest.betonquest.api.quest.objective.ObjectiveState;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveProperties;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveService;
 import org.betonquest.betonquest.quest.action.IngameNotificationSender;
-import org.bukkit.Bukkit;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerExpChangeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -36,17 +35,25 @@ public class ExperienceObjective extends DefaultObjective {
     private final IngameNotificationSender levelSender;
 
     /**
+     * The scheduler provider to schedule the experience check with.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * Constructor for the ExperienceObjective.
      *
-     * @param service     the objective service
-     * @param amount      the experience level the player needs to get
-     * @param levelSender the notification to send when the player gains experience
+     * @param service           the objective service
+     * @param schedulerProvider the scheduler provider to schedule the experience check with
+     * @param amount            the experience level the player needs to get
+     * @param levelSender       the notification to send when the player gains experience
      * @throws QuestException if there is an error in the instruction
      */
-    public ExperienceObjective(final ObjectiveService service, final Argument<Number> amount, final IngameNotificationSender levelSender) throws QuestException {
+    public ExperienceObjective(final ObjectiveService service, final SchedulerProvider schedulerProvider, final Argument<Number> amount,
+                               final IngameNotificationSender levelSender) throws QuestException {
         super(service);
         this.amount = amount;
         this.levelSender = levelSender;
+        this.schedulerProvider = schedulerProvider;
         final ObjectiveProperties properties = service.getProperties();
         properties.setProperty("amount", profile -> profile.getOnlineProfile()
                 .map(OnlineProfile::getPlayer)
@@ -117,7 +124,7 @@ public class ExperienceObjective extends DefaultObjective {
      */
     public void onExpChangeEvent(final PlayerExpChangeEvent event, final OnlineProfile onlineProfile) {
         final Player player = event.getPlayer();
-        Bukkit.getScheduler().runTask(BetonQuest.getInstance(), () -> {
+        schedulerProvider.runTaskForEntity(player, () -> {
             final double newAmount = player.getLevel() + player.getExp();
             getExceptionHandler().handle(() -> onExperienceChange(onlineProfile, newAmount, false));
         });

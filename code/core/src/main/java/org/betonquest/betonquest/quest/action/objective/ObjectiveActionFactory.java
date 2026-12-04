@@ -14,7 +14,7 @@ import org.betonquest.betonquest.api.quest.action.PlayerlessActionFactory;
 import org.betonquest.betonquest.api.service.objective.ObjectiveManager;
 import org.betonquest.betonquest.data.PlayerDataStorage;
 import org.betonquest.betonquest.database.Saver;
-import org.bukkit.plugin.Plugin;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 
 import java.util.List;
 import java.util.Locale;
@@ -25,9 +25,9 @@ import java.util.Locale;
 public class ObjectiveActionFactory implements PlayerActionFactory, PlayerlessActionFactory {
 
     /**
-     * The BetonQuest instance.
+     * The scheduler provider to schedule asynchronous work with.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Logger factory to create a logger for the actions.
@@ -57,17 +57,17 @@ public class ObjectiveActionFactory implements PlayerActionFactory, PlayerlessAc
     /**
      * Creates a new factory for {@link ObjectiveAction}s.
      *
-     * @param plugin            the plugin instance
+     * @param schedulerProvider the scheduler provider to schedule asynchronous work with
      * @param loggerFactory     the logger factory to create a logger for the actions
      * @param profileProvider   the profile provider instance
      * @param saver             the database saver
      * @param objectiveManager  the objective manager
      * @param playerDataStorage the player data storage
      */
-    public ObjectiveActionFactory(final Plugin plugin, final BetonQuestLoggerFactory loggerFactory,
+    public ObjectiveActionFactory(final SchedulerProvider schedulerProvider, final BetonQuestLoggerFactory loggerFactory,
                                   final ProfileProvider profileProvider, final Saver saver, final ObjectiveManager objectiveManager,
                                   final PlayerDataStorage playerDataStorage) {
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.profileProvider = profileProvider;
         this.saver = saver;
         this.objectiveManager = objectiveManager;
@@ -88,7 +88,7 @@ public class ObjectiveActionFactory implements PlayerActionFactory, PlayerlessAc
     private NullableActionAdapter createObjectiveAction(final Instruction instruction) throws QuestException {
         final String action = instruction.string().map(s -> s.toLowerCase(Locale.ROOT)).get().getValue(null);
         final Argument<List<ObjectiveIdentifier>> objectives = instruction.identifier(ObjectiveIdentifier.class).list().get();
-        return new NullableActionAdapter(new ObjectiveAction(plugin, loggerFactory.create(ObjectiveAction.class), profileProvider, saver,
+        return new NullableActionAdapter(new ObjectiveAction(schedulerProvider, loggerFactory.create(ObjectiveAction.class), profileProvider, saver,
                 objectiveManager, playerDataStorage, instruction.getPackage(), objectives, action));
     }
 }

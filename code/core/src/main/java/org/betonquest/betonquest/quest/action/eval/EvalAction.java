@@ -4,17 +4,18 @@ import org.betonquest.betonquest.api.QuestException;
 import org.betonquest.betonquest.api.config.quest.QuestPackage;
 import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.instruction.Instruction;
+import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.quest.TypeFactory;
 import org.betonquest.betonquest.api.quest.action.NullableAction;
 import org.betonquest.betonquest.api.service.instruction.Instructions;
 import org.betonquest.betonquest.kernel.processor.adapter.ActionAdapter;
 import org.betonquest.betonquest.kernel.registry.quest.ActionTypeRegistry;
-import org.bukkit.Bukkit;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitScheduler;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 
 /**
@@ -43,14 +44,9 @@ public class EvalAction implements NullableAction {
     private final Argument<String> evaluation;
 
     /**
-     * The scheduler to use for synchronous execution.
+     * The scheduler provider to use for synchronous execution.
      */
-    private final BukkitScheduler scheduler;
-
-    /**
-     * The plugin instance.
-     */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Created a new Eval action.
@@ -59,17 +55,15 @@ public class EvalAction implements NullableAction {
      * @param actionTypeRegistry the action type registry providing factories to parse the evaluated instruction
      * @param pack               the quest package to relate the action to
      * @param evaluation         the evaluation input
-     * @param scheduler          the scheduler to use for synchronous execution
-     * @param plugin             the plugin instance
+     * @param schedulerProvider  the scheduler provider to use for synchronous execution
      */
     public EvalAction(final Instructions instructions, final ActionTypeRegistry actionTypeRegistry, final QuestPackage pack,
-                      final Argument<String> evaluation, final BukkitScheduler scheduler, final Plugin plugin) {
+                      final Argument<String> evaluation, final SchedulerProvider schedulerProvider) {
         this.instructions = instructions;
         this.actionTypeRegistry = actionTypeRegistry;
         this.pack = pack;
         this.evaluation = evaluation;
-        this.scheduler = scheduler;
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
     }
 
     /**
@@ -92,14 +86,29 @@ public class EvalAction implements NullableAction {
     @Override
     public void execute(@Nullable final Profile profile) throws QuestException {
         final ActionAdapter action = createAction(instructions, actionTypeRegistry, pack, evaluation.getValue(profile));
-        if (action.isPrimaryThreadEnforced() && !Bukkit.isPrimaryThread()) {
+        final Player player = getPlayer(profile);
+        if (action.isPrimaryThreadEnforced() && !isCorrectThread(player)) {
             try {
-                scheduler.callSyncMethod(plugin, () -> action.fire(profile)).get();
+                final Callable<Void> callable = () -> {
+                    action.fire(profile);
+                    return null;
+                };
+                (player == null ? schedulerProvider.callSync(callable)
+                        : schedulerProvider.callSyncForEntity(player, callable)).get();
                 return;
             } catch (InterruptedException | ExecutionException e) {
                 throw new QuestException("Failed to execute action in primary thread", e);
             }
         }
         action.fire(profile);
+    }
+
+    @Nullable
+    private static Player getPlayer(@Nullable final Profile profile) {
+        return profile == null ? null : profile.getOnlineProfile().map(OnlineProfile::getPlayer).orElse(null);
+    }
+
+    private boolean isCorrectThread(@Nullable final Player player) {
+        return player == null ? schedulerProvider.isPrimaryThread() : schedulerProvider.isOwnedByCurrentRegion(player);
     }
 }

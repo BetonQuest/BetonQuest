@@ -1,12 +1,12 @@
 package org.betonquest.betonquest.quest.objective.die;
 
-import org.betonquest.betonquest.BetonQuest;
 import org.betonquest.betonquest.api.DefaultObjective;
 import org.betonquest.betonquest.api.QuestException;
 import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.instruction.FlagArgument;
 import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveService;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
@@ -14,7 +14,6 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.potion.PotionEffect;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -36,15 +35,23 @@ public class DieObjective extends DefaultObjective {
     private final Argument<Location> location;
 
     /**
+     * The scheduler provider to schedule the respawn with.
+     */
+    private final SchedulerProvider schedulerProvider;
+
+    /**
      * Constructor for the DieObjective.
      *
-     * @param service  the objective service
-     * @param cancel   whether the death should be canceled
-     * @param location the location where the player should respawn
+     * @param service           the objective service
+     * @param schedulerProvider the scheduler provider to schedule the respawn with
+     * @param cancel            whether the death should be canceled
+     * @param location          the location where the player should respawn
      * @throws QuestException if there is an error in the instruction
      */
-    public DieObjective(final ObjectiveService service, final FlagArgument<Boolean> cancel, @Nullable final Argument<Location> location) throws QuestException {
+    public DieObjective(final ObjectiveService service, final SchedulerProvider schedulerProvider, final FlagArgument<Boolean> cancel,
+                        @Nullable final Argument<Location> location) throws QuestException {
         super(service);
+        this.schedulerProvider = schedulerProvider;
         this.cancel = cancel;
         this.location = location;
     }
@@ -104,13 +111,10 @@ public class DieObjective extends DefaultObjective {
             }
 
             final Optional<Location> targetLocation = getLocation(onlineProfile);
-            new BukkitRunnable() {
-                @Override
-                public void run() {
-                    targetLocation.ifPresent(player::teleport);
-                    player.setFireTicks(0);
-                }
-            }.runTaskLater(BetonQuest.getInstance(), 1);
+            schedulerProvider.runTaskForEntity(player, () -> {
+                targetLocation.ifPresent(newLocation -> schedulerProvider.teleportAsync(player, newLocation));
+                player.setFireTicks(0);
+            }, () -> { }, 1);
             getService().complete(onlineProfile);
         }
     }

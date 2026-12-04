@@ -18,6 +18,7 @@ import org.betonquest.betonquest.database.Connector;
 import org.betonquest.betonquest.kernel.ProcessorDataLoader;
 import org.betonquest.betonquest.kernel.processor.QuestProcessor;
 import org.betonquest.betonquest.quest.action.hologram.UpdateHologramActionFactory;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.bukkit.event.HandlerList;
 
@@ -143,13 +144,14 @@ public final class HologramProvider {
         final Connector connector = componentLoader.get(Connector.class);
         final ProcessorDataLoader processorDataLoader = componentLoader.get(ProcessorDataLoader.class);
         final IdentifierFactory<HologramIdentifier> hologramIdentifierFactory = new HologramIdentifierFactory(api.packages());
+        final SchedulerProvider schedulerProvider = componentLoader.get(SchedulerProvider.class);
         api.identifiers().register(HologramIdentifier.class, hologramIdentifierFactory);
         this.locationHologramLoop = new LocationHologramLoop(loggerFactory, loggerFactory.create(LocationHologramLoop.class),
                 connector, api.instructions(), hologramIdentifierFactory, config,
-                this, api.bukkit().plugin(), textParser, api.conditions().manager(), api.profiles());
+                this, schedulerProvider, textParser, api.conditions().manager(), api.profiles());
         processorDataLoader.addProcessor(locationHologramLoop);
         this.npcHologramLoop = new NpcHologramLoop(loggerFactory, loggerFactory.create(NpcHologramLoop.class),
-                connector, api.instructions(), api.bukkit().plugin(), this, config,
+                connector, api.instructions(), schedulerProvider, this, config,
                 hologramIdentifierFactory, api.conditions().manager(), api.npcs().manager(), api.npcs().registry(), textParser, api.profiles());
         processorDataLoader.addProcessor(npcHologramLoop);
         this.listener = new HologramListener(api.profiles(), npcHologramLoop);

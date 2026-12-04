@@ -10,6 +10,7 @@ import org.betonquest.betonquest.api.quest.npc.Npc;
 import org.betonquest.betonquest.compatibility.mythicmobs.MythicHider;
 import org.betonquest.betonquest.compatibility.mythicmobs.npc.MythicMobsNpcAdapter;
 import org.betonquest.betonquest.compatibility.mythicmobs.npc.WrappingMMNpcAdapter;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
@@ -34,12 +35,14 @@ public class MMTypeWrapper extends GenericMythicTypeWrapper {
     /**
      * Creates a new instance.
      *
-     * @param mobExecutor the instance to get the mob from
-     * @param mythicHider the hider for mobs
-     * @param type        the identifying mythic mob type
+     * @param mobExecutor       the instance to get the mob from
+     * @param mythicHider       the hider for mobs
+     * @param schedulerProvider the scheduler to teleport spawned mobs with
+     * @param type              the identifying mythic mob type
      */
-    public MMTypeWrapper(final MobExecutor mobExecutor, final MythicHider mythicHider, final Argument<MythicMob> type) {
-        super(mobExecutor, mythicHider, "type");
+    public MMTypeWrapper(final MobExecutor mobExecutor, final MythicHider mythicHider,
+                         final SchedulerProvider schedulerProvider, final Argument<MythicMob> type) {
+        super(mobExecutor, mythicHider, schedulerProvider, "type");
         this.type = type;
     }
 
@@ -48,7 +51,7 @@ public class MMTypeWrapper extends GenericMythicTypeWrapper {
         final MythicMob type = this.type.getValue(profile);
         final Collection<ActiveMob> activeMobs = mobExecutor.getActiveMobs(mob -> type.equals(mob.getType()));
         if (activeMobs.isEmpty()) {
-            return new WrappingMMNpcAdapter(type, mythicHider);
+            return new WrappingMMNpcAdapter(type, mythicHider, schedulerProvider);
         }
         if (activeMobs.size() != ONE) {
             throw new QuestException("There exists multiple MythicMobs with type '%s', can't determine".formatted(type));
@@ -61,7 +64,7 @@ public class MMTypeWrapper extends GenericMythicTypeWrapper {
         final MythicMob type = this.type.getValue(profile);
         final Collection<ActiveMob> activeMobs = mobExecutor.getActiveMobs(mob -> type.equals(mob.getType()));
         if (activeMobs.isEmpty()) {
-            return Set.of(new WrappingMMNpcAdapter(type, mythicHider));
+            return Set.of(new WrappingMMNpcAdapter(type, mythicHider, schedulerProvider));
         }
         return activeMobs.stream()
                 .map(activeMob -> new MythicMobsNpcAdapter(activeMob, mythicHider))

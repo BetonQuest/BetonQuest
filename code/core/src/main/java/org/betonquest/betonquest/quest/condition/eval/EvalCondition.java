@@ -4,6 +4,7 @@ import org.betonquest.betonquest.api.QuestException;
 import org.betonquest.betonquest.api.config.quest.QuestPackage;
 import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.instruction.Instruction;
+import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.quest.TypeFactory;
 import org.betonquest.betonquest.api.quest.condition.NullableCondition;
@@ -13,11 +14,11 @@ import org.betonquest.betonquest.api.service.instruction.Instructions;
 import org.betonquest.betonquest.kernel.processor.adapter.ConditionAdapter;
 import org.betonquest.betonquest.kernel.registry.QuestTypeRegistry;
 import org.betonquest.betonquest.kernel.registry.quest.ConditionTypeRegistry;
-import org.bukkit.Bukkit;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitScheduler;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 
 /**
@@ -46,14 +47,9 @@ public class EvalCondition implements NullableCondition {
     private final Argument<String> evaluation;
 
     /**
-     * The scheduler to use for synchronous execution.
+     * The scheduler provider to use for synchronous execution.
      */
-    private final BukkitScheduler scheduler;
-
-    /**
-     * The plugin instance.
-     */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Creates a new Eval condition.
@@ -62,17 +58,15 @@ public class EvalCondition implements NullableCondition {
      * @param conditionTypeRegistry the condition type registry providing factories to parse the evaluated instruction
      * @param pack                  the quest package to relate the condition to
      * @param evaluation            the evaluation input
-     * @param scheduler             the scheduler to use for synchronous execution
-     * @param plugin                the plugin instance
+     * @param schedulerProvider     the scheduler provider to use for synchronous execution
      */
     public EvalCondition(final Instructions instructions, final ConditionTypeRegistry conditionTypeRegistry,
-                         final QuestPackage pack, final Argument<String> evaluation, final BukkitScheduler scheduler, final Plugin plugin) {
+                         final QuestPackage pack, final Argument<String> evaluation, final SchedulerProvider schedulerProvider) {
         this.instructions = instructions;
         this.conditionTypeRegistry = conditionTypeRegistry;
         this.pack = pack;
         this.evaluation = evaluation;
-        this.scheduler = scheduler;
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
     }
 
     /**
@@ -95,13 +89,25 @@ public class EvalCondition implements NullableCondition {
     @Override
     public boolean check(@Nullable final Profile profile) throws QuestException {
         final ConditionAdapter condition = createCondition(instructions, conditionTypeRegistry, pack, evaluation.getValue(profile));
-        if (condition.isPrimaryThreadEnforced() && !Bukkit.isPrimaryThread()) {
+        final Player player = getPlayer(profile);
+        if (condition.isPrimaryThreadEnforced() && !isCorrectThread(player)) {
             try {
-                return scheduler.callSyncMethod(plugin, () -> condition.check(profile)).get();
+                final Callable<Boolean> callable = () -> condition.check(profile);
+                return (player == null ? schedulerProvider.callSync(callable)
+                        : schedulerProvider.callSyncForEntity(player, callable)).get();
             } catch (InterruptedException | ExecutionException e) {
                 throw new QuestException("Failed to check condition in primary thread", e);
             }
         }
         return condition.check(profile);
+    }
+
+    @Nullable
+    private static Player getPlayer(@Nullable final Profile profile) {
+        return profile == null ? null : profile.getOnlineProfile().map(OnlineProfile::getPlayer).orElse(null);
+    }
+
+    private boolean isCorrectThread(@Nullable final Player player) {
+        return player == null ? schedulerProvider.isPrimaryThread() : schedulerProvider.isOwnedByCurrentRegion(player);
     }
 }

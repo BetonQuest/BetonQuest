@@ -7,6 +7,7 @@ import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.quest.npc.Npc;
 import org.betonquest.betonquest.compatibility.mythicmobs.MythicHider;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
@@ -24,12 +25,14 @@ public class MMFactionWrapper extends GenericMythicTypeWrapper {
     /**
      * Creates a new instance.
      *
-     * @param mobExecutor the instance to get the mob from
-     * @param mythicHider the hider for mobs
-     * @param faction     the identifying faction
+     * @param mobExecutor       the instance to get the mob from
+     * @param mythicHider       the hider for mobs
+     * @param schedulerProvider the scheduler to teleport spawned mobs with
+     * @param faction           the identifying faction
      */
-    public MMFactionWrapper(final MobExecutor mobExecutor, final MythicHider mythicHider, final Argument<String> faction) {
-        super(mobExecutor, mythicHider, "faction");
+    public MMFactionWrapper(final MobExecutor mobExecutor, final MythicHider mythicHider,
+                            final SchedulerProvider schedulerProvider, final Argument<String> faction) {
+        super(mobExecutor, mythicHider, schedulerProvider, "faction");
         this.faction = faction;
     }
 

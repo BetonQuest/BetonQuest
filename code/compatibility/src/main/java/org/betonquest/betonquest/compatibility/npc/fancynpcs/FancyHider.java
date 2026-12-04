@@ -2,10 +2,10 @@ package org.betonquest.betonquest.compatibility.npc.fancynpcs;
 
 import de.oliver.fancynpcs.api.events.NpcSpawnEvent;
 import org.betonquest.betonquest.api.service.npc.NpcManager;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.plugin.Plugin;
 
 /**
  * Prevents respawning of hidden Npcs.
@@ -13,9 +13,9 @@ import org.bukkit.plugin.Plugin;
 public class FancyHider implements Listener {
 
     /**
-     * The plugin instance to run tasks on.
+     * The scheduler to pass to the Npc adapters.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Manager to check current visibility.
@@ -25,11 +25,11 @@ public class FancyHider implements Listener {
     /**
      * Create a new Fancy Hider to force Npc hiding.
      *
-     * @param plugin     the plugin instance to run tasks on
-     * @param npcManager the npc manager to check if Npc is hidden
+     * @param schedulerProvider the scheduler to run visibility updates with
+     * @param npcManager        the npc manager to check if Npc is hidden
      */
-    public FancyHider(final Plugin plugin, final NpcManager npcManager) {
-        this.plugin = plugin;
+    public FancyHider(final SchedulerProvider schedulerProvider, final NpcManager npcManager) {
+        this.schedulerProvider = schedulerProvider;
         this.npcManager = npcManager;
     }
 
@@ -40,7 +40,7 @@ public class FancyHider implements Listener {
      */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onSpawn(final NpcSpawnEvent event) {
-        if (npcManager.isHidden(new FancyAdapter(plugin, event.getNpc()), event.getPlayer())) {
+        if (npcManager.isHidden(new FancyAdapter(schedulerProvider, event.getNpc()), event.getPlayer())) {
             event.setCancelled(true);
         }
     }

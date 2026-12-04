@@ -15,6 +15,7 @@ import org.betonquest.betonquest.conversation.ConversationIO;
 import org.betonquest.betonquest.conversation.ConversationIOFactory;
 import org.betonquest.betonquest.conversation.menu.input.ConversationAction;
 import org.betonquest.betonquest.conversation.menu.input.ConversationSession;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
@@ -40,9 +41,14 @@ public class MenuConvIOFactory implements ConversationIOFactory {
     private final ConfigAccessor config;
 
     /**
-     * Plugin instance to run tasks.
+     * The plugin instance.
      */
     private final Plugin plugin;
+
+    /**
+     * The scheduler provider to pass to the conversation IO.
+     */
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * The Localizations instance.
@@ -74,20 +80,22 @@ public class MenuConvIOFactory implements ConversationIOFactory {
      *
      * @param loggerFactory the logger factory to create new logger instances
      * @param config        the plugin configuration accessor
-     * @param plugin        the plugin instance
-     * @param localizations the Localizations instance
+     * @param plugin            the plugin instance
+     * @param schedulerProvider the scheduler provider to pass to the conversation IO
+     * @param localizations     the Localizations instance
      * @param inputFunction the function to create the input object with actions
      * @param textParser    the text parser to parse the configuration text
      * @param fontRegistry  the font registry used for the conversation
      * @param colors        the colors used for the conversation
      */
     public MenuConvIOFactory(final BetonQuestLoggerFactory loggerFactory, final ConfigAccessor config, final Plugin plugin,
-                             final Localizations localizations,
+                             final SchedulerProvider schedulerProvider, final Localizations localizations,
                              final TriFunction<Player, ConversationAction, Boolean, ConversationSession> inputFunction,
                              final TextParser textParser, final FontRegistry fontRegistry, final ConversationColors colors) {
         this.loggerFactory = loggerFactory;
         this.config = config;
         this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.localizations = localizations;
         this.inputFunction = inputFunction;
         this.textParser = textParser;
@@ -99,8 +107,8 @@ public class MenuConvIOFactory implements ConversationIOFactory {
     public ConversationIO parse(final Conversation conversation, final OnlineProfile onlineProfile) throws QuestException {
         final MenuConvIOSettings settings = MenuConvIOSettings.fromConfigurationSection(textParser, config.getConfigurationSection("conversation.io.menu"));
         final FixedComponentLineWrapper componentLineWrapper = new FixedComponentLineWrapper(fontRegistry, settings.lineLength());
-        return new MenuConvIO(loggerFactory.create(MenuConvIO.class), config, plugin, localizations, inputFunction, conversation, onlineProfile, colors, settings,
-                componentLineWrapper, getControls(settings));
+        return new MenuConvIO(loggerFactory.create(MenuConvIO.class), config, plugin, schedulerProvider, localizations,
+                inputFunction, conversation, onlineProfile, colors, settings, componentLineWrapper, getControls(settings));
     }
 
     private Map<MenuConvIO.CONTROL, MenuConvIO.ACTION> getControls(final MenuConvIOSettings settings) throws QuestException {

@@ -16,6 +16,7 @@ import org.betonquest.betonquest.api.profile.ProfileProvider;
 import org.betonquest.betonquest.api.service.conversation.Conversations;
 import org.betonquest.betonquest.api.service.instruction.Instructions;
 import org.betonquest.betonquest.api.service.item.ItemManager;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -66,6 +67,8 @@ public class InventoryConvIO implements Listener, ConversationIO {
     protected final boolean printMessages;
 
     private final Plugin plugin;
+
+    private final SchedulerProvider schedulerProvider;
 
     private final PluginManager pluginManager;
 
@@ -121,6 +124,7 @@ public class InventoryConvIO implements Listener, ConversationIO {
      * @param onlineProfile        the online profile of the player participating in the conversation
      * @param log                  the custom logger for the conversation
      * @param plugin               the plugin instance
+     * @param schedulerProvider    the scheduler provider for scheduling tasks
      * @param pluginManager        the plugin manager instance
      * @param instructions         the instructions instance
      * @param localizations        the Localizations instance
@@ -135,7 +139,8 @@ public class InventoryConvIO implements Listener, ConversationIO {
      */
     @SuppressWarnings("PMD.ExcessiveParameterList")
     public InventoryConvIO(final Conversation conv, final OnlineProfile onlineProfile, final BetonQuestLogger log,
-                           final Plugin plugin, final PluginManager pluginManager, final Instructions instructions,
+                           final Plugin plugin, final SchedulerProvider schedulerProvider,
+                           final PluginManager pluginManager, final Instructions instructions,
                            final Localizations localizations, final ItemManager itemManager,
                            final ProfileProvider profileProvider, final Conversations conversations,
                            final ConversationColors colors, final boolean showNumber, final boolean showNPCText,
@@ -143,6 +148,7 @@ public class InventoryConvIO implements Listener, ConversationIO {
         this.log = log;
         this.conv = conv;
         this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.pluginManager = pluginManager;
         this.instructions = instructions;
         this.localizations = localizations;
@@ -197,7 +203,7 @@ public class InventoryConvIO implements Listener, ConversationIO {
         }
         if (profile.getPlayer().getGameMode() == GameMode.SPECTATOR) {
             conv.endConversation();
-            Bukkit.getScheduler().runTask(plugin, () -> profile.getPlayer().closeInventory());
+            schedulerProvider.runTaskForEntity(profile.getPlayer(), () -> profile.getPlayer().closeInventory());
             try {
                 conv.sendMessage(localizations.getMessage(profile, "conversation_spectator"));
             } catch (final QuestException e) {
@@ -220,7 +226,7 @@ public class InventoryConvIO implements Listener, ConversationIO {
             conv.sendMessage(colors.getText().append(colors.getNpc().append(npcName)).append(Component.text(": ")).append(response));
         }
 
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        schedulerProvider.runTaskForEntity(profile.getPlayer(), () -> {
             inv.setContents(buttons);
             switching = true;
             profile.getPlayer().openInventory(inv);
@@ -292,10 +298,10 @@ public class InventoryConvIO implements Listener, ConversationIO {
             final SkullMeta npcMeta = (SkullMeta) npcHead.getItemMeta();
             npcMeta.displayName(colors.getNpc().append(npcName));
             npcHead.setItemMeta(npcMeta);
-            Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            schedulerProvider.runTaskAsync(() -> {
                 try {
                     npcHead.setItemMeta(updateSkullMeta((SkullMeta) npcHead.getItemMeta(), plainTextNpcName));
-                    Bukkit.getScheduler().runTask(plugin, () -> {
+                    schedulerProvider.runTaskForEntity(profile.getPlayer(), () -> {
                         SKULL_CACHE.put(plainTextNpcName, npcHead);
                         inv.setItem(0, npcHead);
                     });
@@ -314,7 +320,7 @@ public class InventoryConvIO implements Listener, ConversationIO {
 
     @SuppressWarnings("deprecation")
     protected SkullMeta updateSkullMeta(final SkullMeta meta, final String plainTextNpcName) {
-        if (Bukkit.isPrimaryThread()) {
+        if (schedulerProvider.isPrimaryThread() || schedulerProvider.isOwnedByCurrentRegion(profile.getPlayer())) {
             throw new IllegalStateException("Must be called async");
         }
         if (!Bukkit.createProfile(plainTextNpcName).complete()) {
@@ -391,9 +397,16 @@ public class InventoryConvIO implements Listener, ConversationIO {
             return;
         }
         if (conv.isMovementBlock()) {
-            Bukkit.getScheduler().runTask(plugin, () -> {
-                profile.getPlayer().teleport(loc);
-                profile.getPlayer().openInventory(inv);
+            schedulerProvider.runTaskForEntity(profile.getPlayer(), () -> {
+                final Player player = profile.getPlayer();
+                schedulerProvider.teleportAsync(player, loc).thenRun(() -> {
+                    schedulerProvider.runTaskForEntity(player, () -> {
+                        player.openInventory(inv);
+                    });
+                }).exceptionally(throwable -> {
+                    log.warn(conv.getPackage(), "Failed to teleport player back: %s".formatted(throwable.getMessage()), throwable);
+                    return null;
+                });
             });
         } else {
             conv.endConversation();
@@ -431,7 +444,7 @@ public class InventoryConvIO implements Listener, ConversationIO {
         if (conv.hasNextNPCOption()) {
             endCallback = callback;
         } else {
-            Bukkit.getScheduler().runTask(plugin, () -> {
+            schedulerProvider.runTaskForEntity(profile.getPlayer(), () -> {
                 profile.getPlayer().closeInventory();
                 callback.run();
             });

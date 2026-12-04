@@ -14,6 +14,7 @@ import org.betonquest.betonquest.database.PlayerData;
 import org.betonquest.betonquest.feature.journal.Journal;
 import org.betonquest.betonquest.kernel.processor.quest.ObjectiveProcessor;
 import org.betonquest.betonquest.quest.objective.resourcepack.ResourcepackObjective;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.web.updater.Updater;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -26,8 +27,6 @@ import org.bukkit.event.player.AsyncPlayerPreLoginEvent.Result;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerResourcePackStatusEvent;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitScheduler;
 
 /**
  * Listener which handles data loading/saving when players are joining/quitting.
@@ -50,14 +49,9 @@ public class JoinQuitListener implements Listener {
     private final ConfigAccessor config;
 
     /**
-     * Bukkit scheduler.
+     * The scheduler provider to schedule region-aware tasks.
      */
-    private final BukkitScheduler scheduler;
-
-    /**
-     * The plugin instance.
-     */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Quest Type API.
@@ -89,21 +83,20 @@ public class JoinQuitListener implements Listener {
      *
      * @param log               the logger for debug messages
      * @param config            the plugin configuration file
-     * @param scheduler         the Bukkit scheduler
-     * @param plugin            the plugin instance
+     * @param schedulerProvider the scheduler provider to schedule region-aware tasks
      * @param questTypeApi      the object to get player Objectives
      * @param playerDataStorage the storage for un-/loading player data
      * @param conversations     the Conversation API
      * @param profileProvider   the profile provider instance
      * @param updater           the updater to notify players
      */
-    public JoinQuitListener(final BetonQuestLogger log, final ConfigAccessor config, final BukkitScheduler scheduler,
-                            final Plugin plugin, final ObjectiveProcessor questTypeApi, final PlayerDataStorage playerDataStorage,
-                            final Conversations conversations, final ProfileProvider profileProvider, final Updater updater) {
+    public JoinQuitListener(final BetonQuestLogger log, final ConfigAccessor config,
+                            final SchedulerProvider schedulerProvider, final ObjectiveProcessor questTypeApi,
+                            final PlayerDataStorage playerDataStorage, final Conversations conversations,
+                            final ProfileProvider profileProvider, final Updater updater) {
         this.log = log;
         this.config = config;
-        this.scheduler = scheduler;
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.questTypeApi = questTypeApi;
         this.playerDataStorage = playerDataStorage;
         this.conversations = conversations;
@@ -183,8 +176,7 @@ public class JoinQuitListener implements Listener {
         for (final Objective objective : questTypeApi.getForProfile(onlineProfile)) {
             questTypeApi.pause(onlineProfile, objective.getObjectiveID());
         }
-        scheduler.scheduleSyncDelayedTask(plugin, () -> {
-            playerDataStorage.remove(onlineProfile);
-        });
+        final Runnable removeData = () -> playerDataStorage.remove(onlineProfile);
+        schedulerProvider.runTaskForEntity(player, removeData, removeData, 1L);
     }
 }

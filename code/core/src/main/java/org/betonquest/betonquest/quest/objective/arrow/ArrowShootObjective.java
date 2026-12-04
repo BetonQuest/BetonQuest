@@ -5,12 +5,11 @@ import org.betonquest.betonquest.api.QuestException;
 import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveService;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.entity.ProjectileHitEvent;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitRunnable;
 
 /**
  * Requires the player to shoot a target with a bow.
@@ -18,9 +17,9 @@ import org.bukkit.scheduler.BukkitRunnable;
 public class ArrowShootObjective extends DefaultObjective {
 
     /**
-     * Plugin instance to run tasks.
+     * The scheduler provider to schedule the hit check with.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Location where the arrow should hit.
@@ -35,15 +34,16 @@ public class ArrowShootObjective extends DefaultObjective {
     /**
      * Constructor for the ArrowShootObjective.
      *
-     * @param service  the objective service
-     * @param plugin   the plugin instance to run tasks
-     * @param location the location where the arrow should hit
-     * @param range    the range around the location where the arrow should hit
+     * @param service           the objective service
+     * @param schedulerProvider the scheduler provider to schedule the hit check with
+     * @param location          the location where the arrow should hit
+     * @param range             the range around the location where the arrow should hit
      * @throws QuestException if there is an error in the instruction
      */
-    public ArrowShootObjective(final ObjectiveService service, final Plugin plugin, final Argument<Location> location, final Argument<Number> range) throws QuestException {
+    public ArrowShootObjective(final ObjectiveService service, final SchedulerProvider schedulerProvider, final Argument<Location> location,
+                               final Argument<Number> range) throws QuestException {
         super(service);
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
         this.location = location;
         this.range = range;
     }
@@ -64,15 +64,12 @@ public class ArrowShootObjective extends DefaultObjective {
         final double pRange = range.getValue(onlineProfile).doubleValue();
         // check if the arrow is in the right place in the next tick
         // wait one tick, let the arrow land completely
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                final Location arrowLocation = arrow.getLocation();
-                if (arrowLocation.getWorld().equals(location.getWorld())
-                        && arrowLocation.distanceSquared(location) < pRange * pRange) {
-                    getService().complete(onlineProfile);
-                }
+        schedulerProvider.runTaskForEntity(arrow, () -> {
+            final Location arrowLocation = arrow.getLocation();
+            if (arrowLocation.getWorld().equals(location.getWorld())
+                    && arrowLocation.distanceSquared(location) < pRange * pRange) {
+                getService().complete(onlineProfile);
             }
-        }.runTask(plugin);
+        });
     }
 }

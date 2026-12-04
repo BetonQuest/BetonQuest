@@ -1,12 +1,10 @@
 package org.betonquest.betonquest.api;
 
-import org.betonquest.betonquest.BetonQuest;
 import org.betonquest.betonquest.api.bukkit.event.ProfileEvent;
 import org.betonquest.betonquest.api.profile.Profile;
-import org.bukkit.Bukkit;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.entity.Entity;
 import org.bukkit.event.HandlerList;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -32,18 +30,33 @@ public final class MobKillNotifier {
     private static MobKillNotifier instance;
 
     /**
+     * The scheduler provider used to schedule the cleanup task.
+     */
+    @Nullable
+    private static SchedulerProvider schedulerProvider;
+
+    /**
+     * The scheduler provider of this notifier.
+     */
+    private final SchedulerProvider provider;
+
+    /**
      * Already counted entities.
      */
     private final List<UUID> entities = new ArrayList<>();
 
-    private MobKillNotifier() {
-        final BukkitRunnable cleaner = new BukkitRunnable() {
-            @Override
-            public void run() {
-                entities.clear();
-            }
-        };
-        cleaner.runTaskTimer(BetonQuest.getInstance(), 1, 1);
+    private MobKillNotifier(final SchedulerProvider provider) {
+        this.provider = provider;
+        provider.runTaskTimer(entities::clear, 1, 1);
+    }
+
+    /**
+     * Sets the scheduler provider used to schedule the cleanup task.
+     *
+     * @param provider the scheduler provider
+     */
+    public static void setSchedulerProvider(final SchedulerProvider provider) {
+        schedulerProvider = provider;
     }
 
     /**
@@ -55,16 +68,22 @@ public final class MobKillNotifier {
      */
     @SuppressWarnings("PMD.AvoidSynchronizedStatement")
     public static void addKill(final Profile killer, final Entity killed) {
+        final MobKillNotifier notifier;
         synchronized (MobKillNotifier.class) {
             if (instance == null) {
-                instance = new MobKillNotifier();
+                final SchedulerProvider provider = schedulerProvider;
+                if (provider == null) {
+                    throw new IllegalStateException("MobKillNotifier is not initialized with a scheduler provider");
+                }
+                instance = new MobKillNotifier(provider);
             }
             if (instance.entities.contains(killed.getUniqueId())) {
                 return;
             }
             instance.entities.add(killed.getUniqueId());
+            notifier = instance;
         }
-        new MobKilledEvent(killer, !Bukkit.getServer().isPrimaryThread(), killed).callEvent();
+        new MobKilledEvent(killer, !notifier.provider.isPrimaryThread(), killed).callEvent();
     }
 
     /**
@@ -99,7 +118,7 @@ public final class MobKillNotifier {
         }
 
         /**
-         * Get the entity to progress.
+         * Get the entity that was killed.
          *
          * @return the entity that was killed
          */

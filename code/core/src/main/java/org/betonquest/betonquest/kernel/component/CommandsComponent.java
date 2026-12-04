@@ -35,6 +35,7 @@ import org.betonquest.betonquest.lib.dependency.component.AbstractCoreComponent;
 import org.betonquest.betonquest.logger.PlayerLogWatcher;
 import org.betonquest.betonquest.logger.handler.chat.AccumulatingReceiverSelector;
 import org.betonquest.betonquest.logger.handler.history.HistoryHandler;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.web.updater.Updater;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -62,7 +63,7 @@ public class CommandsComponent extends AbstractCoreComponent {
                 Saver.class, ItemTypeRegistry.class, JournalEntryProcessor.class, CompassManager.class,
                 CancelerProcessor.class, Identifiers.class, ItemManager.class, ActionManager.class,
                 ConditionManager.class, ObjectiveManager.class, LanguageProvider.class,
-                AccumulatingReceiverSelector.class, HistoryHandler.class, Reloader.class);
+                AccumulatingReceiverSelector.class, HistoryHandler.class, Reloader.class, SchedulerProvider.class);
     }
 
     @Override
@@ -93,13 +94,14 @@ public class CommandsComponent extends AbstractCoreComponent {
         final AccumulatingReceiverSelector receiverSelector = getDependency(AccumulatingReceiverSelector.class);
         final HistoryHandler debugHistoryHandler = getDependency(HistoryHandler.class);
         final Reloader reloader = getDependency(Reloader.class);
+        final SchedulerProvider schedulerProvider = getDependency(SchedulerProvider.class);
 
         final PlayerLogWatcher playerLogWatcher = new PlayerLogWatcher(receiverSelector);
         final ConstructorParams questCommandParams = new ConstructorParams(loggerFactory,
                 configAccessorFactory, playerDataStorage, profileProvider, localizations, updater,
                 compatibility, connector, saver, questPackageManager, config, debugHistoryHandler,
                 playerLogWatcher, identifiers, globalData, journalEntryProcessor,
-                itemRegistry, actionManager, conditionManager, objectiveManager, itemManager, reloader);
+                itemRegistry, actionManager, conditionManager, objectiveManager, itemManager, reloader, schedulerProvider);
         final QuestCommand questCommand = new QuestCommand(javaPlugin, loggerFactory.create(QuestCommand.class), questCommandParams);
         javaPlugin.getCommand("betonquest").setExecutor(questCommand);
         javaPlugin.getCommand("betonquest").setTabCompleter(questCommand);

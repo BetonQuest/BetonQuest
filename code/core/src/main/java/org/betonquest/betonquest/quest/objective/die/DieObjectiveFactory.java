@@ -7,6 +7,7 @@ import org.betonquest.betonquest.api.instruction.Instruction;
 import org.betonquest.betonquest.api.quest.objective.Objective;
 import org.betonquest.betonquest.api.quest.objective.ObjectiveFactory;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveService;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -19,16 +20,24 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 public class DieObjectiveFactory implements ObjectiveFactory {
 
     /**
-     * Creates a new instance of the DieObjectiveFactory.
+     * The scheduler provider to schedule the respawn with.
      */
-    public DieObjectiveFactory() {
+    private final SchedulerProvider schedulerProvider;
+
+    /**
+     * Creates a new instance of the DieObjectiveFactory.
+     *
+     * @param schedulerProvider the scheduler provider to schedule the respawn with
+     */
+    public DieObjectiveFactory(final SchedulerProvider schedulerProvider) {
+        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
     public Objective parseInstruction(final Instruction instruction, final ObjectiveService service) throws QuestException {
         final FlagArgument<Boolean> cancel = instruction.bool().getFlag("cancel", true);
         final Argument<Location> location = instruction.location().get("respawn").orElse(null);
-        final DieObjective objective = new DieObjective(service, cancel, location);
+        final DieObjective objective = new DieObjective(service, schedulerProvider, cancel, location);
         service.request(EntityDeathEvent.class).priority(EventPriority.MONITOR).onlineHandler(objective::onDeath)
                 .entity(EntityDeathEvent::getEntity).subscribe(true);
         service.request(PlayerRespawnEvent.class).priority(EventPriority.MONITOR).onlineHandler(objective::onRespawn)

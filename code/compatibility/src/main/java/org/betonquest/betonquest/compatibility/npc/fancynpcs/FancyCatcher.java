@@ -9,9 +9,9 @@ import org.betonquest.betonquest.api.profile.ProfileProvider;
 import org.betonquest.betonquest.api.quest.npc.NpcInteractCatcher;
 import org.betonquest.betonquest.api.service.npc.NpcRegistry;
 import org.betonquest.betonquest.quest.objective.interact.Interaction;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.plugin.Plugin;
 
 /**
  * Catches interaction with FancyNpcs.
@@ -19,20 +19,21 @@ import org.bukkit.plugin.Plugin;
 public class FancyCatcher extends NpcInteractCatcher<Npc> {
 
     /**
-     * The plugin instance to run tasks on.
+     * The scheduler to pass to the Npc adapters.
      */
-    private final Plugin plugin;
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Initializes the Fancy catcher.
      *
-     * @param plugin          the plugin instance to run tasks on
-     * @param profileProvider the profile provider instance
-     * @param npcRegistry     the registry to identify the clicked Npc
+     * @param schedulerProvider the scheduler to run visibility updates with
+     * @param profileProvider   the profile provider instance
+     * @param npcRegistry       the registry to identify the clicked Npc
      */
-    public FancyCatcher(final Plugin plugin, final ProfileProvider profileProvider, final NpcRegistry npcRegistry) {
+    public FancyCatcher(final SchedulerProvider schedulerProvider, final ProfileProvider profileProvider,
+                        final NpcRegistry npcRegistry) {
         super(profileProvider, npcRegistry);
-        this.plugin = plugin;
+        this.schedulerProvider = schedulerProvider;
     }
 
     /**
@@ -51,7 +52,7 @@ public class FancyCatcher extends NpcInteractCatcher<Npc> {
             return;
         }
 
-        if (interactLogic(event.getPlayer(), new FancyAdapter(plugin, event.getNpc()), interaction,
+        if (interactLogic(event.getPlayer(), new FancyAdapter(schedulerProvider, event.getNpc()), interaction,
                 false, event.isAsynchronous())) {
             event.setCancelled(true);
         }
@@ -65,7 +66,7 @@ public class FancyCatcher extends NpcInteractCatcher<Npc> {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onLocationChange(final NpcModifyEvent event) {
         if (event.getModification() == NpcModifyEvent.NpcModification.LOCATION) {
-            new NpcVisibilityUpdateEvent(new FancyAdapter(plugin, event.getNpc())).callEvent();
+            new NpcVisibilityUpdateEvent(new FancyAdapter(schedulerProvider, event.getNpc())).callEvent();
         }
     }
 }

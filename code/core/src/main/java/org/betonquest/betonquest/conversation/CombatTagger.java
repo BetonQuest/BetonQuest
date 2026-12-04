@@ -1,17 +1,17 @@
 package org.betonquest.betonquest.conversation;
 
-import org.betonquest.betonquest.BetonQuest;
 import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.profile.ProfileProvider;
 import org.betonquest.betonquest.lib.profile.ProfileKeyMap;
+import org.betonquest.betonquest.util.scheduler.ScheduledTaskHandle;
+import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,14 +25,19 @@ public class CombatTagger implements Listener {
     /**
      * Contains a player profile if it is tagged as "in combat".
      * <p>
-     * The Runnable removes the entry from the same map after the delay.
+     * The scheduled task removes the entry from the same map after the delay.
      */
-    private static Map<Profile, BukkitRunnable> taggers = Map.of();
+    private static Map<Profile, ScheduledTaskHandle> taggers = Map.of();
 
     /**
      * The profile provider instance.
      */
     private final ProfileProvider profileProvider;
+
+    /**
+     * Scheduler provider used to schedule the untagging task.
+     */
+    private final SchedulerProvider schedulerProvider;
 
     /**
      * Delay in seconds after a player profile is untagged from "in combat".
@@ -42,12 +47,15 @@ public class CombatTagger implements Listener {
     /**
      * Create the combat listener.
      *
-     * @param profileProvider the profile provider instance
-     * @param delay           the delay in seconds after a player profile is untagged from "in combat"
+     * @param profileProvider   the profile provider instance
+     * @param schedulerProvider the scheduler provider to schedule the untagging task
+     * @param delay             the delay in seconds after a player profile is untagged from "in combat"
      */
     @SuppressWarnings("PMD.AssignmentToNonFinalStatic")
-    public CombatTagger(final ProfileProvider profileProvider, final int delay) {
+    public CombatTagger(final ProfileProvider profileProvider, final SchedulerProvider schedulerProvider,
+                        final int delay) {
         this.profileProvider = profileProvider;
+        this.schedulerProvider = schedulerProvider;
         this.delay = delay;
         taggers = new ProfileKeyMap<>(profileProvider);
     }
@@ -77,17 +85,13 @@ public class CombatTagger implements Listener {
             profiles.add(profileProvider.getProfile((Player) event.getDamager()));
         }
         for (final Profile profile : profiles) {
-            final BukkitRunnable run = taggers.get(profile);
-            if (run != null) {
-                run.cancel();
+            final ScheduledTaskHandle running = taggers.get(profile);
+            if (running != null) {
+                running.cancel();
             }
-            taggers.put(profile, new BukkitRunnable() {
-                @Override
-                public void run() {
-                    taggers.remove(profile);
-                }
-            });
-            taggers.get(profile).runTaskLater(BetonQuest.getInstance(), delay * 20L);
+            final ScheduledTaskHandle handle = schedulerProvider.runTaskLater(() -> taggers.remove(profile),
+                    delay * 20L);
+            taggers.put(profile, handle);
         }
     }
 
@@ -99,9 +103,9 @@ public class CombatTagger implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDeath(final PlayerDeathEvent event) {
         final OnlineProfile onlineProfile = profileProvider.getProfile(event.getEntity());
-        final BukkitRunnable runnable = taggers.remove(onlineProfile);
-        if (runnable != null) {
-            runnable.cancel();
+        final ScheduledTaskHandle running = taggers.remove(onlineProfile);
+        if (running != null) {
+            running.cancel();
         }
     }
 }
