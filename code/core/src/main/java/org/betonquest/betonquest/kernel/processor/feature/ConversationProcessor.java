@@ -119,30 +119,30 @@ public class ConversationProcessor extends SectionProcessor<ConversationIdentifi
     /**
      * Create a new Conversation Data Processor to load and process conversation data.
      *
-     * @param log                  the custom logger for this class
-     * @param loggerFactory        the logger factory to create new class specific logger
-     * @param plugin               the plugin instance used for new conversation data
-     * @param textCreator          the text creator to parse text
-     * @param placeholderProcessor the placeholder processor to resolve placeholders
-     * @param questPackageManager  the quest package manager to load quest packages
-     * @param profileProvider      the profile provider to access profiles
-     * @param configAccessor       the config accessor
-     * @param convIORegistry       the registry for available ConversationIOs
-     * @param interceptorRegistry  the registry for available Interceptors
-     * @param placeholders         the {@link PlaceholderManager} to create and resolve placeholders
-     * @param localizations        the Localizations instance to use for ingame notifications
-     * @param actionManager        the action manager
-     * @param conditionManager     the condition manager
-     * @param identifierFactory    the identifier factory to create {@link ConversationIdentifier}s for this type
-     * @param identifiers          the identifiers registry
-     * @param saver                the saver to save data
+     * @param log                    the custom logger for this class
+     * @param loggerFactory          the logger factory to create new class specific logger
+     * @param plugin                 the plugin instance used for new conversation data
+     * @param textCreator            the text creator to parse text
+     * @param placeholderProcessor   the placeholder processor to resolve placeholders
+     * @param questPackageManager    the quest package manager to load quest packages
+     * @param profileProvider        the profile provider to access profiles
+     * @param configAccessor         the config accessor
+     * @param conversationIORegistry the registry for available ConversationIOs
+     * @param interceptorRegistry    the registry for available Interceptors
+     * @param placeholders           the {@link PlaceholderManager} to create and resolve placeholders
+     * @param localizations          the Localizations instance to use for ingame notifications
+     * @param actionManager          the action manager
+     * @param conditionManager       the condition manager
+     * @param identifierFactory      the identifier factory to create {@link ConversationIdentifier}s for this type
+     * @param identifiers            the identifiers registry
+     * @param saver                  the saver to save data
      */
     @SuppressWarnings("PMD.ExcessiveParameterList")
     public ConversationProcessor(final BetonQuestLogger log, final BetonQuestLoggerFactory loggerFactory,
                                  final Plugin plugin, final ParsedSectionTextCreator textCreator,
                                  final QuestPackageManager questPackageManager, final PlaceholderProcessor placeholderProcessor,
                                  final ProfileProvider profileProvider, final ConfigAccessor configAccessor,
-                                 final ConversationIORegistry convIORegistry, final InterceptorRegistry interceptorRegistry,
+                                 final ConversationIORegistry conversationIORegistry, final InterceptorRegistry interceptorRegistry,
                                  final Instructions placeholders, final Localizations localizations,
                                  final ActionManager actionManager, final ConditionManager conditionManager,
                                  final IdentifierFactory<ConversationIdentifier> identifierFactory,
@@ -156,7 +156,7 @@ public class ConversationProcessor extends SectionProcessor<ConversationIdentifi
         this.textCreator = textCreator;
         this.questPackageManager = questPackageManager;
         this.placeholderProcessor = placeholderProcessor;
-        this.convIORegistry = convIORegistry;
+        this.convIORegistry = conversationIORegistry;
         this.interceptorRegistry = interceptorRegistry;
         this.configAccessor = configAccessor;
         this.conditionManager = conditionManager;

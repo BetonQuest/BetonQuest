@@ -17,10 +17,10 @@ public class ItemIdentifierFactory extends DefaultIdentifierFactory<ItemIdentifi
     /**
      * Create a new identifier factory.
      *
-     * @param packManager the quest package manager to resolve relative paths
+     * @param packageManager the quest package manager to resolve relative paths
      */
-    public ItemIdentifierFactory(final QuestPackageManager packManager) {
-        super(packManager, "Item");
+    public ItemIdentifierFactory(final QuestPackageManager packageManager) {
+        super(packageManager, "Item");
     }
 
     @Override

@@ -50,7 +50,7 @@ public class ActionProcessor extends TypedQuestProcessor<ActionIdentifier, Actio
      *
      * @param log                     the custom logger for this class
      * @param actionIdentifierFactory the factory to create action identifiers
-     * @param actionTypes             the available action types
+     * @param actionTypeRegistry      the available action types
      * @param scheduler               the bukkit scheduler to run sync tasks
      * @param instructionApi          the instruction api
      * @param plugin                  the plugin instance
@@ -58,9 +58,9 @@ public class ActionProcessor extends TypedQuestProcessor<ActionIdentifier, Actio
      */
     public ActionProcessor(final BetonQuestLogger log,
                            final IdentifierFactory<ActionIdentifier> actionIdentifierFactory,
-                           final ActionTypeRegistry actionTypes, final BukkitScheduler scheduler,
+                           final ActionTypeRegistry actionTypeRegistry, final BukkitScheduler scheduler,
                            final Instructions instructionApi, final Plugin plugin, final ConditionManager conditionManager) {
-        super(log, actionTypes, actionIdentifierFactory, instructionApi, "Action", "actions");
+        super(log, actionTypeRegistry, actionIdentifierFactory, instructionApi, "Action", "actions");
         this.scheduler = scheduler;
         this.plugin = plugin;
         this.sectionFactory = identifier -> {

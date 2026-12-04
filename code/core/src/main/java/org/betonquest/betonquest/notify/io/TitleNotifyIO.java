@@ -38,13 +38,13 @@ public class TitleNotifyIO extends NotifyIO {
     /**
      * Create a new Title Notify IO.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
-     * @param pack         the source pack to resolve placeholders
-     * @param data         the customization data for notifications
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param pack               the source pack to resolve placeholders
+     * @param data               the customization data for notifications
      * @throws QuestException when the data could not be parsed
      */
-    public TitleNotifyIO(final PlaceholderManager placeholders, @Nullable final QuestPackage pack, final Map<String, String> data) throws QuestException {
-        super(placeholders, pack, data);
+    public TitleNotifyIO(final PlaceholderManager placeholderManager, @Nullable final QuestPackage pack, final Map<String, String> data) throws QuestException {
+        super(placeholderManager, pack, data);
 
         fadeIn = getNumberData("fadein", 10);
         stay = getNumberData("stay", 70);

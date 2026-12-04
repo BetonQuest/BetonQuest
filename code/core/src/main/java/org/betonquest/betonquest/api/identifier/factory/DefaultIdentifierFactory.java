@@ -39,11 +39,11 @@ public abstract class DefaultIdentifierFactory<I extends Identifier> implements 
     /**
      * Create a new identifier factory.
      *
-     * @param packManager      the quest package manager to resolve relative paths
+     * @param packageManager   the quest package manager to resolve relative paths
      * @param readableTypeName the readable type name of the identifier
      */
-    public DefaultIdentifierFactory(final QuestPackageManager packManager, final String readableTypeName) {
-        this.packManager = packManager;
+    public DefaultIdentifierFactory(final QuestPackageManager packageManager, final String readableTypeName) {
+        this.packManager = packageManager;
         this.readableTypeName = readableTypeName;
     }
 

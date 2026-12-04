@@ -42,14 +42,14 @@ public class UpdatedTotemNotifyIO extends NotifyIO {
     /**
      * Creates a new UpdatedTotemNotifyIO instance based on the user's instruction string.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
-     * @param pack         the related {@link QuestPackage}
-     * @param data         map with user instructions.
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param pack               the related {@link QuestPackage}
+     * @param data               map with user instructions.
      * @throws QuestException if the user's input couldn't be parsed.
      */
-    public UpdatedTotemNotifyIO(final PlaceholderManager placeholders, @Nullable final QuestPackage pack, final Map<String, String> data) throws QuestException {
-        super(placeholders, pack, data);
-        itemModel = data.containsKey("itemmodel") ? new DefaultArgument<>(placeholders, pack, data.getOrDefault("itemmodel", ""),
+    public UpdatedTotemNotifyIO(final PlaceholderManager placeholderManager, @Nullable final QuestPackage pack, final Map<String, String> data) throws QuestException {
+        super(placeholderManager, pack, data);
+        itemModel = data.containsKey("itemmodel") ? new DefaultArgument<>(placeholderManager, pack, data.getOrDefault("itemmodel", ""),
                 input -> {
                     final NamespacedKey key = NamespacedKey.fromString(input);
                     if (key == null) {

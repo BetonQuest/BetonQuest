@@ -46,16 +46,16 @@ public class BetonQuestPlaceholder extends PlaceholderExpansion {
      *
      * @param log             the custom logger for this class
      * @param profileProvider the profile provider instance
-     * @param placeholders    the {@link PlaceholderManager} to create and resolve placeholders
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
      * @param authors         the combined author string
      * @param version         the version string
      */
-    public BetonQuestPlaceholder(final BetonQuestLogger log, final ProfileProvider profileProvider, final PlaceholderManager placeholders,
+    public BetonQuestPlaceholder(final BetonQuestLogger log, final ProfileProvider profileProvider, final PlaceholderManager placeholderManager,
                                  final String authors, final String version) {
         super();
         this.log = log;
         this.profileProvider = profileProvider;
-        this.placeholders = placeholders;
+        this.placeholders = placeholderManager;
         this.authors = authors;
         this.version = version;
     }

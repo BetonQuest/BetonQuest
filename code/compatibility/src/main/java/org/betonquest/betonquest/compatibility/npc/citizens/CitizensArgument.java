@@ -37,7 +37,7 @@ public class CitizensArgument implements InstructionArgumentParser<NpcIdentifier
     }
 
     @Override
-    public NpcIdentifier apply(final PlaceholderManager placeholders, final QuestPackageManager packManager, final QuestPackage pack, final String string) throws QuestException {
+    public NpcIdentifier apply(final PlaceholderManager placeholderManager, final QuestPackageManager packageManager, final QuestPackage pack, final String string) throws QuestException {
         final NpcIdentifier npcId = identifierFactory.parseIdentifier(pack, string);
         final Instruction npcInstruction = instructionApi.create(npcId, npcId.readRawInstruction());
         if (!"citizens".equals(npcInstruction.getPart(0))) {

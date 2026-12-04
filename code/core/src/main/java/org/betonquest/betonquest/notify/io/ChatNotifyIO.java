@@ -30,14 +30,14 @@ public class ChatNotifyIO extends NotifyIO {
     /**
      * Create a new Chat Notify IO.
      *
-     * @param placeholders  the {@link PlaceholderManager} to create and resolve placeholders
-     * @param pack          the source pack to resolve placeholders
-     * @param data          the customization data for notifications
-     * @param conversations the Conversation API
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param pack               the source pack to resolve placeholders
+     * @param data               the customization data for notifications
+     * @param conversations      the Conversation API
      * @throws QuestException when data could not be parsed
      */
-    public ChatNotifyIO(final PlaceholderManager placeholders, @Nullable final QuestPackage pack, final Map<String, String> data, final Conversations conversations) throws QuestException {
-        super(placeholders, pack, data);
+    public ChatNotifyIO(final PlaceholderManager placeholderManager, @Nullable final QuestPackage pack, final Map<String, String> data, final Conversations conversations) throws QuestException {
+        super(placeholderManager, pack, data);
         final String raw = data.get("bypassinterceptor");
         this.bypassInterceptor = raw != null && new BooleanParser().apply(raw);
         this.conversations = conversations;

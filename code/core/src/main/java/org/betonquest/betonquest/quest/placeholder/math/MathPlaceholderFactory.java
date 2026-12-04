@@ -33,10 +33,10 @@ public class MathPlaceholderFactory implements PlayerPlaceholderFactory, Playerl
     /**
      * Create a new factory to create Math Placeholders.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
      */
-    public MathPlaceholderFactory(final PlaceholderManager placeholders) {
-        this.placeholders = placeholders;
+    public MathPlaceholderFactory(final PlaceholderManager placeholderManager) {
+        this.placeholders = placeholderManager;
     }
 
     @Override

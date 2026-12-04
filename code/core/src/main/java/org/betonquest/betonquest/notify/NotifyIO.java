@@ -47,24 +47,24 @@ public abstract class NotifyIO {
     /**
      * Create a new Notify IO.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
-     * @param pack         the source pack to resolve placeholders
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param pack               the source pack to resolve placeholders
      * @throws QuestException when data could not be parsed
      */
-    protected NotifyIO(final PlaceholderManager placeholders, final QuestPackage pack) throws QuestException {
-        this(placeholders, pack, new HashMap<>());
+    protected NotifyIO(final PlaceholderManager placeholderManager, final QuestPackage pack) throws QuestException {
+        this(placeholderManager, pack, new HashMap<>());
     }
 
     /**
      * Create a new Notify IO.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
-     * @param pack         the source pack to resolve placeholders
-     * @param data         the customization data for notifications
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param pack               the source pack to resolve placeholders
+     * @param data               the customization data for notifications
      * @throws QuestException when data could not be parsed
      */
-    protected NotifyIO(final PlaceholderManager placeholders, @Nullable final QuestPackage pack, final Map<String, String> data) throws QuestException {
-        this.placeholders = placeholders;
+    protected NotifyIO(final PlaceholderManager placeholderManager, @Nullable final QuestPackage pack, final Map<String, String> data) throws QuestException {
+        this.placeholders = placeholderManager;
         this.data = data;
         this.pack = pack;
         sound = new NotifySound(this);

@@ -40,8 +40,8 @@ public class DecoratableArgumentParser<T> implements DecoratedArgumentParser<T> 
     }
 
     @Override
-    public T apply(final PlaceholderManager placeholders, final QuestPackageManager packManager, final QuestPackage pack, final String string) throws QuestException {
-        return argumentParser.apply(placeholders, packManager, pack, string);
+    public T apply(final PlaceholderManager placeholderManager, final QuestPackageManager packageManager, final QuestPackage pack, final String string) throws QuestException {
+        return argumentParser.apply(placeholderManager, packageManager, pack, string);
     }
 
     @Override
@@ -84,20 +84,20 @@ public class DecoratableArgumentParser<T> implements DecoratedArgumentParser<T> 
                 Optional.ofNullable(expected.equalsIgnoreCase(string) ? fixedValue : apply(placeholders, packManager, pack, string)));
     }
 
-    private <R, A> R parseCollect(final PlaceholderManager placeholders, final QuestPackageManager packManager, final QuestPackage pack,
+    private <R, A> R parseCollect(final PlaceholderManager placeholderManager, final QuestPackageManager packageManager, final QuestPackage pack,
                                   final String string, final Collector<T, A, R> collector) throws QuestException {
         final String[] elements = StringUtils.split(string, ",");
         final Stream.Builder<T> streamBuilder = Stream.builder();
         for (final String element : elements) {
-            final T resolved = apply(placeholders, packManager, pack, element);
+            final T resolved = apply(placeholderManager, packageManager, pack, element);
             streamBuilder.add(resolved);
         }
         return streamBuilder.build().collect(collector);
     }
 
-    private T validateLocal(final ValueValidator<T> checker, final String errorMessage, final PlaceholderManager placeholders,
-                            final QuestPackageManager packManager, final QuestPackage pack, final String string) throws QuestException {
-        final T value = apply(placeholders, packManager, pack, string);
+    private T validateLocal(final ValueValidator<T> checker, final String errorMessage, final PlaceholderManager placeholderManager,
+                            final QuestPackageManager packageManager, final QuestPackage pack, final String string) throws QuestException {
+        final T value = apply(placeholderManager, packageManager, pack, string);
         if (!checker.validate(value)) {
             throw new QuestException(errorMessage.formatted(string));
         }

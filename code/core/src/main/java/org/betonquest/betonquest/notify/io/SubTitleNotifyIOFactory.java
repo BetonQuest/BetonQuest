@@ -22,10 +22,10 @@ public class SubTitleNotifyIOFactory implements NotifyIOFactory {
     /**
      * Create a new Sub Title Notify IO factory.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
      */
-    public SubTitleNotifyIOFactory(final PlaceholderManager placeholders) {
-        this.placeholders = placeholders;
+    public SubTitleNotifyIOFactory(final PlaceholderManager placeholderManager) {
+        this.placeholders = placeholderManager;
     }
 
     @Override

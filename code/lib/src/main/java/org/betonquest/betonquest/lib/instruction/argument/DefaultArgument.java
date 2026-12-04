@@ -47,18 +47,18 @@ public class DefaultArgument<T> implements Argument<T> {
     /**
      * Resolves a string that may contain placeholders to an {@link Argument} of the given type.
      *
-     * @param placeholders    the {@link PlaceholderManager} to create and resolve placeholders
-     * @param pack            the package of the instruction in which the argument is used
-     * @param input           the string that may contain placeholders
-     * @param valueParser     the valueParser to convert the resolved argument to the given type
-     * @param earlyValidation whether to validate the input early to discover bugs and mistakes on creation
-     * @param cache           whether to store the result of the first successful apply and use that same object
-     *                        for each {@link #getValue(Profile)} - should only be used for unmodifiable objects
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param pack               the package of the instruction in which the argument is used
+     * @param input              the string that may contain placeholders
+     * @param valueParser        the valueParser to convert the resolved argument to the given type
+     * @param earlyValidation    whether to validate the input early to discover bugs and mistakes on creation
+     * @param cache              whether to store the result of the first successful apply and use that same object
+     *                           for each {@link #getValue(Profile)} - should only be used for unmodifiable objects
      * @throws QuestException if the placeholders could not be created or resolved to the given type
      */
-    public DefaultArgument(final PlaceholderManager placeholders, @Nullable final QuestPackage pack, final String input,
+    public DefaultArgument(final PlaceholderManager placeholderManager, @Nullable final QuestPackage pack, final String input,
                            final ValueParser<T> valueParser, final boolean earlyValidation, final boolean cache) throws QuestException {
-        final Map<String, Argument<String>> foundPlaceholders = getPlaceholders(placeholders, pack, input);
+        final Map<String, Argument<String>> foundPlaceholders = getPlaceholders(placeholderManager, pack, input);
         if (!foundPlaceholders.isEmpty()) {
             value = profile -> valueParser.apply(replaceEscapedPercent(getString(input, foundPlaceholders, profile)));
             return;
@@ -83,18 +83,18 @@ public class DefaultArgument<T> implements Argument<T> {
      * Forwards to {@link #DefaultArgument(PlaceholderManager, QuestPackage, String, ValueParser, boolean, boolean)}
      * with cache to false.
      *
-     * @param placeholders    the {@link PlaceholderManager} to create and resolve placeholders
-     * @param pack            the package of the instruction in which the argument is used
-     * @param input           the string that may contain placeholders
-     * @param valueParser     the valueParser to convert the resolved argument to the given type
-     * @param earlyValidation whether to validate the input early to discover bugs and mistakes on creation
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param pack               the package of the instruction in which the argument is used
+     * @param input              the string that may contain placeholders
+     * @param valueParser        the valueParser to convert the resolved argument to the given type
+     * @param earlyValidation    whether to validate the input early to discover bugs and mistakes on creation
      * @throws QuestException if the placeholders could not be created or resolved to the given type
      * @deprecated for removal in {@code 4.0.0}
      */
     @Deprecated(forRemoval = true, since = "3.3.0")
-    public DefaultArgument(final PlaceholderManager placeholders, @Nullable final QuestPackage pack, final String input,
+    public DefaultArgument(final PlaceholderManager placeholderManager, @Nullable final QuestPackage pack, final String input,
                            final ValueParser<T> valueParser, final boolean earlyValidation) throws QuestException {
-        this(placeholders, pack, input, valueParser, earlyValidation, false);
+        this(placeholderManager, pack, input, valueParser, earlyValidation, false);
     }
 
     /**
@@ -102,24 +102,24 @@ public class DefaultArgument<T> implements Argument<T> {
      * Forwards to {@link #DefaultArgument(PlaceholderManager, QuestPackage, String, ValueParser, boolean, boolean)}
      * with earlyValidation set to true by default and cache to false.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
-     * @param pack         the package of the instruction in which the argument is used
-     * @param input        the string that may contain placeholders
-     * @param valueParser  the valueParser to convert the resolved argument to the given type
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param pack               the package of the instruction in which the argument is used
+     * @param input              the string that may contain placeholders
+     * @param valueParser        the valueParser to convert the resolved argument to the given type
      * @throws QuestException if the placeholders could not be created or resolved to the given type
      */
-    public DefaultArgument(final PlaceholderManager placeholders, @Nullable final QuestPackage pack, final String input,
+    public DefaultArgument(final PlaceholderManager placeholderManager, @Nullable final QuestPackage pack, final String input,
                            final ValueParser<T> valueParser) throws QuestException {
-        this(placeholders, pack, input, valueParser, true, false);
+        this(placeholderManager, pack, input, valueParser, true, false);
     }
 
-    private Map<String, Argument<String>> getPlaceholders(final PlaceholderManager placeholders, @Nullable final QuestPackage pack,
+    private Map<String, Argument<String>> getPlaceholders(final PlaceholderManager placeholderManager, @Nullable final QuestPackage pack,
                                                           final String input)
             throws QuestException {
         final Map<String, Argument<String>> foundPlaceholders = new HashMap<>();
         for (final String placeholder : resolvePlaceholders(input)) {
             try {
-                final Argument<String> placeholderArgument = placeholders.create(pack, replaceEscapedPercent(placeholder));
+                final Argument<String> placeholderArgument = placeholderManager.create(pack, replaceEscapedPercent(placeholder));
                 foundPlaceholders.put(placeholder, placeholderArgument);
             } catch (final QuestException exception) {
                 throw new QuestException("Could not create placeholder '%s': %s".formatted(placeholder, exception.getMessage()), exception);

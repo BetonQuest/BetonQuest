@@ -60,15 +60,15 @@ public class BossBarNotifyIO extends NotifyIO {
     /**
      * Create a new Boss Bar Notify IO.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
-     * @param pack         the source pack to resolve placeholders
-     * @param data         the customization data for notifications
-     * @param plugin       the plugin to start tasks
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param pack               the source pack to resolve placeholders
+     * @param data               the customization data for notifications
+     * @param plugin             the plugin to start tasks
      * @throws QuestException when data could not be parsed
      */
     @SuppressWarnings("PMD.CyclomaticComplexity")
-    public BossBarNotifyIO(final PlaceholderManager placeholders, @Nullable final QuestPackage pack, final Map<String, String> data, final Plugin plugin) throws QuestException {
-        super(placeholders, pack, data);
+    public BossBarNotifyIO(final PlaceholderManager placeholderManager, @Nullable final QuestPackage pack, final Map<String, String> data, final Plugin plugin) throws QuestException {
+        super(placeholderManager, pack, data);
         this.plugin = plugin;
 
         flags = new ArrayList<>();

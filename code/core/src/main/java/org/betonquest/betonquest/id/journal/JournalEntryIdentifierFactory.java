@@ -18,10 +18,10 @@ public class JournalEntryIdentifierFactory extends DefaultIdentifierFactory<Jour
     /**
      * Create a new identifier factory.
      *
-     * @param packManager the quest package manager to resolve relative paths
+     * @param packageManager the quest package manager to resolve relative paths
      */
-    public JournalEntryIdentifierFactory(final QuestPackageManager packManager) {
-        super(packManager, "JournalEntry");
+    public JournalEntryIdentifierFactory(final QuestPackageManager packageManager) {
+        super(packageManager, "JournalEntry");
     }
 
     @Override

@@ -17,10 +17,10 @@ public class MenuIdentifierFactory extends DefaultIdentifierFactory<MenuIdentifi
     /**
      * Create a new identifier factory.
      *
-     * @param packManager the quest package manager to resolve relative paths
+     * @param packageManager the quest package manager to resolve relative paths
      */
-    public MenuIdentifierFactory(final QuestPackageManager packManager) {
-        super(packManager, "Menu");
+    public MenuIdentifierFactory(final QuestPackageManager packageManager) {
+        super(packageManager, "Menu");
     }
 
     @Override

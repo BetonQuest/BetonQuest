@@ -50,7 +50,7 @@ public class EncapsulatedNamedSubSectionParser<T> implements InstructionArgument
     }
 
     @Override
-    public List<T> apply(final PlaceholderManager placeholders, final QuestPackageManager packManager, final QuestPackage pack, final String path) throws QuestException {
+    public List<T> apply(final PlaceholderManager placeholderManager, final QuestPackageManager packageManager, final QuestPackage pack, final String path) throws QuestException {
         final ConfigurationSection sectionWithNamedSubSections = parentInstruction.getSection().getConfigurationSection(path);
         if (sectionWithNamedSubSections == null) {
             throw new QuestException("Section with named subsections '%s' does not exist".formatted(path));

@@ -17,10 +17,10 @@ public class ParticleIdentifierFactory extends DefaultIdentifierFactory<Particle
     /**
      * Create a new identifier factory.
      *
-     * @param packManager the quest package manager to resolve relative paths
+     * @param packageManager the quest package manager to resolve relative paths
      */
-    public ParticleIdentifierFactory(final QuestPackageManager packManager) {
-        super(packManager, "Particle");
+    public ParticleIdentifierFactory(final QuestPackageManager packageManager) {
+        super(packageManager, "Particle");
     }
 
     @Override

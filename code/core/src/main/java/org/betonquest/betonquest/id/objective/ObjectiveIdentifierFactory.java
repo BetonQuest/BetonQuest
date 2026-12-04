@@ -17,10 +17,10 @@ public class ObjectiveIdentifierFactory extends DefaultIdentifierFactory<Objecti
     /**
      * Create a new identifier factory.
      *
-     * @param packManager the quest package manager to resolve relative paths
+     * @param packageManager the quest package manager to resolve relative paths
      */
-    public ObjectiveIdentifierFactory(final QuestPackageManager packManager) {
-        super(packManager, "Objective");
+    public ObjectiveIdentifierFactory(final QuestPackageManager packageManager) {
+        super(packageManager, "Objective");
     }
 
     @Override

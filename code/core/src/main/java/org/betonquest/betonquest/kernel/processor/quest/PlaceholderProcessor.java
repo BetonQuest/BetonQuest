@@ -65,20 +65,20 @@ public class PlaceholderProcessor extends TypedQuestProcessor<PlaceholderIdentif
      * Create a new {@link PlaceholderManager} to store placeholders, resolves them and create new.
      *
      * @param log                          the custom logger for this class
-     * @param packManager                  the quest package manager to get quest packages from
-     * @param placeholderTypes             the available placeholder types
+     * @param packageManager               the quest package manager to get quest packages from
+     * @param placeholderTypeRegistry      the available placeholder types
      * @param scheduler                    the bukkit scheduler to run sync tasks
      * @param placeholderIdentifierFactory the factory to create placeholder identifiers
      * @param instructionApi               the instruction api
      * @param plugin                       the plugin instance
      */
-    public PlaceholderProcessor(final BetonQuestLogger log, final QuestPackageManager packManager,
-                                final PlaceholderTypeRegistry placeholderTypes, final BukkitScheduler scheduler,
+    public PlaceholderProcessor(final BetonQuestLogger log, final QuestPackageManager packageManager,
+                                final PlaceholderTypeRegistry placeholderTypeRegistry, final BukkitScheduler scheduler,
                                 final IdentifierFactory<PlaceholderIdentifier> placeholderIdentifierFactory,
                                 final Instructions instructionApi, final Plugin plugin) {
-        super(log, placeholderTypes, placeholderIdentifierFactory,
+        super(log, placeholderTypeRegistry, placeholderIdentifierFactory,
                 instructionApi, "Placeholder", "placeholders");
-        this.packManager = packManager;
+        this.packManager = packageManager;
         this.scheduler = scheduler;
         this.plugin = plugin;
     }
