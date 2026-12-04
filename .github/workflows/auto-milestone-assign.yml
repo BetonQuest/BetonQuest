@@ -1,0 +1,38 @@
+name: Auto Milestone Assign
+
+on:
+  pull_request_target:
+    types: [ opened, reopened ]
+  issues:
+    types: [ opened, reopened ]
+
+permissions:
+  issues: write
+
+jobs:
+  assign-milestone:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Assign oldest open version milestone
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.number }}
+        run: |
+          set -euo pipefail
+
+          milestones=$(gh api --paginate "repos/$GITHUB_REPOSITORY/milestones?state=open&per_page=100" | jq -s 'add')
+          oldest=$(jq '
+            map(select(.title | test("^[0-9]+\\.[0-9]+\\.[0-9]+$")))
+            | sort_by(.title | split(".") | [ (.[0] | tonumber), (.[1] | tonumber) ])
+            | first // empty
+          ' <<< "$milestones")
+
+          if [[ -z $oldest ]]; then
+            echo "::warning::No open milestones with version names were found; the issue or pull request milestone was not changed."
+            exit 0
+          fi
+
+          milestone_number=$(jq -r '.number' <<< "$oldest")
+          milestone_title=$(jq -r '.title' <<< "$oldest")
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" -F "milestone=$milestone_number" --silent
+          echo "Assigned milestone $milestone_title to issue or pull request #$ISSUE_NUMBER."
