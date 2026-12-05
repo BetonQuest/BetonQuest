@@ -1,5 +1,6 @@
 package org.betonquest.betonquest.util.scheduler;
 
+import org.betonquest.betonquest.api.scheduler.ScheduledTaskHandle;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.plugin.Plugin;
@@ -23,11 +24,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * Tests for the {@link BukkitSchedulerProvider}.
+ * Tests for the {@link CompatibilitySchedulerProvider}.
  */
 @ExtendWith(MockitoExtension.class)
 @SuppressWarnings("PMD.UnitTestAssertionsShouldIncludeMessage")
-class BukkitSchedulerProviderTest {
+class CompatibilitySchedulerProviderTest {
 
     @Mock
     private Plugin plugin;
@@ -39,7 +40,7 @@ class BukkitSchedulerProviderTest {
     @BeforeEach
     void setUp() {
         scheduler = new BukkitSchedulerMock();
-        provider = new BukkitSchedulerProvider(plugin, scheduler);
+        provider = new CompatibilitySchedulerProvider(new BukkitSchedulerCompatibility(plugin, scheduler));
     }
 
     @AfterEach
@@ -117,11 +118,6 @@ class BukkitSchedulerProviderTest {
             scheduler.performTick();
             assertEquals("value", future.get(1L, TimeUnit.SECONDS));
         }
-    }
-
-    @Test
-    void is_folia_is_false() {
-        assertFalse(provider.isFolia());
     }
 
     @Test

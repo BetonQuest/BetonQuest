@@ -4,7 +4,7 @@ import io.lumine.mythic.bukkit.events.MythicMobDeathEvent;
 import io.lumine.mythic.bukkit.events.MythicMobDespawnEvent;
 import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.profile.ProfileProvider;
-import org.betonquest.betonquest.util.scheduler.ScheduledTaskHandle;
+import org.betonquest.betonquest.api.scheduler.ScheduledTaskHandle;
 import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
@@ -111,7 +111,7 @@ public final class MythicHider implements Listener {
      * @param location the target location
      */
     public void teleport(final Entity entity, final Location location) {
-        schedulerProvider.teleportAsync(entity, location, PlayerTeleportEvent.TeleportCause.PLUGIN);
+        entity.teleportAsync(location, PlayerTeleportEvent.TeleportCause.PLUGIN);
     }
 
     /**

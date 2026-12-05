@@ -6,8 +6,9 @@ import org.betonquest.betonquest.api.QuestException;
 import org.betonquest.betonquest.api.logger.BetonQuestLogger;
 import org.betonquest.betonquest.api.version.Version;
 import org.betonquest.betonquest.lib.version.BetonQuestVersion;
+import org.betonquest.betonquest.util.scheduler.BukkitSchedulerCompatibility;
 import org.betonquest.betonquest.util.scheduler.BukkitSchedulerMock;
-import org.betonquest.betonquest.util.scheduler.BukkitSchedulerProvider;
+import org.betonquest.betonquest.util.scheduler.CompatibilitySchedulerProvider;
 import org.bukkit.entity.Player;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -43,7 +44,7 @@ class UpdaterTest {
         final UpdaterConfigTest.Input patchDev = new UpdaterConfigTest.Input(null, true, false, "PATCH_DEV", false);
         final UpdaterConfig updaterConfig = UpdaterConfigTest.getMockedConfig(logger, patchDev, version);
         try (BukkitSchedulerMock scheduler = new BukkitSchedulerMock()) {
-            final Updater updater = new Updater(logger, updaterConfig, version, handler, null, new BukkitSchedulerProvider(plugin, scheduler), instantSource);
+            final Updater updater = new Updater(logger, updaterConfig, version, handler, null, new CompatibilitySchedulerProvider(new BukkitSchedulerCompatibility(plugin, scheduler)), instantSource);
             assertTrue(scheduler.waitAsyncTasksFinished(), "Expected async tasks to finish");
             scheduler.assertNoExceptions();
             assertTrue(updater.isUpdateAvailable(), "Expected update available");
@@ -67,7 +68,7 @@ class UpdaterTest {
         final UpdaterConfigTest.Input patchDev = new UpdaterConfigTest.Input(null, true, false, "PATCH_DEV", false);
         final UpdaterConfig updaterConfig = UpdaterConfigTest.getMockedConfig(logger, patchDev, version);
         try (BukkitSchedulerMock scheduler = new BukkitSchedulerMock()) {
-            final Updater updater = new Updater(logger, updaterConfig, version, handler, null, new BukkitSchedulerProvider(plugin, scheduler), instantSource);
+            final Updater updater = new Updater(logger, updaterConfig, version, handler, null, new CompatibilitySchedulerProvider(new BukkitSchedulerCompatibility(plugin, scheduler)), instantSource);
             assertTrue(scheduler.waitAsyncTasksFinished(), "Expected async tasks to finish");
             scheduler.assertNoExceptions();
             assertFalse(updater.isUpdateAvailable(), "Expected no available update");
@@ -92,7 +93,7 @@ class UpdaterTest {
         final UpdaterConfigTest.Input patchDev = new UpdaterConfigTest.Input(null, true, true, "PATCH_DEV", false);
         final UpdaterConfig updaterConfig = UpdaterConfigTest.getMockedConfig(logger, patchDev, version);
         try (BukkitSchedulerMock scheduler = new BukkitSchedulerMock()) {
-            final Updater updater = new Updater(logger, updaterConfig, version, handler, downloader, new BukkitSchedulerProvider(plugin, scheduler), instantSource);
+            final Updater updater = new Updater(logger, updaterConfig, version, handler, downloader, new CompatibilitySchedulerProvider(new BukkitSchedulerCompatibility(plugin, scheduler)), instantSource);
             assertTrue(scheduler.waitAsyncTasksFinished(), "Expected async tasks to finish");
             scheduler.assertNoExceptions();
             assertTrue(updater.isUpdateAvailable(), "Expected update available");
@@ -135,7 +136,7 @@ class UpdaterTest {
         final UpdaterConfigTest.Input patchDev = new UpdaterConfigTest.Input(null, true, true, "PATCH_DEV", true);
         final UpdaterConfig updaterConfig = UpdaterConfigTest.getMockedConfig(logger, patchDev, version);
         try (BukkitSchedulerMock scheduler = new BukkitSchedulerMock()) {
-            final Updater updater = new Updater(logger, updaterConfig, version, handler, downloader, new BukkitSchedulerProvider(plugin, scheduler), instantSource);
+            final Updater updater = new Updater(logger, updaterConfig, version, handler, downloader, new CompatibilitySchedulerProvider(new BukkitSchedulerCompatibility(plugin, scheduler)), instantSource);
             assertTrue(scheduler.waitAsyncTasksFinished(), "Expected async tasks to finish");
             scheduler.assertNoExceptions();
             assertFalse(updater.isUpdateAvailable(), "Expected no available update");
@@ -171,7 +172,7 @@ class UpdaterTest {
         final UpdaterConfigTest.Input patchDev = new UpdaterConfigTest.Input(null, true, false, "PATCH_DEV", false);
         final UpdaterConfig updaterConfig = UpdaterConfigTest.getMockedConfig(logger, patchDev, version);
         try (BukkitSchedulerMock scheduler = new BukkitSchedulerMock()) {
-            final Updater updater = new Updater(logger, updaterConfig, version, handler, null, new BukkitSchedulerProvider(plugin, scheduler), instantSource);
+            final Updater updater = new Updater(logger, updaterConfig, version, handler, null, new CompatibilitySchedulerProvider(new BukkitSchedulerCompatibility(plugin, scheduler)), instantSource);
             assertTrue(scheduler.waitAsyncTasksFinished(), "Expected async tasks to finish");
             scheduler.assertNoExceptions();
             assertTrue(updater.isUpdateAvailable(), "Expected update available");
@@ -205,7 +206,7 @@ class UpdaterTest {
         final UpdaterConfigTest.Input patchDev = new UpdaterConfigTest.Input(null, true, false, "PATCH_DEV", true);
         final UpdaterConfig updaterConfig = UpdaterConfigTest.getMockedConfig(logger, patchDev, version);
         try (BukkitSchedulerMock scheduler = new BukkitSchedulerMock()) {
-            final Updater updater = new Updater(logger, updaterConfig, version, handler, null, new BukkitSchedulerProvider(plugin, scheduler), instantSource);
+            final Updater updater = new Updater(logger, updaterConfig, version, handler, null, new CompatibilitySchedulerProvider(new BukkitSchedulerCompatibility(plugin, scheduler)), instantSource);
             assertTrue(scheduler.waitAsyncTasksFinished(), "Expected async tasks to finish");
             scheduler.assertNoExceptions();
             assertTrue(updater.isUpdateAvailable(), "Expected update available");
@@ -235,7 +236,7 @@ class UpdaterTest {
         final UpdaterConfigTest.Input patchDev = new UpdaterConfigTest.Input(null, true, true, "PATCH_DEV", false);
         final UpdaterConfig updaterConfig = UpdaterConfigTest.getMockedConfig(logger, patchDev, version);
         try (BukkitSchedulerMock scheduler = new BukkitSchedulerMock()) {
-            final Updater updater = new Updater(logger, updaterConfig, version, handler, downloader, new BukkitSchedulerProvider(plugin, scheduler), instantSource);
+            final Updater updater = new Updater(logger, updaterConfig, version, handler, downloader, new CompatibilitySchedulerProvider(new BukkitSchedulerCompatibility(plugin, scheduler)), instantSource);
             assertTrue(scheduler.waitAsyncTasksFinished(), "Expected async tasks to finish");
             scheduler.assertNoExceptions();
             assertTrue(updater.isUpdateAvailable(), "Expected update available");
@@ -268,7 +269,7 @@ class UpdaterTest {
         final UpdaterConfigTest.Input patchDev = new UpdaterConfigTest.Input(null, true, false, "PATCH_DEV", false);
         final UpdaterConfig updaterConfig = UpdaterConfigTest.getMockedConfig(logger, patchDev, version);
         try (BukkitSchedulerMock scheduler = new BukkitSchedulerMock()) {
-            final Updater updater = new Updater(logger, updaterConfig, version, handler, downloader, new BukkitSchedulerProvider(plugin, scheduler), instantSource);
+            final Updater updater = new Updater(logger, updaterConfig, version, handler, downloader, new CompatibilitySchedulerProvider(new BukkitSchedulerCompatibility(plugin, scheduler)), instantSource);
             assertTrue(scheduler.waitAsyncTasksFinished(), "Expected async tasks to finish");
             scheduler.assertNoExceptions();
             assertFalse(updater.isUpdateAvailable(), "Expected no available update");
@@ -300,7 +301,7 @@ class UpdaterTest {
         final UpdaterConfigTest.Input patchDev = new UpdaterConfigTest.Input(null, true, false, "PATCH_DEV", false);
         final UpdaterConfig updaterConfig = UpdaterConfigTest.getMockedConfig(logger, patchDev, version);
         try (BukkitSchedulerMock scheduler = new BukkitSchedulerMock()) {
-            final Updater updater = new Updater(logger, updaterConfig, version, handler, downloader, new BukkitSchedulerProvider(plugin, scheduler), instantSource);
+            final Updater updater = new Updater(logger, updaterConfig, version, handler, downloader, new CompatibilitySchedulerProvider(new BukkitSchedulerCompatibility(plugin, scheduler)), instantSource);
             assertTrue(scheduler.waitAsyncTasksFinished(), "Expected async tasks to finish");
             scheduler.assertNoExceptions();
             assertFalse(updater.isUpdateAvailable(), "Expected no available update");
@@ -328,7 +329,7 @@ class UpdaterTest {
         final UpdaterConfigTest.Input patchDev = new UpdaterConfigTest.Input(null, false, false, "PATCH_DEV", false);
         final UpdaterConfig updaterConfig = UpdaterConfigTest.getMockedConfig(logger, patchDev, version);
         try (BukkitSchedulerMock scheduler = new BukkitSchedulerMock()) {
-            final Updater updater = new Updater(logger, updaterConfig, version, handler, null, new BukkitSchedulerProvider(plugin, scheduler), instantSource);
+            final Updater updater = new Updater(logger, updaterConfig, version, handler, null, new CompatibilitySchedulerProvider(new BukkitSchedulerCompatibility(plugin, scheduler)), instantSource);
             assertTrue(scheduler.waitAsyncTasksFinished(), "Expected async tasks to finish");
             scheduler.assertNoExceptions();
             assertFalse(updater.isUpdateAvailable(), "Expected no update available");

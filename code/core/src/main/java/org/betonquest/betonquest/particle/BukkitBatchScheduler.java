@@ -1,6 +1,6 @@
 package org.betonquest.betonquest.particle;
 
-import org.betonquest.betonquest.util.scheduler.ScheduledTaskHandle;
+import org.betonquest.betonquest.api.scheduler.ScheduledTaskHandle;
 import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 
 import java.util.Iterator;

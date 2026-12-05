@@ -26,7 +26,6 @@ import org.betonquest.betonquest.database.PlayerData;
 import org.betonquest.betonquest.feature.journal.Journal;
 import org.betonquest.betonquest.quest.action.IngameNotificationSender;
 import org.betonquest.betonquest.quest.action.NotificationLevel;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -103,11 +102,6 @@ public class QuestCanceler {
     private final IngameNotificationSender notificationSender;
 
     /**
-     * The scheduler provider to teleport the player with.
-     */
-    private final SchedulerProvider schedulerProvider;
-
-    /**
      * Creates a new canceler.
      *
      * @param log              the custom logger for this class
@@ -122,13 +116,11 @@ public class QuestCanceler {
      * @param item             the custom item used for displaying
      * @param pack              the {@link QuestPackage} of the canceler
      * @param cancelData        the relevant data to cancel a quest
-     * @param schedulerProvider the scheduler provider to teleport the player with
      */
     @SuppressWarnings("PMD.ExcessiveParameterList")
     public QuestCanceler(final BetonQuestLogger log, final ActionManager actionManager, final ConditionManager conditionManager, final ObjectiveManager objectiveManager,
                          final ItemManager itemManager, final PlayerDataStorage playerStorage, final QuestCancelerIdentifier cancelerID, final Localizations localizations,
-                         final Text names, @Nullable final ItemIdentifier item, final QuestPackage pack, final CancelData cancelData,
-                         final SchedulerProvider schedulerProvider) {
+                         final Text names, @Nullable final ItemIdentifier item, final QuestPackage pack, final CancelData cancelData) {
         this.log = log;
         this.actionManager = actionManager;
         this.conditionManager = conditionManager;
@@ -141,7 +133,6 @@ public class QuestCanceler {
         this.data = cancelData;
         this.pack = pack;
         this.notificationSender = new IngameNotificationSender(log, localizations, pack, cancelerID.getFull(), NotificationLevel.INFO, "quest_canceled");
-        this.schedulerProvider = schedulerProvider;
     }
 
     /**
@@ -237,7 +228,7 @@ public class QuestCanceler {
         }
         try {
             log.debug(pack, "  Teleporting to new location.");
-            schedulerProvider.teleportAsync(onlineProfile.getPlayer(), data.location.getValue(onlineProfile));
+            onlineProfile.getPlayer().teleportAsync(data.location.getValue(onlineProfile));
         } catch (final QuestException e) {
             log.warn(pack, "Could not teleport to '%s'.".formatted(data.location), e);
         }

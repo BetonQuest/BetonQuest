@@ -18,6 +18,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `BetonQuestApi::particles` to retrieve the `ParticleAnimationProvider` instance
 - `QuestPackageCache` interface representing a package-specific YAML cache
 - `QuestPackage::getCache` method to access the cache of a quest package
+- `FoliaCompatibility` interface that schedules global, async, entity and location tasks on the threads of the running server (Bukkit default in core, Folia in the `folia` module)
+- `ScheduledTaskHandle` moved to `org.betonquest.betonquest.api.scheduler` from the core module
 #### Changed
 #### Deprecated
 #### Removed

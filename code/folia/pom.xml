@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.betonquest</groupId>
+    <artifactId>parent</artifactId>
+    <version>2.16.0</version>
+  </parent>
+
+  <name>BetonQuest Folia</name>
+  <groupId>org.betonquest.betonquest</groupId>
+  <artifactId>folia</artifactId>
+  <version>${revision}${changelist}</version>
+  <description>Provides the Folia region scheduling backend of BetonQuest</description>
+
+  <properties>
+    <revision>3.4.0</revision>
+    <changelist>-SNAPSHOT</changelist>
+    <pit.report.skip>true</pit.report.skip>
+
+    <!-- module versions -->
+    <betonquest.api.version>3.4.0${changelist}</betonquest.api.version>
+
+    <!-- dependency versions -->
+    <!-- Paper API 1.21.8 contains the Folia region schedulers (io.papermc.paper.threadedregions.scheduler) -->
+    <paper-api.version>1.21.8-R0.1-SNAPSHOT</paper-api.version>
+  </properties>
+
+  <dependencies>
+    <!-- from betonquest module -->
+    <dependency>
+      <groupId>org.betonquest.betonquest</groupId>
+      <artifactId>api</artifactId>
+      <version>${betonquest.api.version}</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <!-- from papermc repository -->
+    <dependency>
+      <groupId>io.papermc.paper</groupId>
+      <artifactId>paper-api</artifactId>
+      <version>${paper-api.version}</version>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+
+</project>

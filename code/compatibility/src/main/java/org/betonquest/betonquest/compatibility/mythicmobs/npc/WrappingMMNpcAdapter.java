@@ -31,11 +31,6 @@ public class WrappingMMNpcAdapter implements Npc<ActiveMob> {
     private final MythicHider mythicHider;
 
     /**
-     * Scheduler to teleport the spawned mob in its owning region.
-     */
-    private final SchedulerProvider schedulerProvider;
-
-    /**
      * Spawned Mob instance.
      */
     @Nullable
@@ -52,7 +47,6 @@ public class WrappingMMNpcAdapter implements Npc<ActiveMob> {
                                 final SchedulerProvider schedulerProvider) {
         this.type = type;
         this.mythicHider = mythicHider;
-        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
@@ -89,7 +83,7 @@ public class WrappingMMNpcAdapter implements Npc<ActiveMob> {
             spawn(location);
         } else {
             final Entity entity = spawned.getOriginal().getEntity().getBukkitEntity();
-            schedulerProvider.teleportAsync(entity, location, PlayerTeleportEvent.TeleportCause.PLUGIN);
+            entity.teleportAsync(location, PlayerTeleportEvent.TeleportCause.PLUGIN);
         }
     }
 

@@ -1,4 +1,4 @@
-package org.betonquest.betonquest.util.scheduler;
+package org.betonquest.betonquest.api.scheduler;
 
 /**
  * Handle for a scheduled task that can be cancelled.

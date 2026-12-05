@@ -399,7 +399,7 @@ public class InventoryConvIO implements Listener, ConversationIO {
         if (conv.isMovementBlock()) {
             schedulerProvider.runTaskForEntity(profile.getPlayer(), () -> {
                 final Player player = profile.getPlayer();
-                schedulerProvider.teleportAsync(player, loc).thenRun(() -> {
+                player.teleportAsync(loc).thenRun(() -> {
                     schedulerProvider.runTaskForEntity(player, () -> {
                         player.openInventory(inv);
                     });

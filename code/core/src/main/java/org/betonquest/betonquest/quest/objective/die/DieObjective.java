@@ -112,7 +112,7 @@ public class DieObjective extends DefaultObjective {
 
             final Optional<Location> targetLocation = getLocation(onlineProfile);
             schedulerProvider.runTaskForEntity(player, () -> {
-                targetLocation.ifPresent(newLocation -> schedulerProvider.teleportAsync(player, newLocation));
+                targetLocation.ifPresent(player::teleportAsync);
                 player.setFireTicks(0);
             }, () -> { }, 1);
             getService().complete(onlineProfile);

@@ -115,7 +115,7 @@ public abstract class ChatConvIO implements ConversationIO, Listener {
      * @param location the target location
      */
     private void teleportPlayer(final Player player, final Location location) {
-        schedulerProvider.teleportAsync(player, location).exceptionally(throwable -> {
+        player.teleportAsync(location).exceptionally(throwable -> {
             log.warn(conv.getPackage(), "Failed to teleport player back: %s".formatted(throwable.getMessage()), throwable);
             return false;
         });

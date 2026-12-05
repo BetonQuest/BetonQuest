@@ -24,11 +24,6 @@ public class CitizensAdapter implements Npc<NPC> {
     private final NPC npc;
 
     /**
-     * Scheduler to teleport the NPCs with.
-     */
-    private final SchedulerProvider schedulerProvider;
-
-    /**
      * Create a new Citizens Npc Adapter.
      *
      * @param npc               the Citizens NPC instance
@@ -36,7 +31,6 @@ public class CitizensAdapter implements Npc<NPC> {
      */
     public CitizensAdapter(final NPC npc, final SchedulerProvider schedulerProvider) {
         this.npc = npc;
-        this.schedulerProvider = schedulerProvider;
     }
 
     @Override
@@ -77,7 +71,7 @@ public class CitizensAdapter implements Npc<NPC> {
         CitizensIntegrator.getCitizensMoveInstance().stopNPCMoving(npc);
         npc.getNavigator().cancelNavigation();
         if (npc.isSpawned()) {
-            schedulerProvider.teleportAsync(npc.getEntity(), location, PlayerTeleportEvent.TeleportCause.PLUGIN);
+            npc.getEntity().teleportAsync(location, PlayerTeleportEvent.TeleportCause.PLUGIN);
         }
     }
 

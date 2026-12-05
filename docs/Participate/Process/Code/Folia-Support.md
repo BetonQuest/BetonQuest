@@ -10,21 +10,46 @@ modify blocks in an arbitrary region. A task scheduled with the Bukkit
 scheduler can run on the wrong thread, which causes data races, corrupted
 quest state or server crashes.
 
+## Module Layout
+
+The scheduling backend is split by server type. Core and the API never reference Folia classes.
+
+| Module | Package | Role |
+|---|---|---|
+| `api` | `org.betonquest.betonquest.api.scheduler` | `FoliaCompatibility` (the scheduling interface) and `ScheduledTaskHandle` |
+| `core` | `org.betonquest.betonquest.util.scheduler` | `BukkitSchedulerCompatibility` (default backend), `CompatibilitySchedulerProvider` (the `SchedulerProvider` used by components), `SchedulerProviderFactory` (selection) |
+| `folia` | `org.betonquest.betonquest.folia` | `FoliaRegionCompatibility`, compiled directly against the Folia region schedulers of `paper-api` 1.21.8 |
+| `build` | `org.betonquest.betonquest` | `BetonQuestPlugin` detects Folia and supplies the Folia module |
+
+`FoliaCompatibility` has four scheduling primitives, one per thread model, and
+three cancellation and thread-ownership checks:
+
+- `runGlobal`, `runAsync`, `runEntity` and `runLocation`, each taking a delay
+  and a period in ticks (a period of zero or less runs once).
+- `isGlobalThread`, `isOwnedByCurrentRegion(Entity)` and
+  `isOwnedByCurrentRegion(Location)`.
+- `cancelTasks`.
+
+The `callGlobal`, `callEntity` and `callLocation` helpers are default methods
+on the interface. They run the callable inline when the current thread already
+owns the target and submit it otherwise, so each backend only implements the
+primitives.
+
 ## Detection
 
-`SchedulerProviderFactory` decides at startup which provider to use:
+`BetonQuestPlugin` creates the scheduling backend before the core components are loaded:
 
-1. `FoliaSchedulerProvider.isFolia(server)` checks that
-   `io.papermc.paper.threadedregions.RegionizedServer` can be loaded and that
-   the server exposes `getGlobalRegionScheduler` and `getRegionScheduler`.
-2. When both checks succeed, all Folia scheduler methods are resolved by
-   reflection. A missing method throws an `IllegalStateException` naming it,
-   so an incomplete Folia API fails loudly at startup.
-3. Otherwise the factory creates a `BukkitSchedulerProvider` with the
-   scheduler injected by `BetonQuest`.
+1. `SchedulerProviderFactory.isFolia` checks that the class
+   `io.papermc.paper.threadedregions.RegionizedServer` is present. This class
+   is only used to select the module.
+2. On Folia, `BetonQuestPlugin#createFoliaCompatibility` returns a
+   `FoliaRegionCompatibility`. The Folia scheduler calls are ordinary direct
+   calls, so a missing Folia API fails at compile time, not at startup.
+3. Otherwise `BukkitSchedulerCompatibility` is used, with the `BukkitScheduler`
+   of the server.
 
-Detection happens once; no code should guess the server type from a version
-string or from an optional dependency.
+The Folia classes are loaded only when step 2 runs. Detection happens once at
+startup; no code should guess the server type from a version string.
 
 ## The SchedulerProvider Abstraction
 
@@ -44,15 +69,19 @@ public void start() {
 }
 ```
 
-The two implementations are:
+`CompatibilitySchedulerProvider` maps each `SchedulerProvider` method onto a
+`FoliaCompatibility` primitive. Null tasks and null targets produce a no-op
+handle. Entity tasks with a `retired` fallback run that fallback when the
+entity is removed before the task runs.
 
-- `BukkitSchedulerProvider` uses the injected `BukkitScheduler` and runs all
-  synchronous work on the primary server thread.
-- `FoliaSchedulerProvider` routes work through the global, entity, location
-  and async region schedulers using cached reflection methods. Ticks are
-  converted to milliseconds for the async scheduler, and null return values
-  from entity schedulers (retired entities) become no-op handles; Folia delays and periods are clamped to at least
-  one tick (one millisecond for async delays), and a retired entity runs its fallback task immediately.
+- On Bukkit, every method runs on the primary server thread. The entity and
+  location variants are the global variants, and the retired fallback is not
+  run because entities are never retired from another thread there.
+- On Folia, the global, entity, location and async tasks go to the
+  `GlobalRegionScheduler`, the `EntityScheduler`, the `RegionScheduler` and the
+  `AsyncScheduler`. Ticks are converted to milliseconds for the async
+  scheduler. Folia requires a delay of at least one tick for repeating tasks,
+  so a zero delay is raised to one tick there.
 
 `ScheduledTaskHandle` is the common cancellation handle returned by every
 scheduling method. Calling `cancel()` stops the task; a no-op handle is
@@ -64,31 +93,38 @@ returned for null tasks or retired entities.
 |---|---|---|---|
 | Plugin-global, touching no entity or world | `runTask` / `runTaskLater` / `runTaskTimer` | Main thread | `GlobalRegionScheduler` |
 | Work on or near one entity | `runTaskForEntity` / `runTaskTimerForEntity` | Main thread | That entity's `EntityScheduler` |
-| Work on or near one location | `runTaskForLocation` / `runTaskLaterForLocation` / `runTaskTimerForLocation` | Main thread | The region owning that location |
+| Work on or near one location, even far from players | `runTaskForLocation` / `runTaskLaterForLocation` / `runTaskTimerForLocation` | Main thread | `RegionScheduler` of the region owning that location |
 | Blocking I/O, database or network work | `runTaskAsync` / `runTaskLaterAsync` / `runTaskTimerAsync` | Async scheduler thread | `AsyncScheduler` |
-| Computing a value on the tick thread | `callSync` / `callSyncForEntity` | Inline on main thread or scheduled | Inline in the owning region or scheduled |
-| Moving an entity | `teleportAsync` | Main thread teleport | `Entity#teleportAsync` |
+| Computing a value on the owning thread | `callSync` / `callSyncForEntity` | Inline on main thread or scheduled | Inline in the owning region or scheduled |
+| Moving an entity | `Entity#teleportAsync` | Paper teleport | Folia region-safe teleport |
 
 Prefer the narrowest scope available: entity tasks over location tasks,
 location tasks over global tasks. Async tasks must never read or write Bukkit
 state; switch back with `callSync` or an entity/location task if they need to.
+Chain follow-up work on the returned futures; never block a region thread
+waiting for another region.
 
-## Why Reflection?
+## Testing
 
-BetonQuest compiles against `paper-api` 1.18.2, which predates Folia's
-scheduler and teleport APIs. Adding a Folia dependency is not an option, so
-`FoliaSchedulerProvider` resolves all scheduler classes, methods and tasks
-with `Class.forName` and `Class#getMethod` when the provider is constructed.
-Methods are cached in final fields; reflection is never performed on the hot
-path. `InvocationTargetException` is unwrapped so the original cause reaches
-the caller.
+- Test provider behaviour with `BukkitSchedulerMock` and `performTick` for
+  synchronous tasks. `waitAsyncTasksFinished` waits for async tasks.
+- `FoliaRegionCompatibilityTest` mocks the Folia schedulers with Mockito and
+  checks which scheduler method each call maps to, including tick-to-millisecond
+  conversion and the one-tick minimum delay. It needs no Folia server.
+- `FoliaCompatibility` default helpers are tested with a recording backend in
+  the `api` module.
+- `SchedulerProviderFactoryTest` checks that the Folia backend is created only
+  when the Folia class is present.
+- Test names use `snake_case`.
 
 ## Mandatory Rules for Migrated Code
 
 - Never call `Bukkit.getScheduler()`; inject `SchedulerProvider`.
 - Never use `BukkitRunnable` or `BukkitTask`; use `Runnable` and
   `ScheduledTaskHandle`.
-- Never call `Entity#teleport` from migrated code; use `teleportAsync`.
+- Use `Entity#teleportAsync` directly for moving an entity. Paper provides it
+  on the 1.18.2 baseline, and Folia implements it as a region-safe call, so no
+  wrapper is needed. Never call `Entity#teleport` from migrated code.
 - Never call `Bukkit.isPrimaryThread()` in migrated code; use
   `SchedulerProvider#isPrimaryThread` or `isOwnedByCurrentRegion`.
 - Never assume that a repeating task may touch any region after a delay;
@@ -113,24 +149,9 @@ handle.set(schedulerProvider.runTaskTimerForEntity(player, () -> {
 Cancelling from inside the task is safe. The handle may be a no-op when the
 entity retired, so no null checks are needed.
 
-## Testing
+## Verification Status
 
-- Test provider behaviour with `BukkitSchedulerMock` and `performTick` for
-  synchronous tasks. `waitAsyncTasksFinished` waits for async tasks.
-- Mock `Bukkit.isPrimaryThread` with a `MockedStatic` when testing the inline
-  path of `callSync` or `teleportAsync`.
-- Mock `Server` in factory tests to assert that a non-Folia server produces a
-  `BukkitSchedulerProvider`.
-- Test names use `snake_case`. Do not add a Folia dependency to tests; the
-  reflection layer is intentionally not covered by a fake Folia server.
-
-## Prior Art
-
-The routing logic follows the reflection-based FoliaAPI in EssentialsLite:
-
-```text
-/run/media/linsaftw/SDD/GitHub/ArkFlame/EssentialsLite/src/main/java/com/arkflame/essentialslite/utils/FoliaAPI.java
-```
-
-It is used as a reference for method signatures and tick-to-millisecond
-conversion, not as a dependency.
+- Unit tests run without a Folia server. No live Folia server has been used to
+  verify this module yet.
+- The Folia module compiles against `paper-api` 1.21.8. Its behaviour on other
+  Folia versions is not verified.

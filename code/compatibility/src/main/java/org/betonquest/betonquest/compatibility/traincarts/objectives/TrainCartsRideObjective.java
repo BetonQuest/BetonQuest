@@ -11,9 +11,9 @@ import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.quest.objective.ObjectiveState;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveService;
+import org.betonquest.betonquest.api.scheduler.ScheduledTaskHandle;
 import org.betonquest.betonquest.compatibility.traincarts.TrainCartsUtils;
 import org.betonquest.betonquest.lib.profile.ProfileKeyMap;
-import org.betonquest.betonquest.util.scheduler.ScheduledTaskHandle;
 import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
 import org.bukkit.event.player.PlayerQuitEvent;
 

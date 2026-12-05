@@ -214,7 +214,7 @@ public class ActionTypesComponent extends AbstractCoreComponent {
         actionTypes.register("sudo", new SudoActionFactory(server));
         actionTypes.registerCombined("tag", new TagPlayerActionFactory(persistence, saver, profileProvider));
         actionTypes.register("take", new TakeActionFactory(loggerFactory, playerDataStorage, localizations, actionManager));
-        actionTypes.register("teleport", new TeleportActionFactory(conversations, schedulerProvider));
+        actionTypes.register("teleport", new TeleportActionFactory(conversations));
         actionTypes.registerCombined("time", new TimeActionFactory());
         actionTypes.register("updatevisibility", new UpdateVisibilityNowActionFactory(npcHider, playerHider));
         actionTypes.register("variable", new VariableActionFactory(objectiveManager));

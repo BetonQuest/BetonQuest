@@ -1,8 +1,9 @@
 package org.betonquest.betonquest.util.scheduler;
 
+import org.betonquest.betonquest.api.scheduler.ScheduledTaskHandle;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
-import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
@@ -91,7 +92,7 @@ public interface SchedulerProvider {
      * @param delayTicks the delay in ticks
      * @return a handle that cancels the task, or a no-op handle for a retired entity
      */
-    ScheduledTaskHandle runTaskForEntity(Entity entity, Runnable task, Runnable retired, long delayTicks);
+    ScheduledTaskHandle runTaskForEntity(Entity entity, Runnable task, @Nullable Runnable retired, long delayTicks);
 
     /**
      * Runs a task repeatedly on the region owning the entity. On Bukkit this
@@ -104,7 +105,7 @@ public interface SchedulerProvider {
      * @param periodTicks the period between runs in ticks
      * @return a handle that cancels the task, or a no-op handle for a retired entity
      */
-    ScheduledTaskHandle runTaskTimerForEntity(Entity entity, Runnable task, Runnable retired, long delayTicks, long periodTicks);
+    ScheduledTaskHandle runTaskTimerForEntity(Entity entity, Runnable task, @Nullable Runnable retired, long delayTicks, long periodTicks);
 
     /**
      * Runs a task in the region owning the location. On Bukkit this is the
@@ -159,32 +160,6 @@ public interface SchedulerProvider {
      * @return a future completed with the callable's value, or exceptionally on failure
      */
     <T> CompletableFuture<T> callSyncForEntity(Entity entity, Callable<T> task);
-
-    /**
-     * Teleports an entity asynchronously where supported.
-     *
-     * @param entity the entity to teleport
-     * @param location the target location
-     * @return a future completed with the teleport result
-     */
-    CompletableFuture<Boolean> teleportAsync(Entity entity, Location location);
-
-    /**
-     * Teleports an entity asynchronously with the given cause where supported.
-     *
-     * @param entity the entity to teleport
-     * @param location the target location
-     * @param cause the cause of the teleport
-     * @return a future completed with the teleport result
-     */
-    CompletableFuture<Boolean> teleportAsync(Entity entity, Location location, TeleportCause cause);
-
-    /**
-     * Checks whether the server is running Folia.
-     *
-     * @return true when Folia schedulers are available
-     */
-    boolean isFolia();
 
     /**
      * Checks whether the current thread is the primary tick thread. On Folia
