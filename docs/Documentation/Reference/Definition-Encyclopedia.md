@@ -11,9 +11,8 @@ A list of all characters that are used in the BetonQuest language.
 Each character's semantics are highly dependent on the context.
     
 | Symbol              | Example                      | Context                     | Reference                                         |
-|---------------------|--------------------------------|--------------------------------|----------------------------------------------------------|
+|---------------------|------------------------------|-----------------------------|---------------------------------------------------|
 | `@`                 | `@[legacy]`                  | text messages               | [Text Formatting](../Advanced/Text-Formatting.md) |
-| `^`                 | `check ^burn ^kill`            | special condition syntax       | [Check](Conditions-List.md#check)                        |
 | `:`                 | `param:value`                | parameters                  | [Parameter Types](#parameter-type)                |
 | `,`                 | `3,6,9,14`                   | lists of values             |                                                   |
 | `!`                 | `!hasTag`                    | condition negation          |                                                   |

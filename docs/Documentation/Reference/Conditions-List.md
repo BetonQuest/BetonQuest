@@ -73,19 +73,6 @@ conditions:
   inSavannaRock: "biome savanna_rock"
 ```
 
-## `Check`
-
-__Context__: @snippet:condition-meta:independent@  
-__Syntax__: `check <conditions>`  
-__Description__: Allows you to specify multiple instructions in one long conjunctive instruction.
-
-Each instruction must be started with `^` character and no other dividers should be used. The condition will be met if all inner conditions are met. It's not the same as `and` condition, because you can specify an instruction string, not a condition name.
-
-```YAML title="Examples"
-conditions:
-  fulfillRequirements: "check ^tag beton ^item emerald:5 ^location 100;200;300;survival_nether;5 ^experience 20"
-```
-
 ## `ChestItem`
 
 __Context__: @snippet:condition-meta:independent@  
