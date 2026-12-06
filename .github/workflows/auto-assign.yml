@@ -29,14 +29,23 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       issues: write
+      pull-requests: write
     steps:
       - name: Assign oldest open version milestone
         env:
           GH_TOKEN: ${{ github.token }}
-          ISSUE_NUMBER: ${{ github.event.number }}
+          ISSUE_NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
         shell: bash --noprofile --norc -euo pipefail {0}
         run: |
-          milestones=$(gh api --paginate "repos/$GITHUB_REPOSITORY/milestones?state=open&per_page=100" | jq -s 'add')
+          if [[ -z $ISSUE_NUMBER ]]; then
+            echo "::error::Could not determine issue or pull request number from the event payload."
+            exit 1
+          fi
+
+          if ! milestones=$(gh api --paginate "repos/$GITHUB_REPOSITORY/milestones?state=open&per_page=100" | jq -s 'add'); then
+            echo "::error::Failed to fetch open milestones for $GITHUB_REPOSITORY. Check the repository and GITHUB_TOKEN access."
+            exit 1
+          fi
           oldest=$(jq '
             map(select(.title | test("^[0-9]+\\.[0-9]+\\.[0-9]+$")))
             | sort_by(.title | split(".") | [ (.[0] | tonumber), (.[1] | tonumber) ])
@@ -50,5 +59,8 @@ jobs:
 
           milestone_number=$(jq -r '.number' <<< "$oldest")
           milestone_title=$(jq -r '.title' <<< "$oldest")
-          gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" -F "milestone=$milestone_number" --silent
+          if ! gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER" -F "milestone=$milestone_number" --silent; then
+            echo "::error::Failed to assign milestone $milestone_title to issue or pull request #$ISSUE_NUMBER. Check the target number and GITHUB_TOKEN write permissions."
+            exit 1
+          fi
           echo "Assigned milestone $milestone_title to issue or pull request #$ISSUE_NUMBER."
