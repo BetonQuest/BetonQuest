@@ -136,6 +136,83 @@ The following special expressions were added for extended functionality or simpl
 | `@monthly`              | Run once a month at 00:00 of the first day of the month        |  `0 0 1 * *`  |
 | `@yearly` / `@annually` | Run once a year at 00:00 of 1 January                          |  `0 0 1 1 *`  |
 
+## Game-time schedules
+
+Game-time schedules use the time of a specific Minecraft world instead of the server's system clock. They require a
+`world` option and use the `minecraft` time source by default. Minecraft's 24,000 ticks map to one calendar day, so
+1,000 ticks map to one calendar hour. The default calendar starts at `0000-01-01` (1 January, 1 BCE); set `epoch` to
+another ISO date to change the calendar date associated with the world's time.
+
+You can register additional time sources and notify BetonQuest about time changes through the `GameTimeService` API.
+The built-in Minecraft source recognizes time changes caused by commands, plugins, and sleeping. Use `skip` to ignore
+selected causes for a schedule; those changes do not trigger catch-up. Other missed runs follow the schedule's
+`catchup` strategy.
+
+### Daily game-time schedule: `gametime-daily`
+
+This schedule runs once per Minecraft day at the configured world time.
+
+```YAML
+schedules:
+  morning:
+    type: gametime-daily
+    world: world
+    time: '06:00'
+    actions: startMorningEvents
+    catchup: one
+    skip: command,plugin,bed
+    epoch: '0000-01-01'
+```
+
+### Cron game-time schedule: `gametime-cron`
+
+This schedule uses the same cron syntax as [`realtime-cron`](#cron-realtime-schedule-realtime-cron), evaluated against
+the selected world's game-time calendar.
+
+```YAML
+schedules:
+  firstOfMonth:
+    type: gametime-cron
+    world: world
+    time: '0 0 1 * *'
+    actions: monthlyWorldEvent
+    catchup: all
+    skip: bed
+```
+
+`world` is the name of a loaded world. `source` defaults to `minecraft` and can name a time source registered by a
+plugin. `epoch` is optional and defaults to `0000-01-01`. `skip` accepts any combination of `command`, `plugin`, and
+`bed` for the built-in source.
+
+## Interval schedules: `interval`
+
+Interval schedules execute on a fixed rhythm. Use `source: realtime` for elapsed real time, or set `source` to a
+registered game-time source and provide its `world`. Intervals accept whole numbers with `ms`, `s`, `m`, `h`, or `d`
+units. Realtime intervals support millisecond precision; game-time intervals follow the world's tick resolution.
+
+```YAML
+schedules:
+  refreshCache:
+    type: interval
+    interval: 250ms
+    source: realtime
+    immediate: true
+    actions: refreshQuestCache
+
+  worldPulse:
+    type: interval
+    interval: 10m
+    source: minecraft
+    world: world
+    immediate: false
+    actions: runWorldPulse
+```
+
+`immediate` defaults to `false`: the first execution happens after one full interval. With `immediate: true`, it runs
+when the schedule is activated and then repeats after each interval. Activation and reload reset the interval rhythm;
+interval schedules do not use `catchup`. Game-time intervals execute at most once when a time change passes one or more
+intervals. They also support `epoch` and `skip` for the selected game-time source.
+
 ### Catchup Strategies
 
 Obviously, scheduled actions can't be run while the server is shut down.  

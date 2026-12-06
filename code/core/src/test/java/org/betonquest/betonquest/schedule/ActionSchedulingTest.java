@@ -11,18 +11,17 @@ import org.betonquest.betonquest.api.instruction.section.SectionInstruction;
 import org.betonquest.betonquest.api.logger.BetonQuestLogger;
 import org.betonquest.betonquest.api.logger.BetonQuestLoggerFactory;
 import org.betonquest.betonquest.api.schedule.CatchupStrategy;
-import org.betonquest.betonquest.api.schedule.Schedule;
+import org.betonquest.betonquest.api.schedule.ScheduleFactory;
 import org.betonquest.betonquest.api.schedule.Scheduler;
 import org.betonquest.betonquest.api.service.instruction.Instructions;
 import org.betonquest.betonquest.api.service.placeholder.PlaceholderManager;
 import org.betonquest.betonquest.id.schedule.ScheduleIdentifierFactory;
-import org.betonquest.betonquest.kernel.registry.feature.ScheduleRegistry;
+import org.betonquest.betonquest.kernel.registry.feature.ScheduleRegistryImpl;
 import org.betonquest.betonquest.lib.config.section.multi.InvalidSubConfigurationException;
 import org.betonquest.betonquest.lib.config.section.multi.KeyConflictException;
 import org.betonquest.betonquest.lib.config.section.multi.MultiSectionConfiguration;
 import org.betonquest.betonquest.lib.instruction.section.DefaultSectionInstruction;
 import org.betonquest.betonquest.logger.util.BetonQuestLoggerExtension;
-import org.betonquest.betonquest.schedule.ActionScheduling.ScheduleType;
 import org.betonquest.betonquest.schedule.impl.BaseScheduleFactory;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -53,34 +52,32 @@ class ActionSchedulingTest {
     /**
      * Registry holding all schedule types for {@link #scheduling}.
      */
-    private ScheduleRegistry scheduleTypes;
+    private ScheduleRegistryImpl scheduleTypes;
 
     @BeforeEach
     void setUp(final BetonQuestLoggerFactory loggerFactory) throws QuestException {
-        scheduleTypes = new ScheduleRegistry(mock(BetonQuestLogger.class));
+        scheduleTypes = new ScheduleRegistryImpl(mock(BetonQuestLogger.class));
         final QuestPackageManager packManager = mock(QuestPackageManager.class);
         final Instructions instructionApi = mock(Instructions.class);
         lenient().when(instructionApi.createSection(any(), any())).thenAnswer(onMock ->
                 new DefaultSectionInstruction(mock(ArgumentParsers.class), mock(PlaceholderManager.class),
                         packManager, onMock.getArgument(0), onMock.getArgument(1), loggerFactory));
         scheduling = new ActionScheduling(mock(BetonQuestLogger.class), instructionApi,
-                scheduleTypes, new ScheduleIdentifierFactory(packManager));
+                scheduleTypes, new ScheduleIdentifierFactory(packManager), mock(GameTimeServiceImpl.class));
     }
 
     @SuppressWarnings("unchecked")
     private Scheduler<?, FictiveTime> registerMockedType(final String name) {
         final Scheduler<MockedSchedule, FictiveTime> mockedScheduler = mock(Scheduler.class);
-        scheduleTypes.register(name, new ScheduleType<>(new MockedScheduleFactory(), mockedScheduler));
+        scheduleTypes.register(name, new MockedScheduleFactory(), mockedScheduler);
         return mockedScheduler;
     }
 
     @SuppressWarnings("unchecked")
-    private ScheduleType<?, FictiveTime> registerSpyType(final String name) {
-        final ScheduleType<Schedule, FictiveTime> spyType =
-                spy(new ScheduleType<Schedule, FictiveTime>((scheduleID, config) ->
-                        new MockedScheduleFactory().createNewInstance(scheduleID, config), mock(Scheduler.class)));
-        scheduleTypes.register(name, spyType);
-        return spyType;
+    private ScheduleFactory<MockedSchedule> registerSpyType(final String name, final Scheduler<MockedSchedule, FictiveTime> scheduler) {
+        final ScheduleFactory<MockedSchedule> factory = spy(new MockedScheduleFactory());
+        scheduleTypes.register(name, factory, scheduler);
+        return factory;
     }
 
     private QuestPackage mockQuestPackage(final String... contentFiles) throws KeyConflictException, InvalidSubConfigurationException {
@@ -142,64 +139,85 @@ class ActionSchedulingTest {
         }
     }
 
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     @Test
     void load() throws KeyConflictException, InvalidSubConfigurationException, QuestException {
-        final ScheduleType<?, FictiveTime> simpleType = registerSpyType("realtime-daily");
-        doReturn(mock(Schedule.class)).when(simpleType).createAndScheduleNewInstance(any(), any());
-        final ScheduleType<?, FictiveTime> cronType = registerSpyType("realtime-cron");
-        doReturn(mock(Schedule.class)).when(cronType).createAndScheduleNewInstance(any(), any());
+        final Scheduler<MockedSchedule, FictiveTime> simpleScheduler = mock(Scheduler.class);
+        final ScheduleFactory<MockedSchedule> simpleFactory = registerSpyType("realtime-daily", simpleScheduler);
+        doReturn(mock(MockedSchedule.class)).when(simpleFactory).createNewInstance(any(), any());
+        final Scheduler<MockedSchedule, FictiveTime> cronScheduler = mock(Scheduler.class);
+        final ScheduleFactory<MockedSchedule> cronFactory = registerSpyType("realtime-cron", cronScheduler);
+        doReturn(mock(MockedSchedule.class)).when(cronFactory).createNewInstance(any(), any());
         final QuestPackage pack = mockQuestPackage("src/test/resources/schedule/packageExample.yml");
         scheduling.load(pack);
-        verify(simpleType).createAndScheduleNewInstance(argThat(id -> "testSimple".equals(id.get())), any());
-        verify(cronType).createAndScheduleNewInstance(argThat(id -> "testRealtime".equals(id.get())), any());
+        verify(simpleFactory).createNewInstance(argThat(id -> "testSimple".equals(id.get())), any());
+        verify(simpleScheduler).addSchedule(any());
+        verify(cronFactory).createNewInstance(argThat(id -> "testRealtime".equals(id.get())), any());
+        verify(cronScheduler).addSchedule(any());
     }
 
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     @Test
     void load_parse_exception() throws KeyConflictException, InvalidSubConfigurationException, QuestException {
-        final ScheduleType<?, FictiveTime> simpleType = registerSpyType("realtime-daily");
-        final ScheduleType<?, FictiveTime> cronType = registerSpyType("realtime-cron");
+        final Scheduler<MockedSchedule, FictiveTime> simpleScheduler = mock(Scheduler.class);
+        final ScheduleFactory<MockedSchedule> simpleFactory = registerSpyType("realtime-daily", simpleScheduler);
+        final Scheduler<MockedSchedule, FictiveTime> cronScheduler = mock(Scheduler.class);
+        final ScheduleFactory<MockedSchedule> cronFactory = registerSpyType("realtime-cron", cronScheduler);
         final QuestPackage pack = mockQuestPackage("src/test/resources/schedule/packageExample.yml");
-        doThrow(new QuestException("error parsing schedule")).when(simpleType).createAndScheduleNewInstance(any(), any());
+        doThrow(new QuestException("error parsing schedule")).when(simpleFactory).createNewInstance(any(), any());
         scheduling.load(pack);
-        verify(simpleType).createAndScheduleNewInstance(argThat(id -> "testSimple".equals(id.get())), any());
-        verify(cronType).createAndScheduleNewInstance(argThat(id -> "testRealtime".equals(id.get())), any());
+        verify(simpleFactory).createNewInstance(argThat(id -> "testSimple".equals(id.get())), any());
+        verify(simpleScheduler, never()).addSchedule(any());
+        verify(cronFactory).createNewInstance(argThat(id -> "testRealtime".equals(id.get())), any());
+        verify(cronScheduler).addSchedule(any());
     }
 
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     @Test
     void load_unchecked_exception() throws KeyConflictException, InvalidSubConfigurationException, QuestException {
-        final ScheduleType<?, FictiveTime> simpleType = registerSpyType("realtime-daily");
-        final ScheduleType<?, FictiveTime> cronType = registerSpyType("realtime-cron");
+        final Scheduler<MockedSchedule, FictiveTime> simpleScheduler = mock(Scheduler.class);
+        final ScheduleFactory<MockedSchedule> simpleFactory = registerSpyType("realtime-daily", simpleScheduler);
+        final Scheduler<MockedSchedule, FictiveTime> cronScheduler = mock(Scheduler.class);
+        final ScheduleFactory<MockedSchedule> cronFactory = registerSpyType("realtime-cron", cronScheduler);
         final QuestPackage pack = mockQuestPackage("src/test/resources/schedule/packageExample.yml");
-        doThrow(new QuestException(new IllegalArgumentException())).when(simpleType).createAndScheduleNewInstance(any(), any());
+        doThrow(new QuestException(new IllegalArgumentException())).when(simpleFactory).createNewInstance(any(), any());
         scheduling.load(pack);
-        verify(simpleType).createAndScheduleNewInstance(argThat(id -> "testSimple".equals(id.get())), any());
-        verify(cronType).createAndScheduleNewInstance(argThat(id -> "testRealtime".equals(id.get())), any());
+        verify(simpleFactory).createNewInstance(argThat(id -> "testSimple".equals(id.get())), any());
+        verify(simpleScheduler, never()).addSchedule(any());
+        verify(cronFactory).createNewInstance(argThat(id -> "testRealtime".equals(id.get())), any());
+        verify(cronScheduler).addSchedule(any());
     }
 
     @Test
     void load_no_schedules() throws KeyConflictException, InvalidSubConfigurationException, QuestException {
-        final ScheduleType<?, FictiveTime> simpleType = registerSpyType("realtime-daily");
-        final ScheduleType<?, FictiveTime> cronType = registerSpyType("realtime-cron");
+        final Scheduler<MockedSchedule, FictiveTime> simpleScheduler = mock(Scheduler.class);
+        final ScheduleFactory<MockedSchedule> simpleFactory = registerSpyType("realtime-daily", simpleScheduler);
+        final Scheduler<MockedSchedule, FictiveTime> cronScheduler = mock(Scheduler.class);
+        final ScheduleFactory<MockedSchedule> cronFactory = registerSpyType("realtime-cron", cronScheduler);
         final QuestPackage pack = mockQuestPackage("src/test/resources/schedule/packageNoSchedules.yml");
         scheduling.load(pack);
-        verify(simpleType, times(0)).createAndScheduleNewInstance(any(), any());
-        verify(cronType, times(0)).createAndScheduleNewInstance(any(), any());
+        verify(simpleFactory, times(0)).createNewInstance(any(), any());
+        verify(cronFactory, times(0)).createNewInstance(any(), any());
     }
 
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     @Test
     void load_name_with_space() throws QuestException, KeyConflictException, InvalidSubConfigurationException {
-        final ScheduleType<?, FictiveTime> simpleType = registerSpyType("realtime-daily");
-        final ScheduleType<?, FictiveTime> cronType = registerSpyType("realtime-cron");
+        final Scheduler<MockedSchedule, FictiveTime> simpleScheduler = mock(Scheduler.class);
+        final ScheduleFactory<MockedSchedule> simpleFactory = registerSpyType("realtime-daily", simpleScheduler);
+        final Scheduler<MockedSchedule, FictiveTime> cronScheduler = mock(Scheduler.class);
+        final ScheduleFactory<MockedSchedule> cronFactory = registerSpyType("realtime-cron", cronScheduler);
         final QuestPackage pack = mockQuestPackage("src/test/resources/schedule/packageNameWithSpace.yml");
         scheduling.load(pack);
-        verify(simpleType, times(0)).createAndScheduleNewInstance(any(), any());
-        verify(cronType).createAndScheduleNewInstance(argThat(id -> "testRealtime".equals(id.get())), any());
+        verify(simpleFactory, times(0)).createNewInstance(any(), any());
+        verify(cronFactory).createNewInstance(argThat(id -> "testRealtime".equals(id.get())), any());
+        verify(cronScheduler).addSchedule(any());
     }
 
     /**
      * Class extending a schedule without any changes.
      */
-    private static final class MockedSchedule extends Schedule {
+    private static final class MockedSchedule extends org.betonquest.betonquest.api.schedule.AbstractSchedule {
 
         private MockedSchedule(final ScheduleIdentifier scheduleID, final List<ActionIdentifier> actions, final CatchupStrategy catchup) {
             super(scheduleID, actions, catchup);

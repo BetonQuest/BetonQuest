@@ -18,9 +18,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `rnd` and `pi` as inbuilt subroutines for functions
 - `function` placeholder to get a function value
 - Package-specific cache stored in `.cache/packages/<package>.yml` accessible via `QuestPackage`
+- `gametime-daily` and `gametime-cron` schedule types using a world's game time
+- `interval` schedule type for fixed realtime or game-time intervals
 ### Changed
 - `particle` action of EffectLib integration is now called `el_particle`
 - Schedule last execution times are now cached in each package's cache file under `schedules` instead of a single global file
+- Schedules can now be extended through the public schedule registry and `ScheduleManager` API
 - `round` subroutine now accepts an optional `precision` parameter to control decimal places
 - exception messages and log messages to a unified, consistent format, so error messages in logs and script errors are easier to read
 ### Deprecated

@@ -4,7 +4,7 @@ import org.betonquest.betonquest.api.logger.BetonQuestLogger;
 import org.betonquest.betonquest.api.schedule.CatchupStrategy;
 import org.betonquest.betonquest.api.schedule.CronSchedule;
 import org.betonquest.betonquest.api.service.action.ActionManager;
-import org.betonquest.betonquest.schedule.LastExecutionCache;
+import org.betonquest.betonquest.api.service.schedule.ScheduleManager;
 import org.betonquest.betonquest.schedule.impl.ExecutorServiceScheduler;
 
 import java.time.Instant;
@@ -34,7 +34,7 @@ public class RealtimeCronScheduler extends ExecutorServiceScheduler<CronSchedule
     /**
      * A cache where the last execution times of a schedule are stored.
      */
-    private final LastExecutionCache lastExecutionCache;
+    private final ScheduleManager scheduleManager;
 
     /**
      * Flag that states if this start is a reboot (true) or only a reload (false).
@@ -46,12 +46,12 @@ public class RealtimeCronScheduler extends ExecutorServiceScheduler<CronSchedule
      *
      * @param log                the logger that will be used for logging
      * @param actionManager      the class for executing actions
-     * @param lastExecutionCache cache where the last execution times of a schedule are stored
+     * @param scheduleManager manager where the last execution times of a schedule are stored
      */
-    public RealtimeCronScheduler(final BetonQuestLogger log, final ActionManager actionManager, final LastExecutionCache lastExecutionCache) {
+    public RealtimeCronScheduler(final BetonQuestLogger log, final ActionManager actionManager, final ScheduleManager scheduleManager) {
         super(log, actionManager);
         this.log = log;
-        this.lastExecutionCache = lastExecutionCache;
+        this.scheduleManager = scheduleManager;
     }
 
     /**
@@ -60,17 +60,18 @@ public class RealtimeCronScheduler extends ExecutorServiceScheduler<CronSchedule
      * @param log                the logger that will be used for logging
      * @param actionManager      the class for executing actions
      * @param executor           supplier used to create new instances of the executor used by this scheduler
-     * @param lastExecutionCache cache where the last execution times of a schedule are stored
+     * @param scheduleManager manager where the last execution times of a schedule are stored
      */
-    public RealtimeCronScheduler(final BetonQuestLogger log, final ActionManager actionManager, final Supplier<ScheduledExecutorService> executor, final LastExecutionCache lastExecutionCache) {
+    public RealtimeCronScheduler(final BetonQuestLogger log, final ActionManager actionManager, final Supplier<ScheduledExecutorService> executor,
+                                 final ScheduleManager scheduleManager) {
         super(log, actionManager, executor);
         this.log = log;
-        this.lastExecutionCache = lastExecutionCache;
+        this.scheduleManager = scheduleManager;
     }
 
     @Override
     public void start(final Instant now) {
-        lastExecutionCache.cacheStartupTime(now, schedules.keySet());
+        scheduleManager.cacheStartupTime(now, schedules.keySet());
         log.debug("Starting realtime scheduler.");
         if (reboot) {
             reboot = false;
@@ -109,7 +110,7 @@ public class RealtimeCronScheduler extends ExecutorServiceScheduler<CronSchedule
         if (!missedSchedules.isEmpty()) {
             log.debug("Running missed schedules to catch up...");
             for (final CronSchedule missed : missedSchedules) {
-                lastExecutionCache.cacheExecutionTime(now, missed.getId());
+                scheduleManager.cacheExecutionTime(now, missed.getId());
                 executeActions(missed);
             }
         }
@@ -177,7 +178,7 @@ public class RealtimeCronScheduler extends ExecutorServiceScheduler<CronSchedule
         final Queue<MissedRun> missedRuns = new PriorityQueue<>(schedules.size() + 1, Comparator.comparing(MissedRun::runTime));
         for (final CronSchedule schedule : schedules.values()) {
             if (schedule.getCatchup() != CatchupStrategy.NONE) {
-                final Optional<ZonedDateTime> cachedExecutionTime = lastExecutionCache.getLastExecutionTime(schedule.getId())
+                final Optional<ZonedDateTime> cachedExecutionTime = scheduleManager.getLastExecutionTime(schedule.getId())
                         .map(cachedTime -> cachedTime.atZone(ZoneId.systemDefault()));
                 final Optional<ZonedDateTime> nextExecution = cachedExecutionTime
                         .flatMap(cachedTime -> schedule.getExecutionTime().nextExecution(cachedTime));
@@ -194,7 +195,7 @@ public class RealtimeCronScheduler extends ExecutorServiceScheduler<CronSchedule
         schedule.getExecutionTime().timeToNextExecution(ZonedDateTime.ofInstant(now, ZoneId.systemDefault())).ifPresent(durationToNextRun ->
                 executor.schedule(() -> {
                     final Instant nextExecution = now.plus(durationToNextRun);
-                    lastExecutionCache.cacheExecutionTime(nextExecution, schedule.getId());
+                    scheduleManager.cacheExecutionTime(nextExecution, schedule.getId());
                     executeActions(schedule);
                     schedule(nextExecution, schedule);
                 }, durationToNextRun.toMillis(), TimeUnit.MILLISECONDS));

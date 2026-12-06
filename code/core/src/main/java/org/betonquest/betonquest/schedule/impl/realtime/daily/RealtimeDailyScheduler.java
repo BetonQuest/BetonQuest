@@ -3,7 +3,7 @@ package org.betonquest.betonquest.schedule.impl.realtime.daily;
 import org.betonquest.betonquest.api.logger.BetonQuestLogger;
 import org.betonquest.betonquest.api.schedule.CatchupStrategy;
 import org.betonquest.betonquest.api.service.action.ActionManager;
-import org.betonquest.betonquest.schedule.LastExecutionCache;
+import org.betonquest.betonquest.api.service.schedule.ScheduleManager;
 import org.betonquest.betonquest.schedule.impl.ExecutorServiceScheduler;
 
 import java.time.Instant;
@@ -32,7 +32,7 @@ public class RealtimeDailyScheduler extends ExecutorServiceScheduler<RealtimeDai
     /**
      * A cache where the last execution times of a schedule are stored.
      */
-    private final LastExecutionCache lastExecutionCache;
+    private final ScheduleManager scheduleManager;
 
     /**
      * Create a new simple scheduler and pass BetonQuest instance to it.
@@ -40,12 +40,13 @@ public class RealtimeDailyScheduler extends ExecutorServiceScheduler<RealtimeDai
      * @param log                the logger that will be used for logging
      * @param actionManager      the class for executing actions
      * @param executor           supplier used to create new instances of the executor used by this scheduler
-     * @param lastExecutionCache cache where the last execution times of a schedule are stored
+     * @param scheduleManager manager where the last execution times of a schedule are stored
      */
-    public RealtimeDailyScheduler(final BetonQuestLogger log, final ActionManager actionManager, final Supplier<ScheduledExecutorService> executor, final LastExecutionCache lastExecutionCache) {
+    public RealtimeDailyScheduler(final BetonQuestLogger log, final ActionManager actionManager, final Supplier<ScheduledExecutorService> executor,
+                                  final ScheduleManager scheduleManager) {
         super(log, actionManager, executor);
         this.log = log;
-        this.lastExecutionCache = lastExecutionCache;
+        this.scheduleManager = scheduleManager;
     }
 
     /**
@@ -53,17 +54,17 @@ public class RealtimeDailyScheduler extends ExecutorServiceScheduler<RealtimeDai
      *
      * @param log                the logger that will be used for logging
      * @param actionManager      the class for executing actions
-     * @param lastExecutionCache cache where the last execution times of a schedule are stored
+     * @param scheduleManager manager where the last execution times of a schedule are stored
      */
-    public RealtimeDailyScheduler(final BetonQuestLogger log, final ActionManager actionManager, final LastExecutionCache lastExecutionCache) {
+    public RealtimeDailyScheduler(final BetonQuestLogger log, final ActionManager actionManager, final ScheduleManager scheduleManager) {
         super(log, actionManager);
         this.log = log;
-        this.lastExecutionCache = lastExecutionCache;
+        this.scheduleManager = scheduleManager;
     }
 
     @Override
     public void start(final Instant now) {
-        lastExecutionCache.cacheStartupTime(now, schedules.keySet());
+        scheduleManager.cacheStartupTime(now, schedules.keySet());
         log.debug("Starting simple scheduler.");
         catchupMissedSchedules(now);
         super.start(now);
@@ -88,7 +89,7 @@ public class RealtimeDailyScheduler extends ExecutorServiceScheduler<RealtimeDai
         if (!missedSchedules.isEmpty()) {
             log.debug("Running missed schedules to catch up...");
             for (final RealtimeDailySchedule schedule : missedSchedules) {
-                lastExecutionCache.cacheExecutionTime(now, schedule.getId());
+                scheduleManager.cacheExecutionTime(now, schedule.getId());
                 executeActions(schedule);
             }
         }
@@ -147,7 +148,7 @@ public class RealtimeDailyScheduler extends ExecutorServiceScheduler<RealtimeDai
         final Queue<MissedRun> missedRuns = new PriorityQueue<>(schedules.size() + 1, Comparator.comparing(MissedRun::runTime));
         for (final RealtimeDailySchedule schedule : schedules.values()) {
             if (schedule.getCatchup() != CatchupStrategy.NONE) {
-                final Optional<Instant> lastExecutionTime = lastExecutionCache.getLastExecutionTime(schedule.getId());
+                final Optional<Instant> lastExecutionTime = scheduleManager.getLastExecutionTime(schedule.getId());
                 final Optional<Instant> nextExecution = lastExecutionTime.map(schedule::getNextExecution);
                 if (nextExecution.isPresent() && nextExecution.get().isBefore(now)) {
                     missedRuns.add(new MissedRun(schedule, nextExecution.get()));
@@ -161,7 +162,7 @@ public class RealtimeDailyScheduler extends ExecutorServiceScheduler<RealtimeDai
     protected void schedule(final Instant now, final RealtimeDailySchedule schedule) {
         final Instant nextExecution = schedule.getNextExecution(now);
         executor.schedule(() -> {
-            lastExecutionCache.cacheExecutionTime(nextExecution, schedule.getId());
+            scheduleManager.cacheExecutionTime(nextExecution, schedule.getId());
             executeActions(schedule);
             schedule(nextExecution, schedule);
         }, ChronoUnit.MILLIS.between(now, nextExecution), TimeUnit.MILLISECONDS);

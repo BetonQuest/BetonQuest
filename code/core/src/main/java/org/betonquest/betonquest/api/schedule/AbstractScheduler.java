@@ -26,7 +26,7 @@ import java.util.Map;
  * @param <S> Type of Schedule
  * @param <T> Type of time used by the scheduler
  */
-public abstract class Scheduler<S extends Schedule, T> {
+public abstract class AbstractScheduler<S extends Schedule, T> implements Scheduler<S, T> {
 
     /**
      * Map containing all schedules that belong to this scheduler.
@@ -54,7 +54,7 @@ public abstract class Scheduler<S extends Schedule, T> {
      * @param log           the logger that will be used for logging
      * @param actionManager the action manager
      */
-    public Scheduler(final BetonQuestLogger log, final ActionManager actionManager) {
+    public AbstractScheduler(final BetonQuestLogger log, final ActionManager actionManager) {
         this.log = log;
         this.actionManager = actionManager;
         schedules = new HashMap<>();
@@ -67,6 +67,7 @@ public abstract class Scheduler<S extends Schedule, T> {
      *
      * @param schedule schedule object to register
      */
+    @Override
     public void addSchedule(final S schedule) {
         schedules.put(schedule.getId(), schedule);
     }
@@ -75,6 +76,7 @@ public abstract class Scheduler<S extends Schedule, T> {
      * Start all schedules that have been added to this scheduler, in the same way as {@link #start(Object)},
      * but using the current time provided by {@link #getNow()} as the time.
      */
+    @Override
     public void start() {
         start(getNow());
     }
@@ -94,6 +96,7 @@ public abstract class Scheduler<S extends Schedule, T> {
      *
      * @param now the current time when the scheduler is started
      */
+    @Override
     public void start(final T now) {
         running = true;
     }
@@ -114,6 +117,7 @@ public abstract class Scheduler<S extends Schedule, T> {
      * When overriding this method, make sure to call {@code super.stop()} at some point to clear the map of schedules.
      * </b></p>
      */
+    @Override
     public void stop() {
         running = false;
         schedules.clear();
@@ -135,6 +139,7 @@ public abstract class Scheduler<S extends Schedule, T> {
      *
      * @return true if currently running, false if not (e.g. during startup or reloading)
      */
+    @Override
     public boolean isRunning() {
         return running;
     }
