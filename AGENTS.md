@@ -49,18 +49,19 @@
 - **Frameworks:** JUnit 5 (Unit Tests), Mockito (Mocking).
 - **Conventions:** Test methods are named using `snake_case`. Integration tests are suffixed with `IT`.
 - **Utilities:**
-  - `BetonQuestLoggerExtension`: Used for testing log outputs.
-  - `BukkitSchedulerMock`: Simulates server ticks and asynchronous tasks.
-  - `@VisibleForTesting` (JetBrains): Marks package-private elements that are accessible for testing purposes only.
+    - `BetonQuestLoggerExtension`: Used for testing log outputs.
+    - `BukkitSchedulerMock`: Simulates server ticks and asynchronous tasks.
+    - `@VisibleForTesting` (JetBrains): Marks package-private elements that are accessible for testing purposes only.
 - **Verification:** Make sure the project passes all checks before committing.
-  - Code changes can be verified locally using the maven verify goal.
-  - Documentation changes can be verified using the mkdocs build command.
+    - Code changes can be verified locally using the maven verify goal.
+    - Documentation changes can be verified using the mkdocs build command.
 
 ## 5. Don'ts
 - **DO NOT** add comments to code. Either use Javadocs where applicable or just don't.
 - **DO NOT** add dependencies to the project.
 - **DO NOT** use the singleton pattern, similar static access methods, and other antipatterns.
 - **DO NOT** use features from newer Java versions than the target version.
+- **DO NOT** use reflection if avoidable by better structure or modularization.
 
 ## 6. Glossary
 - **Quest Package:** The primary organizational unit. A folder containing a `package.yml` in `QuestPackages/`. It
