@@ -23,6 +23,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Schedule last execution times are now cached in each package's cache file under `schedules` instead of a single global file
 - `round` subroutine now accepts an optional `precision` parameter to control decimal places
 - exception messages and log messages to a unified, consistent format, so error messages in logs and script errors are easier to read
+- `randomnumber` placeholder syntax and automatic migration to the new format
 ### Deprecated
 ### Removed
 - `burning` condition was replaced with `state FIRE`

@@ -60,6 +60,7 @@ This guide explains how to migrate from the latest BetonQuest 2.X version to Bet
 - [3.4.0-DEV-15 - `fly`, `sneak` and `burning` conditions](#340-dev-15-fly-sneak-and-burning-conditions) :sun:
 - [3.4.0-DEV-22 - Remove `run` action](#340-dev-22-remove-run-action) :sun:
 - [3.4.0-DEV-42 - Migrate `check` conditions](#340-dev-42-remove-check-conditions) :sun:
+- [3.4.0-DEV-43 - Migrate `randomnumber` placeholder](#340-dev-43-migrate-randomnumber-placeholder) :sun:
 
 ### 3.0.0-DEV-58 - Delete messages.yml :thunder_cloud_rain:
 
@@ -1265,6 +1266,37 @@ This will massively reduce migrations that effectively fail due to `run` actions
       hasItems:
         1: "item diamond"
         2: "item emerald"
+    ```
+
+    </div>
+
+### 3.4.0-DEV-43 - Migrate `randomnumber` placeholder :sun:
+
+The `randomnumber` placeholder now uses dot-separated minimum and maximum arguments, plus an optional `decimal` flag.
+
+??? info "Automated Migration"
+    *The migration is automated. You shouldn't have to do anything.*
+
+    -------------
+
+    The old `whole` mode is migrated without a `decimal` flag. The old `decimal` mode without a precision value is
+    migrated to the bare `decimal` flag, and a precision value is migrated to `decimal:<places>`. Decimal number
+    literals are enclosed in `{}` because dots separate the arguments in the new syntax.
+
+    <div class="grid" markdown>
+
+    ```YAML title="Old Syntax"
+    actions:
+      whole: 'notify %randomnumber.whole.0~10%'
+      decimal: 'notify %randomnumber.decimal.3.3~112%'
+      rounded: 'notify %randomnumber.decimal~2.3.3~112%'
+    ```
+
+    ```YAML title="New Syntax"
+    actions:
+      whole: 'notify %randomnumber.0.10%'
+      decimal: 'notify %randomnumber.{3.3}.112.decimal%'
+      rounded: 'notify %randomnumber.{3.3}.112.decimal:2%'
     ```
 
     </div>
