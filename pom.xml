@@ -38,6 +38,7 @@
     <module>code/mc_1_21_8</module>
     <module>code/compatibility</module>
     <module>code/build</module>
+    <module>code/testing</module>
   </modules>
 
   <repositories>
