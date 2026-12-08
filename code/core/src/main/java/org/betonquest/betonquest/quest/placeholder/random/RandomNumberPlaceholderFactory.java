@@ -2,6 +2,8 @@ package org.betonquest.betonquest.quest.placeholder.random;
 
 import org.betonquest.betonquest.api.QuestException;
 import org.betonquest.betonquest.api.instruction.Argument;
+import org.betonquest.betonquest.api.instruction.FlagArgument;
+import org.betonquest.betonquest.api.instruction.FlagState;
 import org.betonquest.betonquest.api.instruction.Instruction;
 import org.betonquest.betonquest.api.quest.placeholder.NullablePlaceholderAdapter;
 import org.betonquest.betonquest.api.quest.placeholder.PlayerPlaceholder;
@@ -21,16 +23,6 @@ import java.util.concurrent.ThreadLocalRandom;
 public class RandomNumberPlaceholderFactory implements PlayerPlaceholderFactory, PlayerlessPlaceholderFactory {
 
     /**
-     * The argument for whole numbers.
-     */
-    private static final String WHOLE_NUMBER = "whole";
-
-    /**
-     * Used for check if fractional uses limited decimal places.
-     */
-    private static final int DECIMAL_LENGTH = "decimal".length();
-
-    /**
      * Creates a new {@link RandomNumberPlaceholderFactory}.
      */
     public RandomNumberPlaceholderFactory() {
@@ -47,76 +39,56 @@ public class RandomNumberPlaceholderFactory implements PlayerPlaceholderFactory,
     }
 
     private NullablePlaceholderAdapter parseInstruction(final Instruction instruction) throws QuestException {
-        final String type = instruction.nextElement();
-        final boolean fractional;
-        final DecimalFormat format;
-        if (WHOLE_NUMBER.equalsIgnoreCase(type)) {
-            fractional = false;
-            format = null;
-        } else if (type.startsWith("decimal")) {
-            fractional = true;
-            format = getFormat(type);
-        } else {
-            throw new QuestException("Invalid type for random number placeholder");
+        final Argument<Number> low = parseNewArgument(instruction.nextElement(), instruction);
+        final Argument<Number> high = parseNewArgument(instruction.nextElement(), instruction);
+        final FlagArgument<Number> decimal = instruction.number().getFlag("decimal", -1);
+        final FlagState decimalState = decimal.getState();
+        final Number decimalValue = decimal.getValue(null).orElse(0);
+        final double decimalAmount = decimalValue.doubleValue();
+        if (decimalAmount < -1 || decimalAmount > Integer.MAX_VALUE || decimalAmount != Math.floor(decimalAmount)) {
+            throw new QuestException("Decimal places for random number placeholder must be an integer greater than or equal to -1");
         }
-        final Argument<Number> low = parseFirst(instruction);
-        final Argument<Number> high = parseSecond(instruction);
-        return new NullablePlaceholderAdapter(new RandomNumberPlaceholder(ThreadLocalRandom.current(), low, high, fractional, format));
+        final int decimalPlaces = (int) decimalAmount;
+        final boolean fractional = decimalState != FlagState.ABSENT && decimalPlaces != 0;
+        return new NullablePlaceholderAdapter(new RandomNumberPlaceholder(ThreadLocalRandom.current(), low, high, fractional, getFormat(decimalPlaces)));
+    }
+
+    private Argument<Number> parseNewArgument(final String start, final Instruction instruction) throws QuestException {
+        if (start.startsWith("{")) {
+            return parseToArgument(start, instruction);
+        }
+        return instruction.chainForArgument(start).number().get();
     }
 
     @Nullable
-    private DecimalFormat getFormat(final String type) throws QuestException {
-        if (type.length() > DECIMAL_LENGTH) {
-            try {
-                final int amount = Integer.parseInt(type.substring(DECIMAL_LENGTH + 1));
-                if (amount > 0) {
-                    return new DecimalFormat("#." + "#".repeat(amount), DecimalFormatSymbols.getInstance(Locale.ROOT));
-                }
-            } catch (final NumberFormatException e) {
-                throw new QuestException("Could not parse round value", e);
-            }
+    private DecimalFormat getFormat(final int amount) {
+        if (amount > 0) {
+            return new DecimalFormat("#." + "#".repeat(amount), DecimalFormatSymbols.getInstance(Locale.ROOT));
         }
         return null;
     }
 
-    private Argument<Number> parseFirst(final Instruction instruction) throws QuestException {
-        final String start = instruction.nextElement();
-        if (start.startsWith("{")) {
-            return parseToArgument(start, instruction);
-        }
-        if (start.contains("~")) {
-            return instruction.chainForArgument(start.substring(0, start.indexOf('~'))).number().get();
-        }
-        final String next = instruction.nextElement();
-        return instruction.chainForArgument(start + '.' + next.substring(0, next.indexOf('~'))).number().get();
-    }
-
-    private Argument<Number> parseSecond(final Instruction instruction) throws QuestException {
-        final String start = instruction.current().substring(instruction.current().indexOf('~') + 1);
-        if (start.startsWith("{")) {
-            return parseToArgument(start, instruction);
-        }
-        return instruction.chainForArgument(instruction.hasNext() ? start + '.' + instruction.nextElement() : start).number().get();
-    }
-
-    /**
-     * Converts a placeholder part into an argument of type Number.
-     *
-     * @param start       the String to start with, including '{'
-     * @param instruction the {@link Instruction} to retrieve the argument from
-     * @return a new Argument of type Number
-     * @throws QuestException if the instruction ends before a placeholder is resolved
-     */
     private Argument<Number> parseToArgument(final String start, final Instruction instruction) throws QuestException {
-        final StringBuilder builder = new StringBuilder("%");
+        final StringBuilder builder = new StringBuilder();
         builder.append(start.substring(1)).append('.');
         while (true) {
             final String current = instruction.nextElement();
-            if (current.contains("}")) {
-                builder.append(current, 0, current.indexOf('}')).append('%');
-                return instruction.chainForArgument(builder.toString()).number().get();
+            if (current.endsWith("}")) {
+                builder.append(current, 0, current.indexOf('}'));
+                final String argument = builder.toString();
+                final String argumentInstruction = isNumber(argument) ? argument : "%" + argument + "%";
+                return instruction.chainForArgument(argumentInstruction).number().get();
             }
             builder.append(current).append('.');
+        }
+    }
+
+    private boolean isNumber(final String value) {
+        try {
+            Double.parseDouble(value);
+            return true;
+        } catch (final NumberFormatException e) {
+            return false;
         }
     }
 }
