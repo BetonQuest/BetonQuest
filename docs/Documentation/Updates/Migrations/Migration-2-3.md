@@ -59,6 +59,7 @@ This guide explains how to migrate from the latest BetonQuest 2.X version to Bet
 - [3.4.0-DEV-7 - Rename EffectLib `particle` action to `el_particle`](#340-dev-7-rename-effectlib-particle-action-to-el_particle) :sun:
 - [3.4.0-DEV-15 - `fly`, `sneak` and `burning` conditions](#340-dev-15-fly-sneak-and-burning-conditions) :sun:
 - [3.4.0-DEV-22 - Remove `run` action](#340-dev-22-remove-run-action) :sun:
+- [3.4.0-DEV-42 - Migrate `check` conditions](#340-dev-42-remove-check-conditions) :sun:
 
 ### 3.0.0-DEV-58 - Delete messages.yml :thunder_cloud_rain:
 
@@ -1240,4 +1241,30 @@ This will massively reduce migrations that effectively fail due to `run` actions
         3: "notify You won!"
     ```
     
+    </div>
+
+### 3.4.0-DEV-42 - Remove `check` conditions :sun:
+
+??? info "Automated Migration"
+    *The migration is automated. You shouldn't have to do anything.*
+
+    -------------
+
+    Legacy `check` conditions are automatically converted to implicit condition subsections.
+    The original condition identifier is preserved, and all numbered conditions in the subsection are combined with AND.
+
+    <div class="grid" markdown>
+
+    ```YAML title="Old Syntax"
+    conditions:
+      hasItems: "check ^item diamond ^item emerald"
+    ```
+
+    ```YAML title="New Syntax"
+    conditions:
+      hasItems:
+        1: "item diamond"
+        2: "item emerald"
+    ```
+
     </div>

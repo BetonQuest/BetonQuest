@@ -3,10 +3,6 @@ package org.betonquest.betonquest.config.migrator.from2to3;
 import org.betonquest.betonquest.lib.config.patcher.migration.QuestMigration;
 import org.betonquest.betonquest.lib.config.quest.Quest;
 import org.bukkit.configuration.InvalidConfigurationException;
-import org.jetbrains.annotations.VisibleForTesting;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Migrates the deprecated {@code run} action to implicit actions.
@@ -22,11 +18,6 @@ import java.util.List;
 public class RunActionMigrator implements QuestMigration {
 
     /**
-     * The prefix for run actions.
-     */
-    private static final String RUN_PREFIX = "run ";
-
-    /**
      * Creates a new RunAction migrator.
      */
     public RunActionMigrator() {
@@ -34,34 +25,7 @@ public class RunActionMigrator implements QuestMigration {
 
     @Override
     public void migrate(final Quest quest) throws InvalidConfigurationException {
-        expandToSubSection(quest.getQuestConfig(), "actions", RUN_PREFIX, this::splitRunActions);
-    }
-
-    @VisibleForTesting
-    List<String> splitRunActions(final String runContent) {
-        if (runContent.isBlank()) {
-            return new ArrayList<>();
-        }
-        final List<String> actions = new ArrayList<>();
-        final StringBuilder builder = new StringBuilder();
-        final String[] parts = runContent.split(" ");
-        for (final String part : parts) {
-            if (part.isEmpty()) {
-                continue;
-            }
-            if (part.startsWith("^")) {
-                if (!builder.isEmpty()) {
-                    actions.add(builder.toString().trim());
-                    builder.setLength(0);
-                }
-                builder.append(part.substring(1)).append(' ');
-            } else {
-                builder.append(part).append(' ');
-            }
-        }
-        if (!builder.isEmpty()) {
-            actions.add(builder.toString().trim());
-        }
-        return actions;
+        expandToSubSection(quest.getQuestConfig(), "actions", "run ",
+                CaretSeparatedInstructionMigrator::splitInstructions);
     }
 }

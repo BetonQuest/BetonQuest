@@ -14,6 +14,7 @@ import org.betonquest.betonquest.config.migrator.from1to2.RideUpdates;
 import org.betonquest.betonquest.config.migrator.from2to3.AddSimpleTypeToQuestItem;
 import org.betonquest.betonquest.config.migrator.from2to3.AutoOnceObjective;
 import org.betonquest.betonquest.config.migrator.from2to3.BurnDurationArgumentName;
+import org.betonquest.betonquest.config.migrator.from2to3.CheckConditionMigrator;
 import org.betonquest.betonquest.config.migrator.from2to3.ChestGiveDropFlag;
 import org.betonquest.betonquest.config.migrator.from2to3.DeleteEffectAny;
 import org.betonquest.betonquest.config.migrator.from2to3.DynamicHologramTopLine;
@@ -140,6 +141,7 @@ public class QuestMigrator {
         migrations.put(questVersion("3.4.0", 1), new EffectLibParticleRename());
         migrations.put(questVersion("3.4.0", 2), new StateConditionsMigrator());
         migrations.put(questVersion("3.4.0", 3), new RunActionMigrator());
+        migrations.put(questVersion("3.4.0", 4), new CheckConditionMigrator());
         this.fallbackVersion = questVersion(pluginDescription.getVersion(), 0);
     }
 
