@@ -196,8 +196,8 @@ This schedule runs once per Minecraft day at the configured world time.
 ### Cron game-time schedule: `gametime-cron`
 
 This schedule uses the same cron syntax as [`realtime-cron`](#cron-realtime-schedule-realtime-cron), evaluated against
-the selected world's game-time calendar. The calendar starts at `0000-01-01` (1 January, 1 BCE). `epoch` changes the
-calendar date associated with world time.
+the selected world's game-time calendar. It supports all special expressions listed for `realtime-cron`, including `@reboot`.
+The calendar starts at `0000-01-01` (1 January, 1 BCE). `epoch` changes the calendar date associated with world time.
 
 === "Simple Example"
 

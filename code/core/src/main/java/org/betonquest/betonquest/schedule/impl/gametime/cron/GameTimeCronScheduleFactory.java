@@ -28,7 +28,7 @@ public class GameTimeCronScheduleFactory extends GameTimeScheduleFactory<GameTim
     public GameTimeCronSchedule createNewInstance(final ScheduleIdentifier scheduleID, final SectionInstruction instruction) throws QuestException {
         final GameTimeScheduleData data = parseGameTimeData(instruction);
         try {
-            final Cron cron = new CronParser(CronSchedule.DEFAULT_CRON_DEFINITION).parse(data.scheduleData().time()).validate();
+            final Cron cron = new CronParser(CronSchedule.REBOOT_CRON_DEFINITION).parse(data.scheduleData().time()).validate();
             final ExecutionTime executionTime = ExecutionTime.forCron(cron);
             return new GameTimeCronSchedule(scheduleID, data.scheduleData().actions(), data.scheduleData().catchup(), cron,
                     executionTime, data.config());
