@@ -34,6 +34,9 @@ The time is provided by the system time of the computer your minecraft server is
 A super simple to use type of schedule, but also limited in its functionality.  
 Just specify the time of the day when the actions should run, and they will run every day at that same time.
 
+!!! warning
+    **The time must always be in `''` to avoid problems. It needs leading zero if less than 10.**
+
 === "Simple Example"
 
     ```YAML
@@ -68,10 +71,6 @@ Just specify the time of the day when the actions should run, and they will run 
         time: '22:00'
         actions: bell_ring,notify_goodNight
     ```
----
-
-!!! warning
-    **The time must always be in `''` to avoid problems. It needs leading zero if less than 10.**
 
 ### Cron realtime schedule: `realtime-cron`
 
@@ -123,7 +122,6 @@ The supported syntax is identical to the original unix crontab syntax.
         time: '0 22 * * *'
         actions: bell_ring,notify_goodNight
     ```
----
 
 The following special expressions were added for extended functionality or simpler usage:
 
@@ -140,49 +138,114 @@ The following special expressions were added for extended functionality or simpl
 
 Game-time schedules use the time of a specific Minecraft world instead of the server's system clock. They require a
 `world` option and use the `minecraft` time source by default. Minecraft's 24,000 ticks map to one calendar day, so
-1,000 ticks map to one calendar hour. The default calendar starts at `0000-01-01` (1 January, 1 BCE); set `epoch` to
-another ISO date to change the calendar date associated with the world's time.
+1,000 ticks map to one calendar hour.
 
-You can register additional time sources and notify BetonQuest about time changes through the `GameTimeService` API.
-The built-in Minecraft source recognizes time changes caused by commands, plugins, and sleeping. Use `skip` to ignore
-selected causes for a schedule; those changes do not trigger catch-up. Other missed runs follow the schedule's
-`catchup` strategy.
+Use `skip` to ignore `command`, `plugin`, or `bed` as causes for a schedule, those changes do not trigger catch-up.
+Other missed runs follow the schedule's `catchup` strategy.
 
 ### Daily game-time schedule: `gametime-daily`
 
 This schedule runs once per Minecraft day at the configured world time.
 
-```YAML
-schedules:
-  morning:
-    type: gametime-daily
-    world: world
-    time: '06:00'
-    actions: startMorningEvents
-    catchup: one
-    skip: command,plugin,bed
-    epoch: '0000-01-01'
-```
+!!! warning
+    **The time must always be in `''` to avoid problems. It needs leading zero if less than 10.**
+
+=== "Simple Example"
+
+    ```YAML
+    schedules:
+      sayGoodNight: #(1)!
+        type: gametime-daily #(2)!
+        world: world #(3)!
+        time: '22:00' #(4)!
+        actions: bell_ring,notify_goodNight #(5)!
+        skip: command,plugin,bed #(6)!
+    ```
+
+    1.  The name of the schedule.
+
+    2.  The `type` of this schedule is always `gametime-daily`.
+
+    3.  `world` is the world whose game time controls the schedule.
+
+    4.  `time` is the time of day when the schedule should be run in format `HH:mm`.
+
+    5.  An action (or multiple separated by `,`) that should run at the given time.
+
+    6.  Events that skip the catch-up of the schedule.
+
+    _Runs every game-time day at 10pm, will ring a bell and wish everyone a good night._
+
+=== "Full Example"
+
+    ```YAML
+    # This example works out of the box when the world is loaded.
+    actions:
+      bell_sound: 'notifyall io:sound sound:block.bell.use'
+      bell_ring: 'folder bell_sound,bell_sound,bell_sound,bell_sound period:0.5'
+      notify_goodNight: 'notifyall &6Good night, sleep well!'
+    schedules:
+      sayGoodNight:
+        type: gametime-daily
+        world: world
+        time: '22:00'
+        actions: bell_ring,notify_goodNight
+        skip: command,plugin,bed
+    ```
 
 ### Cron game-time schedule: `gametime-cron`
 
 This schedule uses the same cron syntax as [`realtime-cron`](#cron-realtime-schedule-realtime-cron), evaluated against
-the selected world's game-time calendar.
+the selected world's game-time calendar. The calendar starts at `0000-01-01` (1 January, 1 BCE). `epoch` changes the
+calendar date associated with world time.
 
-```YAML
-schedules:
-  firstOfMonth:
-    type: gametime-cron
-    world: world
-    time: '0 0 1 * *'
-    actions: monthlyWorldEvent
-    catchup: all
-    skip: bed
-```
+=== "Simple Example"
 
-`world` is the name of a loaded world. `source` defaults to `minecraft` and can name a time source registered by a
-plugin. `epoch` is optional and defaults to `0000-01-01`. `skip` accepts any combination of `command`, `plugin`, and
-`bed` for the built-in source.
+    ```YAML
+    schedules:
+      sayGoodNight: #(1)!
+        type: gametime-cron #(2)!
+        world: world #(3)!
+        time: '0 22 * * *' #(4)!
+        actions: bell_ring,notify_goodNight #(5)!
+        skip: command,plugin,bed #(6)!
+        epoch: '0000-01-01' #(7)!
+    ```
+
+    1.  The name of the schedule.
+
+    2.  The `type` of this schedule is always `gametime-cron`.
+
+    3.  `world` is the world whose game time controls the schedule.
+
+    4.  `time` is the cron expression that defines when the schedule should be run.
+        **Use [crontab.guru](https://crontab.guru/)!**
+
+    5.  An action (or multiple separated by `,`) that should run at the given time.
+    
+    6.  Events that skip the catch-up of the schedule.
+    
+    7.  The epoch of the schedule, used to calculate the catch-up of the schedule.
+
+    _Runs every game-time day at 10pm, will ring a bell and wish everyone a good night._
+
+=== "Full Example"
+
+    ```YAML
+    # This example works out of the box when the world is loaded.
+    actions:
+      bell_sound: 'notifyall io:sound sound:block.bell.use'
+      bell_ring: 'folder bell_sound,bell_sound,bell_sound,bell_sound period:0.5'
+      notify_goodNight: 'notifyall &6Good night, sleep well!'
+    schedules:
+      sayGoodNight:
+        type: gametime-cron
+        world: world
+        time: '0 22 * * *'
+        actions: bell_ring,notify_goodNight
+        skip: command,plugin,bed
+        epoch: '0000-01-01'
+    ```
 
 ## Interval schedules: `interval`
 
@@ -267,7 +330,6 @@ For mixed types the **order** can **not** be **guaranteed**.
     1.  Run the schedule as often as it was missed after reboot.
 
     _Inflation! The fuel marchant increases it's price every day at 3am. If the sever was shut down, prices should increase at the same pace._
----
 
 !!! danger
 

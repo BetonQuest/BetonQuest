@@ -55,8 +55,22 @@ public abstract class GameTimeScheduleFactory<S extends Schedule> extends BaseSc
      * @throws QuestException if a required option cannot be parsed
      */
     protected GameTimeScheduleData parseGameTimeData(final SectionInstruction instruction) throws QuestException {
+        return parseGameTimeData(instruction, true);
+    }
+
+    /**
+     * Parses the common fields and default source from a game-time schedule.
+     *
+     * @param instruction   configuration section to parse
+     * @param supportsEpoch whether a custom calendar epoch is supported
+     * @return the common fields and game-time configuration
+     * @throws QuestException if a required option cannot be parsed
+     */
+    protected GameTimeScheduleData parseGameTimeData(final SectionInstruction instruction, final boolean supportsEpoch)
+            throws QuestException {
         final String source = instruction.getSection().getString("source", DEFAULT_TIME_SOURCE);
-        return new GameTimeScheduleData(parseScheduleData(instruction), parseGameTimeConfig(instruction, source));
+        final GameTimeScheduleConfig config = parseGameTimeConfig(instruction, source, supportsEpoch);
+        return new GameTimeScheduleData(parseScheduleData(instruction), config);
     }
 
     /**
@@ -69,7 +83,22 @@ public abstract class GameTimeScheduleFactory<S extends Schedule> extends BaseSc
      */
     protected GameTimeScheduleConfig parseGameTimeConfig(final SectionInstruction instruction, final String sourceOverride)
             throws QuestException {
+        return parseGameTimeConfig(instruction, sourceOverride, true);
+    }
+
+    /**
+     * Parses world, epoch, and skip options for a game-time source.
+     *
+     * @param instruction    configuration section to parse
+     * @param sourceOverride game-time source name
+     * @param supportsEpoch  whether a custom calendar epoch is supported
+     * @return parsed game-time configuration
+     * @throws QuestException if the world or epoch is invalid
+     */
+    protected GameTimeScheduleConfig parseGameTimeConfig(final SectionInstruction instruction, final String sourceOverride,
+                                                         final boolean supportsEpoch) throws QuestException {
         final ConfigurationSection section = instruction.getSection();
+        final LocalDate epoch = parseEpoch(section, supportsEpoch);
         final String worldName = section.getString("world");
         if (worldName == null) {
             throw new QuestException("Missing required world for game-time schedule");
@@ -78,16 +107,21 @@ public abstract class GameTimeScheduleFactory<S extends Schedule> extends BaseSc
         if (world == null) {
             throw new QuestException("Unknown world '%s' for game-time schedule".formatted(worldName));
         }
-        final String rawEpoch = section.getString("epoch", DEFAULT_EPOCH);
-        final LocalDate epoch;
-        try {
-            epoch = LocalDate.parse(rawEpoch);
-        } catch (final DateTimeParseException e) {
-            throw new QuestException("Invalid game-time epoch '%s'".formatted(rawEpoch), e);
-        }
         final List<String> skipList = instruction.read().value("skip").string().list().getOptional(List.of()).getValue(null);
         final Set<String> skip = skipList.stream().map(value -> value.toLowerCase(Locale.ROOT)).collect(Collectors.toUnmodifiableSet());
         return new GameTimeScheduleConfig(world, sourceOverride, epoch, skip);
+    }
+
+    private LocalDate parseEpoch(final ConfigurationSection section, final boolean supportsEpoch) throws QuestException {
+        if (!supportsEpoch && section.contains("epoch")) {
+            throw new QuestException("The epoch option is not supported for this game-time schedule type");
+        }
+        final String rawEpoch = section.getString("epoch", DEFAULT_EPOCH);
+        try {
+            return LocalDate.parse(rawEpoch);
+        } catch (final DateTimeParseException e) {
+            throw new QuestException("Invalid game-time epoch '%s'".formatted(rawEpoch), e);
+        }
     }
 
     /**

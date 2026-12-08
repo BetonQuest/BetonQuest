@@ -31,7 +31,7 @@ public class GameTimeDailyScheduleFactory extends GameTimeScheduleFactory<GameTi
 
     @Override
     public GameTimeDailySchedule createNewInstance(final ScheduleIdentifier scheduleID, final SectionInstruction instruction) throws QuestException {
-        final GameTimeScheduleData data = parseGameTimeData(instruction);
+        final GameTimeScheduleData data = parseGameTimeData(instruction, false);
         final LocalTime timeToRun;
         try {
             timeToRun = LocalTime.parse(data.scheduleData().time(), TIME_FORMAT);
