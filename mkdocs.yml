@@ -111,6 +111,9 @@ nav:
           - 'Quoting & YAML': Documentation/Basics/Quoting-&-YAML.md
 
       - 'Advanced':
+          - 'New Conversations':
+              - 'General Structure': Documentation/Advanced/Conversations/General-Structure.md
+              - 'Additional Features': Documentation/Advanced/Conversations/Additional-Features.md
           - 'Conversations': Documentation/Advanced/Conversations.md
           - 'Text Formatting': Documentation/Advanced/Text-Formatting.md
           - 'Menus':
