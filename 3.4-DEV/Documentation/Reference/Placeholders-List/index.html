@@ -9879,18 +9879,42 @@ The first argument is the name of a category and the second argument is either <
 </code></pre></div>
 <h2 id="randomnumber"><code>RandomNumber</code><a class="headerlink" href="#randomnumber" title="Permanent link">🔗</a></h2>
 <p><strong>Context</strong>: <span class="twemoji account account-independent" title="&lt;b&gt;Independent&lt;/b&gt;&lt;br&gt; This placeholder can be resolved without any player."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 4a4 4 0 0 1 4 4c0 1.95-1.4 3.58-3.25 3.93L8.07 7.25A4.004 4.004 0 0 1 12 4m.28 10 6 6L20 21.72 18.73 23l-3-3H4v-2c0-1.84 2.5-3.39 5.87-3.86L2.78 7.05l1.27-1.27zM20 18v1.18l-4.86-4.86C18 14.93 20 16.35 20 18"></path></svg></span><br>
-<strong>Syntax</strong>: <code>randomnumber.&lt;whole|decimal&gt;.&lt;min&gt;~&lt;max&gt;</code><br>
+<strong>Syntax</strong>: <code>randomnumber.&lt;min&gt;.&lt;max&gt;.[decimal]</code><br>
 <strong>Description</strong>: Represents a random number in the specified range.</p>
-<p>The first argument is <code>whole</code> or <code>decimal</code>, the second and third arguments are numbers or placeholders,
-separated by a <code>~</code>.
-Like the <code>math</code> placeholder you can round the decimal value by using
-instead of <code>decimal</code> the argument <code>decimal~x</code> where <code>x</code> is the maximal amount of decimal places. 
-Placeholders can be used with <code>{}</code> instead of <code>%%</code>.
-Note that the first value is returned when it is higher than the second.</p>
-<div class="highlight"><span class="filename">Examples</span><pre><span></span><code><span class="err">%</span><span class="nt">randomnumber</span><span class="nc">.whole.0</span><span class="o">~</span><span class="nt">10</span><span class="err">%</span>
-<span class="err">%</span><span class="nt">randomnumber</span><span class="nc">.whole.-70</span><span class="o">~</span><span class="nt">70</span><span class="err">%</span>
-<span class="err">%</span><span class="nt">randomnumber</span><span class="nc">.decimal</span><span class="o">~</span><span class="nt">3</span><span class="nc">.3.112</span><span class="o">~</span><span class="nt">100</span><span class="err">%</span>
-<span class="err">%</span><span class="nt">randomnumber</span><span class="nc">.decimal</span><span class="o">~</span><span class="nt">1</span><span class="nc">.0</span><span class="o">~</span><span class="p">{</span><span class="nt">location</span><span class="nc">.y</span><span class="p">}</span><span class="err">%</span>
+<p>Without <code>decimal</code>, the placeholder returns a whole number.
+Use <code>decimal</code> for an unrounded decimal, or <code>decimal:&lt;places&gt;</code> to round to that many decimal places (<code>decimal:0</code> returns
+a whole number). Enclose decimal number literals in <code>{}</code> because dots separate arguments. You can use <code>{}</code> instead of
+<code>%%</code> for placeholders. If the minimum is higher than the maximum, the minimum is returned.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>min<br>[<abbr title="Any number representation that may also have decimal places.">Number</abbr>]</td>
+<td><abbr title="A required value must be defined at the correct position and without its name. It must not be absent or undefined.">Required</abbr></td>
+<td>The inclusive lower bound of the random number.</td>
+</tr>
+<tr>
+<td>max<br>[<abbr title="Any number representation that may also have decimal places.">Number</abbr>]</td>
+<td><abbr title="A required value must be defined at the correct position and without its name. It must not be absent or undefined.">Required</abbr></td>
+<td>The inclusive upper bound of the random number.</td>
+</tr>
+<tr>
+<td>decimal<br>[<abbr title="Any number representation that may also have decimal places.">Number</abbr>]</td>
+<td><abbr title="A flag can be either absent or undefined with separate default values [absent, undefined] or explicitly defined with a value.">Flag</abbr><br>[0, -1]</td>
+<td><abbr title="An optional value can be either absent with a default value or explicitly defined with a value.">Optional</abbr> precision; a bare flag leaves the decimal value unrounded.</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><span class="filename">Examples</span><pre><span></span><code><span class="err">%</span><span class="nt">randomnumber</span><span class="nc">.0.10</span><span class="err">%</span>
+<span class="err">%</span><span class="nt">randomnumber</span><span class="nc">.-70.70</span><span class="err">%</span>
+<span class="err">%</span><span class="nt">randomnumber</span><span class="nc">.</span><span class="p">{</span><span class="nt">3</span><span class="nc">.3</span><span class="p">}</span><span class="nc">.112.decimal</span><span class="nd">:2</span><span class="err">%</span>
+<span class="err">%</span><span class="nt">randomnumber</span><span class="nc">.0.</span><span class="p">{</span><span class="nt">location</span><span class="nc">.y</span><span class="p">}</span><span class="nc">.decimal</span><span class="err">%</span>
 </code></pre></div>
 <h2 id="section"><code>Section</code><a class="headerlink" href="#section" title="Permanent link">🔗</a></h2>
 <p><strong>Context</strong>: <span class="twemoji account account-independent" title="&lt;b&gt;Independent&lt;/b&gt;&lt;br&gt; This placeholder can be resolved without any player."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 4a4 4 0 0 1 4 4c0 1.95-1.4 3.58-3.25 3.93L8.07 7.25A4.004 4.004 0 0 1 12 4m.28 10 6 6L20 21.72 18.73 23l-3-3H4v-2c0-1.84 2.5-3.39 5.87-3.86L2.78 7.05l1.27-1.27zM20 18v1.18l-4.86-4.86C18 14.93 20 16.35 20 18"></path></svg></span><br>
