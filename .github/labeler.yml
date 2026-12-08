@@ -3,6 +3,8 @@ github_actions:
       - any-glob-to-any-file:
           - '.github/workflows/**'
           - '.github/actions/**'
+          - '.github/labeler.yml'
+          - '.github/dependabot.yml'
 
 Lib:
   - changed-files:
@@ -14,8 +16,16 @@ API:
 
 Documentation:
   - changed-files:
-      - any-glob-to-any-file: 'docs/**'
+      - all-globs-to-all-files: 'docs/**'
 
 Integration:
   - changed-files:
       - any-glob-to-any-file: 'code/compatibility/**'
+
+Migration:
+  - changed-files:
+      - any-glob-to-any-file: 'code/core/src/main/java/org/betonquest/betonquest/config/migrator/**'
+
+Tests:
+  - changed-files:
+      - any-glob-to-any-file: '**/src/test/**'
