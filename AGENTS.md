@@ -18,6 +18,8 @@
 - `code/mc_*` depends on `code/core`.
 - `code/build` depends on all other code modules.
 
+Never make a lower module depend on a higher one. Version-specific or platform-specific code belongs in its own module, not in `code/api` or `code/lib`.
+
 ## 3. Entry Points
 
 ### 3.1. Implementation
@@ -45,7 +47,32 @@
 - `CHANGELOG.md`: A user-facing log of changes to the project.
 - `API-CHANGELOG.md`: A developer-facing log of changes to the public API.
 
-### 4. Testing & Quality
+## 4. Working on the Codebase
+
+Before editing, do this in order:
+1. Read this file and the relevant `docs/Participate/Process` pages: `AI-Usage.md`, `Submitting-Changes.md`, `Code/Checking-Requirements.md` and, for docs, `Docs/Guidelines.md` and `Docs/Style-Definitions.md`.
+2. Locate the code and trace its callers, registrations, compatibility modules, tests and docs. Do not change a method without knowing who calls it.
+3. Find at least one existing upstream implementation of the same pattern and follow it.
+4. Choose the smallest change that solves the root cause. State any assumption you cannot verify.
+
+### 4.1. Architecture and Code Conventions
+- Respect the module dependency direction in section 2.1.
+- Put code in the domain package it belongs to. Do not add general-purpose helpers to `util`; prefer an existing domain abstraction.
+- Reuse existing component, factory, registry and constructor-injection patterns. No singletons or static access to mutable state.
+- Keep `code/api` changes intentional and additive where possible. Update Javadoc and `API-CHANGELOG.md`; avoid breaking third-party signatures without a documented reason.
+- Do not add dependencies or reflection when structure or modularization can avoid them.
+- Match the surrounding nullness annotations, logger usage, exception types, imports and formatting. NullAway and Checkstyle enforce many of these.
+- Use Javadoc for contracts. Do not add inline comments.
+
+### 4.2. Semantics, Threads and Lifecycle
+- Preserve observable behavior: action and condition order, conversation flow, quest cancellation, persistence and lifecycle.
+- Asynchronous work must expose completion where callers depend on it. Sequence dependent steps with completion composition (for example `thenCompose`), not independent submissions or fire-and-forget callbacks.
+- Never block a server tick thread: no `get()`, `join()`, latches, sleeps or polling there. Route work to the owning thread or region and chain continuations.
+- Do not assume a thread owns an entity because of an event or a cached location. Check ownership with the supported API.
+- Every scheduled task needs a terminal path for rejection, entity retirement and plugin disable. Do not leave forever-pending futures or silently report success.
+- Handle and report failures through the existing exception and logging path. Never swallow an error or fabricate a successful result.
+
+## 5. Testing & Quality
 - **Frameworks:** JUnit 5 (Unit Tests), Mockito (Mocking).
 - **Conventions:** Test methods are named using `snake_case`. Integration tests are suffixed with `IT`.
 - **Utilities:**
@@ -53,17 +80,27 @@
     - `BukkitSchedulerMock`: Simulates server ticks and asynchronous tasks.
     - `@VisibleForTesting` (JetBrains): Marks package-private elements that are accessible for testing purposes only.
 - **Verification:** Make sure the project passes all checks before committing.
-    - Code changes can be verified locally using the maven verify goal.
-    - Documentation changes can be verified using the mkdocs build command.
+    - Run focused tests while developing: `./mvnw -B -pl code/<module> -Dtest='<ClassName>' test`.
+    - Run the full gate before finishing: `./mvnw -B verify`. CI additionally runs `-P Test-All` and excludes the `:testing` project.
+    - Verify documentation changes with `mkdocs build --strict`.
+    - Check the final diff with `git diff --check`.
+    - Do not weaken, skip or delete tests, or disable analysis, to obtain green output. Report exactly which commands you ran, their real results, and anything you could not run.
 
-## 5. Don'ts
+## 6. AI Use and Review
+- Follow `docs/Participate/Process/AI-Usage.md`. Disclose AI assistance in the pull request.
+- Use AI to find bugs and improve existing code quality, not to generate speculative new features.
+- Passing tests is not acceptance. Keep patches small, focused and reviewable, and avoid repeated low-quality review iterations.
+- A human remains accountable for the design, the test evidence and every claim in the pull request.
+
+## 7. Don'ts
 - **DO NOT** add comments to code. Either use Javadocs where applicable or just don't.
 - **DO NOT** add dependencies to the project.
 - **DO NOT** use the singleton pattern, similar static access methods, and other antipatterns.
 - **DO NOT** use features from newer Java versions than the target version.
 - **DO NOT** use reflection if avoidable by better structure or modularization.
+- **DO NOT** duplicate these instructions in vendor-specific files. `AGENTS.md` is the canonical source.
 
-## 6. Glossary
+## 8. Glossary
 - **Quest Package:** The primary organizational unit. A folder containing a `package.yml` in `QuestPackages/`. It
   encapsulates all related script files and elements. *Reference:* `docs/Documentation/Basics/Packages-&-Templates.md`
 - **Identifier:** A unique name for an element. Format: `package>identifier` for global access or `identifier` for local
@@ -87,6 +124,3 @@
   `docs/Documentation/Reference/Definition-Encyclopedia.md#context`
 - **Placeholder:** A variable that can be used in an instruction. Note: Historically called "Variables" in older
   versions. *Reference:* `docs/Documentation/Reference/Placeholders-List.md`
-
-## 7. Disclosure
-- Always disclose AI usage in pull requests.
