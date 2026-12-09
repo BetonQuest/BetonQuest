@@ -19,6 +19,7 @@ import org.betonquest.betonquest.api.service.condition.ConditionRegistry;
 import org.betonquest.betonquest.api.service.instruction.Instructions;
 import org.betonquest.betonquest.api.service.objective.ObjectiveRegistry;
 import org.betonquest.betonquest.api.service.placeholder.PlaceholderRegistry;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.menu.betonquest.MenuActionFactory;
 import org.betonquest.betonquest.menu.betonquest.MenuConditionFactory;
 import org.betonquest.betonquest.menu.betonquest.MenuObjectiveFactory;
@@ -29,7 +30,6 @@ import org.betonquest.betonquest.menu.kernel.MenuItemListener;
 import org.betonquest.betonquest.menu.kernel.MenuItemProcessor;
 import org.betonquest.betonquest.menu.kernel.MenuProcessor;
 import org.betonquest.betonquest.text.ParsedSectionTextCreator;
-import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.Nullable;
 

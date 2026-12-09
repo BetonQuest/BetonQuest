@@ -3,12 +3,12 @@ package org.betonquest.betonquest.kernel.component;
 import org.betonquest.betonquest.api.config.FileConfigAccessor;
 import org.betonquest.betonquest.api.dependency.DependencyProvider;
 import org.betonquest.betonquest.api.logger.BetonQuestLoggerFactory;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.lib.dependency.component.AbstractCoreComponent;
 import org.betonquest.betonquest.logger.HandlerFactory;
 import org.betonquest.betonquest.logger.handler.chat.AccumulatingReceiverSelector;
 import org.betonquest.betonquest.logger.handler.chat.ChatHandler;
 import org.betonquest.betonquest.logger.handler.history.HistoryHandler;
-import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.Server;
 import org.bukkit.plugin.Plugin;
 

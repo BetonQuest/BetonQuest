@@ -15,6 +15,7 @@ import org.betonquest.betonquest.api.service.instruction.Instructions;
 import org.betonquest.betonquest.api.service.particle.Particles;
 import org.betonquest.betonquest.id.particle.DefaultParticleIdentifier;
 import org.betonquest.betonquest.kernel.processor.SectionProcessor;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.lib.argument.type.TimeUnit;
 import org.betonquest.betonquest.particle.BatchScheduler;
 import org.betonquest.betonquest.particle.BukkitBatchScheduler;
@@ -28,7 +29,6 @@ import org.betonquest.betonquest.particle.datafunction.ParticleDataFunctionProvi
 import org.betonquest.betonquest.particle.deltafunction.ConstantDeltaFunction;
 import org.betonquest.betonquest.particle.deltafunction.DeltaFunction;
 import org.betonquest.betonquest.particle.deltafunction.DeltaFunctionParser;
-import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.Particle;
 import org.jetbrains.annotations.Nullable;
 

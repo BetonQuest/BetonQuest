@@ -12,8 +12,8 @@ import org.betonquest.betonquest.api.quest.npc.Npc;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveService;
 import org.betonquest.betonquest.api.scheduler.ScheduledTaskHandle;
 import org.betonquest.betonquest.api.service.npc.NpcManager;
-import org.betonquest.betonquest.lib.profile.ProfileKeyMap;
 import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.lib.profile.ProfileKeyMap;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 

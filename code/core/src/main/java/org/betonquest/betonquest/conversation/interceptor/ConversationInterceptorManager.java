@@ -5,8 +5,8 @@ import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.profile.ProfileProvider;
 import org.betonquest.betonquest.api.scheduler.ScheduledTaskHandle;
-import org.betonquest.betonquest.lib.profile.ProfileKeyMap;
 import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.lib.profile.ProfileKeyMap;
 
 import java.util.Map;
 import java.util.Objects;

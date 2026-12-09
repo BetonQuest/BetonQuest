@@ -4,6 +4,7 @@ import org.betonquest.betonquest.api.dependency.DependencyProvider;
 import org.betonquest.betonquest.api.service.conversation.Conversations;
 import org.betonquest.betonquest.kernel.processor.quest.PlaceholderProcessor;
 import org.betonquest.betonquest.kernel.registry.feature.NotifyIORegistry;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.lib.dependency.component.AbstractCoreComponent;
 import org.betonquest.betonquest.notify.SuppressNotifyIOFactory;
 import org.betonquest.betonquest.notify.io.ActionBarNotifyIOFactory;
@@ -14,7 +15,6 @@ import org.betonquest.betonquest.notify.io.SoundIOFactory;
 import org.betonquest.betonquest.notify.io.SubTitleNotifyIOFactory;
 import org.betonquest.betonquest.notify.io.TitleNotifyIOFactory;
 import org.betonquest.betonquest.notify.io.TotemNotifyIOFactory;
-import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 
 import java.util.Set;
 

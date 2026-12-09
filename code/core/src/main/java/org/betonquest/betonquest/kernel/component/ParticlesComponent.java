@@ -12,12 +12,12 @@ import org.betonquest.betonquest.api.service.instruction.Instructions;
 import org.betonquest.betonquest.id.particle.ParticleIdentifierFactory;
 import org.betonquest.betonquest.kernel.ProcessorDataLoader;
 import org.betonquest.betonquest.kernel.processor.feature.ParticleProcessor;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.lib.dependency.component.AbstractCoreComponent;
 import org.betonquest.betonquest.particle.datafunction.BlockDataProvider;
 import org.betonquest.betonquest.particle.datafunction.DustOptionsProvider;
 import org.betonquest.betonquest.particle.datafunction.ItemStackProvider;
 import org.betonquest.betonquest.particle.datafunction.TransitionOptionsProvider;
-import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 
 import java.util.Set;
 

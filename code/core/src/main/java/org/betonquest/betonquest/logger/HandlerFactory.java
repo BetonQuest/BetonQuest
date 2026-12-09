@@ -4,6 +4,7 @@ import org.betonquest.betonquest.api.config.ConfigAccessor;
 import org.betonquest.betonquest.api.config.FileConfigAccessor;
 import org.betonquest.betonquest.api.logger.BetonQuestLogger;
 import org.betonquest.betonquest.api.logger.BetonQuestLoggerFactory;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.logger.filter.LogRecordTypeFilter;
 import org.betonquest.betonquest.logger.format.ChatFormatter;
 import org.betonquest.betonquest.logger.format.LogfileFormatter;
@@ -15,7 +16,6 @@ import org.betonquest.betonquest.logger.handler.history.BukkitSchedulerCleaningL
 import org.betonquest.betonquest.logger.handler.history.DiscardingLogQueue;
 import org.betonquest.betonquest.logger.handler.history.HistoryHandler;
 import org.betonquest.betonquest.logger.handler.history.LogRecordQueue;
-import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.Server;
 import org.bukkit.plugin.Plugin;
 
