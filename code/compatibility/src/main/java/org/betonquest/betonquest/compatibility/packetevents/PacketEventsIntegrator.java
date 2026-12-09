@@ -29,8 +29,8 @@ import org.betonquest.betonquest.conversation.menu.input.ConversationAction;
 import org.betonquest.betonquest.conversation.menu.input.ConversationSession;
 import org.betonquest.betonquest.kernel.registry.feature.ConversationIORegistry;
 import org.betonquest.betonquest.kernel.registry.feature.InterceptorRegistry;
-import org.betonquest.betonquest.lib.version.MinecraftVersion;
 import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.lib.version.MinecraftVersion;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;

@@ -5,8 +5,8 @@ import org.betonquest.betonquest.compatibility.traincarts.conditions.TrainCartsR
 import org.betonquest.betonquest.compatibility.traincarts.objectives.TrainCartsExitObjectiveFactory;
 import org.betonquest.betonquest.compatibility.traincarts.objectives.TrainCartsLocationObjectiveFactory;
 import org.betonquest.betonquest.compatibility.traincarts.objectives.TrainCartsRideObjectiveFactory;
-import org.betonquest.betonquest.lib.integration.IntegrationTemplate;
 import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.lib.integration.IntegrationTemplate;
 
 /**
  * The TrainCarts integration.

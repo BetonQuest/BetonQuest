@@ -43,10 +43,10 @@ import org.betonquest.betonquest.compatibility.vault.VaultIntegrator;
 import org.betonquest.betonquest.compatibility.worldedit.WorldEditIntegrator;
 import org.betonquest.betonquest.compatibility.worldguard.WorldGuardIntegrator;
 import org.betonquest.betonquest.kernel.ProcessorDataLoader;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.lib.integration.policy.Policies;
 import org.betonquest.betonquest.lib.version.DefaultVersionType;
 import org.betonquest.betonquest.lib.version.VersionParser;
-import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.ServicesManager;
 
