@@ -39,6 +39,7 @@ jobs:
             .github/ISSUE_TEMPLATE
             .junie
             .idea
+            code/testing/**
             docs
             mkdocs.yml
             AGENTS.md
