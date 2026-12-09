@@ -13,6 +13,7 @@ import org.betonquest.betonquest.api.service.condition.ConditionManager;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Wrapper for player and playerless actions.
@@ -80,6 +81,43 @@ public class ActionAdapter extends QuestAdapter<PlayerAction, PlayerlessAction> 
         }
         player.execute(profile);
         return true;
+    }
+
+    /**
+     * Fires an action for the profile if it meets the action's conditions and returns when it is complete.
+     * <p>
+     * The conditions are checked exactly like {@link #fire(Profile)}. The returned future completes with
+     * whether the action was successfully handled, or exceptionally if the action failed asynchronously.
+     *
+     * @param profile the {@link Profile} to execute for
+     * @return a future completed with whether the action was successfully handled
+     * @throws QuestException if the action could not be started
+     */
+    public CompletableFuture<Boolean> fireAsync(@Nullable final Profile profile) throws QuestException {
+        if (player == null || profile == null) {
+            return handleNullProfileAsync();
+        }
+        log.debug(getPackage(), "Action '%s' will be fired for %s profile.".formatted(identifier,
+                profile.getOnlineProfile().isPresent() ? "online" : "offline"));
+
+        if (!conditionManager.testAll(profile, conditions.getValue(profile))) {
+            log.debug(getPackage(), "Action conditions were not met for %s.".formatted(profile));
+            return CompletableFuture.completedFuture(false);
+        }
+        return player.executeAsync(profile).thenApply(ignored -> true);
+    }
+
+    private CompletableFuture<Boolean> handleNullProfileAsync() throws QuestException {
+        if (playerless == null) {
+            log.warn(getPackage(), "Cannot execute player-dependent action '%s' without a player!".formatted(identifier));
+            return CompletableFuture.completedFuture(false);
+        }
+        log.debug(getPackage(), "Player-independent action will be fired without a profile.");
+        if (!conditionManager.testAll(null, conditions.getValue(null))) {
+            log.debug(getPackage(), "Action conditions were not met.");
+            return CompletableFuture.completedFuture(false);
+        }
+        return playerless.executeAsync().thenApply(ignored -> true);
     }
 
     private boolean handleNullProfile() throws QuestException {

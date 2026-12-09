@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.Future;
 
 /**
  * Stores Actions and execute them.
@@ -70,11 +69,28 @@ public class ActionProcessor extends TypedQuestProcessor<ActionIdentifier, Actio
         return sectionFactory;
     }
 
+    /**
+     * Runs the given actions in order.
+     * <p>
+     * An action doing asynchronous work is not waited for on the thread owning its region. The boolean
+     * result therefore only reflects work that is already complete: on the inline path this method
+     * returns {@code true} while an asynchronous action is still pending, and the remaining actions run
+     * in order from the composed continuation once it completes.
+     */
     @Override
     public boolean run(@Nullable final Profile profile, final Collection<ActionIdentifier> actionIDS) {
         final Player player = getPlayer(profile);
         if (isCorrectThread(player)) {
-            return actionIDS.stream().map(actionID -> run(profile, actionID)).reduce(true, Boolean::logicalAnd);
+            final CompletableFuture<Boolean> chain = runChain(profile, actionIDS);
+            if (chain.isDone()) {
+                return resolve(chain);
+            }
+            chain.whenComplete((result, throwable) -> {
+                if (throwable != null) {
+                    log.reportException(throwable);
+                }
+            });
+            return true;
         }
 
         final List<ActionIdentifier> syncList = new ArrayList<>();
@@ -85,17 +101,66 @@ public class ActionProcessor extends TypedQuestProcessor<ActionIdentifier, Actio
             (syncAsync ? syncList : asyncList).add(id);
         });
 
-        final Callable<Boolean> syncTask = () -> syncList.stream().map(actionID -> run(profile, actionID))
-                .reduce(true, Boolean::logicalAnd);
-        final Future<Boolean> syncFuture = syncList.isEmpty() ? CompletableFuture.completedFuture(true)
+        final Callable<CompletableFuture<Boolean>> syncTask = () -> runChain(profile, syncList);
+        final CompletableFuture<CompletableFuture<Boolean>> syncFuture = syncList.isEmpty()
+                ? CompletableFuture.completedFuture(CompletableFuture.completedFuture(true))
                 : (player == null ? schedulerProvider.callSync(syncTask) : schedulerProvider.callSyncForEntity(player, syncTask));
         final boolean asyncResult = asyncList.stream().map(actionID -> run(profile, actionID)).reduce(true, Boolean::logicalAnd);
 
         try {
-            return asyncResult && syncFuture.get();
+            return asyncResult && syncFuture.get().get();
         } catch (final InterruptedException | ExecutionException e) {
             log.reportException(e);
             return true;
+        }
+    }
+
+    private boolean resolve(final CompletableFuture<Boolean> chain) {
+        try {
+            return chain.get();
+        } catch (final InterruptedException | ExecutionException e) {
+            log.reportException(e);
+            return true;
+        }
+    }
+
+    private CompletableFuture<Boolean> runChain(@Nullable final Profile profile, final Collection<ActionIdentifier> actionIDS) {
+        CompletableFuture<Boolean> chain = CompletableFuture.completedFuture(true);
+        for (final ActionIdentifier actionID : actionIDS) {
+            chain = chain.thenCompose(previous -> runAsync(profile, actionID).thenApply(current -> previous && current));
+        }
+        return chain;
+    }
+
+    private CompletableFuture<Boolean> runAsync(@Nullable final Profile profile, final ActionIdentifier actionID) {
+        final ActionAdapter action = values.get(actionID);
+        if (action == null) {
+            log.warn(actionID.getPackage(), "Action '%s' is not defined.".formatted(actionID));
+            return CompletableFuture.completedFuture(false);
+        }
+        if (profile == null) {
+            log.debug(actionID.getPackage(), "Firing action '%s' player independent.".formatted(actionID));
+        } else {
+            log.debug(actionID.getPackage(), "Firing action '%s' for %s.".formatted(actionID, profile));
+        }
+        final Player player = getPlayer(profile);
+        if (action.isPrimaryThreadEnforced() && !isCorrectThread(player)) {
+            final Callable<CompletableFuture<Boolean>> callable = () -> callActionAsync(profile, actionID, action);
+            final CompletableFuture<CompletableFuture<Boolean>> scheduled = player == null
+                    ? schedulerProvider.callSync(callable)
+                    : schedulerProvider.callSyncForEntity(player, callable);
+            return scheduled.thenCompose(future -> future);
+        }
+        return callActionAsync(profile, actionID, action);
+    }
+
+    private CompletableFuture<Boolean> callActionAsync(@Nullable final Profile profile, final ActionIdentifier actionID,
+                                                       final ActionAdapter action) {
+        try {
+            return action.fireAsync(profile);
+        } catch (final QuestException e) {
+            log.warn(actionID.getPackage(), "Error while firing '%s' action: %s".formatted(actionID, e.getMessage()), e);
+            return CompletableFuture.completedFuture(true);
         }
     }
 

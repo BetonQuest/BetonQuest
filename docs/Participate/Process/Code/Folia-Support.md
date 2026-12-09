@@ -33,7 +33,9 @@ three cancellation and thread-ownership checks:
 The `callGlobal`, `callEntity` and `callLocation` helpers are default methods
 on the interface. They run the callable inline when the current thread already
 owns the target and submit it otherwise, so each backend only implements the
-primitives.
+primitives. A call that is rejected by the scheduler, or whose entity is retired
+before it runs, completes the returned future exceptionally instead of leaving
+it pending forever.
 
 ## Detection
 
@@ -72,7 +74,9 @@ public void start() {
 `CompatibilitySchedulerProvider` maps each `SchedulerProvider` method onto a
 `FoliaCompatibility` primitive. Null tasks and null targets produce a no-op
 handle. Entity tasks with a `retired` fallback run that fallback when the
-entity is removed before the task runs.
+entity is removed before the task runs. `callSync` and `callSyncForEntity`
+never leave their future pending: a rejected submission or a retired entity
+completes it exceptionally.
 
 - On Bukkit, every method runs on the primary server thread. The entity and
   location variants are the global variants, and the retired fallback is not
@@ -103,6 +107,13 @@ location tasks over global tasks. Async tasks must never read or write Bukkit
 state; switch back with `callSync` or an entity/location task if they need to.
 Chain follow-up work on the returned futures; never block a region thread
 waiting for another region.
+
+Actions that do asynchronous work, such as teleporting a player, return a
+future from `executeAsync`. The action processor chains dependent actions and
+their condition checks on that future, so none of them runs before the
+asynchronous work completes. On a region thread the processor never waits for
+the chain: it returns while the chain is pending and the composed continuation
+runs the remaining actions in order.
 
 ## Testing
 

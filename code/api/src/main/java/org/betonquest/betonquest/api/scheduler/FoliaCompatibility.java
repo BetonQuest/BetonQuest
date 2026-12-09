@@ -1,5 +1,6 @@
 package org.betonquest.betonquest.api.scheduler;
 
+import org.betonquest.betonquest.api.QuestException;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.jetbrains.annotations.Nullable;
@@ -117,9 +118,22 @@ public interface FoliaCompatibility {
      * @param task the callable to run
      * @param <T> the result type
      * @return a future completed with the result, or exceptionally with the exception thrown by the callable
+     *         or because the entity was retired or the task was rejected
      */
+    @SuppressWarnings("PMD.AvoidCatchingGenericException")
     default <T> CompletableFuture<T> callEntity(final Entity entity, final Callable<T> task) {
-        return call(task, isOwnedByCurrentRegion(entity), runnable -> runEntity(entity, runnable, null, 0, 0));
+        final CompletableFuture<T> future = new CompletableFuture<>();
+        if (isOwnedByCurrentRegion(entity)) {
+            run(future, task);
+            return future;
+        }
+        try {
+            runEntity(entity, () -> run(future, task), () -> future.completeExceptionally(
+                    new QuestException("Entity was retired before the task could run.")), 0, 0);
+        } catch (final RuntimeException exception) {
+            future.completeExceptionally(exception);
+        }
+        return future;
     }
 
     /**
@@ -148,18 +162,25 @@ public interface FoliaCompatibility {
     private static <T> CompletableFuture<T> call(final Callable<T> task, final boolean inline,
                                                  final Consumer<Runnable> submit) {
         final CompletableFuture<T> future = new CompletableFuture<>();
-        final Runnable runnable = () -> {
-            try {
-                future.complete(task.call());
-            } catch (final Throwable throwable) {
-                future.completeExceptionally(throwable);
-            }
-        };
+        final Runnable runnable = () -> run(future, task);
         if (inline) {
             runnable.run();
         } else {
-            submit.accept(runnable);
+            try {
+                submit.accept(runnable);
+            } catch (final RuntimeException exception) {
+                future.completeExceptionally(exception);
+            }
         }
         return future;
+    }
+
+    @SuppressWarnings("PMD.AvoidCatchingGenericException")
+    private static <T> void run(final CompletableFuture<T> future, final Callable<T> task) {
+        try {
+            future.complete(task.call());
+        } catch (final Throwable throwable) {
+            future.completeExceptionally(throwable);
+        }
     }
 }

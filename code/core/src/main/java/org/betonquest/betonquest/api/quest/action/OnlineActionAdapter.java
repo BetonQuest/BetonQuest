@@ -5,6 +5,7 @@ import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.profile.Profile;
 
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Adapter to run an {@link OnlineAction} via the {@link PlayerAction} interface.
@@ -54,6 +55,16 @@ public final class OnlineActionAdapter implements PlayerAction {
         } else {
             fallbackPlayerAction.execute(profile);
         }
+    }
+
+    @Override
+    public CompletableFuture<Void> executeAsync(final Profile profile) throws QuestException {
+        final Optional<OnlineProfile> onlineProfile = profile.getOnlineProfile();
+        if (onlineProfile.isPresent()) {
+            return onlineAction.executeAsync(onlineProfile.get());
+        }
+        fallbackPlayerAction.execute(profile);
+        return CompletableFuture.completedFuture(null);
     }
 
     @Override
