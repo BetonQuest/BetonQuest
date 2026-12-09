@@ -28,11 +28,11 @@ public class ChatNotifyIOFactory implements NotifyIOFactory {
     /**
      * Create a new Chat Notify IO.
      *
-     * @param placeholders  the {@link PlaceholderManager} to create and resolve placeholders
-     * @param conversations the Conversation API
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param conversations      the Conversation API
      */
-    public ChatNotifyIOFactory(final PlaceholderManager placeholders, final Conversations conversations) {
-        this.placeholders = placeholders;
+    public ChatNotifyIOFactory(final PlaceholderManager placeholderManager, final Conversations conversations) {
+        this.placeholders = placeholderManager;
         this.conversations = conversations;
     }
 

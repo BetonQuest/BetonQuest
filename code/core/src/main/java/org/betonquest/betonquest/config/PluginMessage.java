@@ -104,17 +104,17 @@ public class PluginMessage implements Localizations {
      *
      * @param log                   the logger for invalid file names
      * @param instance              the plugin instance
-     * @param placeholders          the {@link PlaceholderManager} to create and resolve placeholders
+     * @param placeholderManager    the {@link PlaceholderManager} to create and resolve placeholders
      * @param playerDataStorage     the {@link PlayerDataStorage} instance
      * @param textParser            the {@link TextParser} instance
      * @param configAccessorFactory the config accessor factory
      * @param languageProvider      the {@link LanguageProvider} instance
      */
-    public PluginMessage(final BetonQuestLogger log, final Plugin instance, final PlaceholderManager placeholders,
+    public PluginMessage(final BetonQuestLogger log, final Plugin instance, final PlaceholderManager placeholderManager,
                          final PlayerDataStorage playerDataStorage, final TextParser textParser,
                          final ConfigAccessorFactory configAccessorFactory, final LanguageProvider languageProvider) {
         this.log = log;
-        this.placeholders = placeholders;
+        this.placeholders = placeholderManager;
         this.textParser = textParser;
         this.playerDataStorage = playerDataStorage;
         this.languageProvider = languageProvider;

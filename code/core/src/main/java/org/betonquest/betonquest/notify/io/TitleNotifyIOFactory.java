@@ -22,10 +22,10 @@ public class TitleNotifyIOFactory implements NotifyIOFactory {
     /**
      * Create a new Title Notify IO factory.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
      */
-    public TitleNotifyIOFactory(final PlaceholderManager placeholders) {
-        this.placeholders = placeholders;
+    public TitleNotifyIOFactory(final PlaceholderManager placeholderManager) {
+        this.placeholders = placeholderManager;
     }
 
     @Override

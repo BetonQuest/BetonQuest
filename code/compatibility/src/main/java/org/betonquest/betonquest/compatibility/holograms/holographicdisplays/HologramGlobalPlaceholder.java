@@ -25,11 +25,11 @@ public class HologramGlobalPlaceholder implements GlobalPlaceholder {
      * Creates new instance of HologramGlobalPlaceholder.
      *
      * @param log          the logger that will be used for logging
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
      */
-    public HologramGlobalPlaceholder(final BetonQuestLogger log, final PlaceholderManager placeholders) {
+    public HologramGlobalPlaceholder(final BetonQuestLogger log, final PlaceholderManager placeholderManager) {
         this.log = log;
-        this.placeholders = placeholders;
+        this.placeholders = placeholderManager;
     }
 
     @Override

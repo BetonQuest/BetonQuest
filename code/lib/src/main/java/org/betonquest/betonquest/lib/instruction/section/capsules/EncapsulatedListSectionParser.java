@@ -41,11 +41,11 @@ public class EncapsulatedListSectionParser<T> implements InstructionArgumentPars
     }
 
     @Override
-    public List<T> apply(final PlaceholderManager placeholders, final QuestPackageManager packManager, final QuestPackage pack, final String path) throws QuestException {
+    public List<T> apply(final PlaceholderManager placeholderManager, final QuestPackageManager packageManager, final QuestPackage pack, final String path) throws QuestException {
         final List<String> list = parentInstruction.getSection().getStringList(path);
         final List<T> values = new ArrayList<>(list.size());
         for (final String value : list) {
-            values.add(parser.apply(placeholders, packManager, pack, value));
+            values.add(parser.apply(placeholderManager, packageManager, pack, value));
         }
         return values;
     }

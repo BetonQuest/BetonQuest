@@ -37,7 +37,7 @@ public class IdentifierParser<I extends Identifier> implements InstructionArgume
     }
 
     @Override
-    public I apply(final PlaceholderManager placeholders, final QuestPackageManager packManager, final QuestPackage pack, final String string) throws QuestException {
+    public I apply(final PlaceholderManager placeholderManager, final QuestPackageManager packageManager, final QuestPackage pack, final String string) throws QuestException {
         return registry.getFactory(identifierClass).parseIdentifier(pack, string);
     }
 }

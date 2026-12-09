@@ -37,7 +37,7 @@ public class PackageIdentifierParser implements InstructionArgumentParser<String
     }
 
     @Override
-    public String apply(final PlaceholderManager placeholders, final QuestPackageManager packManager, final QuestPackage pack, final String string) {
+    public String apply(final PlaceholderManager placeholderManager, final QuestPackageManager packageManager, final QuestPackage pack, final String string) {
         return apply(pack, string);
     }
 }

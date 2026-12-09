@@ -21,7 +21,6 @@ import org.betonquest.betonquest.quest.condition.armor.ArmorConditionFactory;
 import org.betonquest.betonquest.quest.condition.armor.ArmorRatingConditionFactory;
 import org.betonquest.betonquest.quest.condition.biome.BiomeConditionFactory;
 import org.betonquest.betonquest.quest.condition.block.BlockConditionFactory;
-import org.betonquest.betonquest.quest.condition.check.CheckConditionFactory;
 import org.betonquest.betonquest.quest.condition.chest.ChestItemConditionFactory;
 import org.betonquest.betonquest.quest.condition.conversation.ConversationConditionFactory;
 import org.betonquest.betonquest.quest.condition.conversation.InConversationConditionFactory;
@@ -123,7 +122,6 @@ public class ConditionTypesComponent extends AbstractCoreComponent {
         conditionTypes.registerCombined("and", new ConjunctionConditionFactory(conditionManager));
         conditionTypes.register("armor", new ArmorConditionFactory());
         conditionTypes.register("biome", new BiomeConditionFactory());
-        conditionTypes.registerCombined("check", new CheckConditionFactory(instructions, conditionTypes));
         conditionTypes.registerCombined("chestitem", new ChestItemConditionFactory());
         conditionTypes.register("conversation", new ConversationConditionFactory(conversations));
         conditionTypes.register("dayofweek", new DayOfWeekConditionFactory(loggerFactory.create(DayOfWeekConditionFactory.class)));

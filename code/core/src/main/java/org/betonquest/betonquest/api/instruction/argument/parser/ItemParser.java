@@ -41,7 +41,7 @@ public class ItemParser implements InstructionArgumentParser<ItemWrapper> {
     }
 
     @Override
-    public ItemWrapper apply(final PlaceholderManager placeholders, final QuestPackageManager packManager, final QuestPackage pack, final String string) throws QuestException {
+    public ItemWrapper apply(final PlaceholderManager placeholderManager, final QuestPackageManager packageManager, final QuestPackage pack, final String string) throws QuestException {
         final ItemIdentifier item;
         final Argument<Number> amount;
         if (string.contains(":")) {

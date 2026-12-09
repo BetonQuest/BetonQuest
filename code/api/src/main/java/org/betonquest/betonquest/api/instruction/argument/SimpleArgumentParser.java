@@ -29,7 +29,7 @@ public interface SimpleArgumentParser<T> extends InstructionArgumentParser<T>, V
     T apply(String string) throws QuestException;
 
     @Override
-    default T apply(final PlaceholderManager placeholders, final QuestPackageManager packManager, final QuestPackage pack, final String string) throws QuestException {
+    default T apply(final PlaceholderManager placeholderManager, final QuestPackageManager packageManager, final QuestPackage pack, final String string) throws QuestException {
         return apply(string);
     }
 }

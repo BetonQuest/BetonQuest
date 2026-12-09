@@ -13,6 +13,9 @@ out/
 .idea
 *.iml
 
+# Plans done by AI should always be ignored
+.junie/plans/
+
 ## General ignores to helpout in different dev / idea environments ##
 
 # IntelliJ Plugin - mpeltonen/sbt-idea plugin

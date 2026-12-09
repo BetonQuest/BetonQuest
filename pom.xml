@@ -6,7 +6,7 @@
   <parent>
     <groupId>org.betonquest.parent</groupId>
     <artifactId>versions</artifactId>
-    <version>2.16.0</version>
+    <version>2.17.0</version>
   </parent>
 
   <name>BetonQuest Reactor</name>
@@ -39,6 +39,7 @@
     <module>code/folia</module>
     <module>code/compatibility</module>
     <module>code/build</module>
+    <module>code/testing</module>
   </modules>
 
   <repositories>

@@ -17,10 +17,10 @@ public class ConditionIdentifierFactory extends DefaultIdentifierFactory<Conditi
     /**
      * Create a new identifier factory.
      *
-     * @param packManager the quest package manager to resolve relative paths
+     * @param packageManager the quest package manager to resolve relative paths
      */
-    public ConditionIdentifierFactory(final QuestPackageManager packManager) {
-        super(packManager, "Condition");
+    public ConditionIdentifierFactory(final QuestPackageManager packageManager) {
+        super(packageManager, "Condition");
     }
 
     @Override

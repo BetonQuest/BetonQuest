@@ -39,6 +39,7 @@ jobs:
             .github/ISSUE_TEMPLATE
             .junie
             .idea
+            code/testing/**
             docs
             mkdocs.yml
             AGENTS.md
@@ -121,7 +122,7 @@ jobs:
         shell: bash --noprofile --norc -euo pipefail {0}
         run: |
           if [ $VERSION_TYPE == 'release' ]; then CHANGELIST=-Dchangelist=; fi
-          ./mvnw ${CHANGELIST-} -P Test-All -B verify
+          ./mvnw ${CHANGELIST-} -P Test-All -B --projects '!:testing' verify
           mv target/code/BetonQuest.jar target/code/BetonQuest-${VERSION}.jar
           git diff > target/code/CodeChanges.patch
       - name: Upload Code
@@ -236,8 +237,8 @@ jobs:
         shell: bash --noprofile --norc -euo pipefail {0}
         run: |
           if [ $VERSION_TYPE == 'release' ]; then CHANGELIST=-Dchangelist=; fi
-          if [ -n "$SKIP_MODULES" ]; then PROJECTS="--projects $SKIP_MODULES"; fi
-          ./mvnw ${CHANGELIST-} -P Skip-Verification,Test-None -B ${PROJECTS-} deploy | tee maven-deploy.log
+          if [ -n "$SKIP_MODULES" ]; then PROJECTS=",$SKIP_MODULES"; fi
+          ./mvnw ${CHANGELIST-} -P Skip-Verification,Test-None -B --projects !:testing${PROJECTS-} deploy | tee maven-deploy.log
         env:
           REPOSITORY_URL: ${{ vars.REPOSITORY_URL }}
           MAVEN_SERVER_USERNAME: ${{ secrets.MAVEN_SERVER_USERNAME }}

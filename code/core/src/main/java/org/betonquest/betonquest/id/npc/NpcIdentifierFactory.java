@@ -17,10 +17,10 @@ public class NpcIdentifierFactory extends DefaultIdentifierFactory<NpcIdentifier
     /**
      * Create a new identifier factory.
      *
-     * @param packManager the quest package manager to resolve relative paths
+     * @param packageManager the quest package manager to resolve relative paths
      */
-    public NpcIdentifierFactory(final QuestPackageManager packManager) {
-        super(packManager, "Npc");
+    public NpcIdentifierFactory(final QuestPackageManager packageManager) {
+        super(packageManager, "Npc");
     }
 
     @Override

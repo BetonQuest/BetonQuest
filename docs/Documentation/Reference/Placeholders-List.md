@@ -326,21 +326,25 @@ If the player is not in a conversation, the placeholder is empty.
 ## `RandomNumber`
 
 __Context__: @snippet:placeholder-meta:independent@  
-__Syntax__: `randomnumber.<whole|decimal>.<min>~<max>`  
+__Syntax__: `randomnumber.<min>.<max>.[decimal]`  
 __Description__: Represents a random number in the specified range.
 
-The first argument is `whole` or `decimal`, the second and third arguments are numbers or placeholders,
-separated by a `~`.
-Like the `math` placeholder you can round the decimal value by using
-instead of `decimal` the argument `decimal~x` where `x` is the maximal amount of decimal places. 
-Placeholders can be used with `{}` instead of `%%`.
-Note that the first value is returned when it is higher than the second.
+Without `decimal`, the placeholder returns a whole number.
+Use `decimal` for an unrounded decimal, or `decimal:<places>` to round to that many decimal places (`decimal:0` returns
+a whole number). Enclose decimal number literals in `{}` because dots separate arguments. You can use `{}` instead of
+`%%` for placeholders. If the minimum is higher than the maximum, the minimum is returned.
+
+| Parameter           | Type            | Explanation                                                         |
+|---------------------|-----------------|---------------------------------------------------------------------|
+| min<br>[Number]     | Required        | The inclusive lower bound of the random number.                     |
+| max<br>[Number]     | Required        | The inclusive upper bound of the random number.                     |
+| decimal<br>[Number] | Flag<br>[0, -1] | Optional precision; a bare flag leaves the decimal value unrounded. |
 
 ```scss title="Examples"
-%randomnumber.whole.0~10%
-%randomnumber.whole.-70~70%
-%randomnumber.decimal~3.3.112~100%
-%randomnumber.decimal~1.0~{location.y}%
+%randomnumber.0.10%
+%randomnumber.-70.70%
+%randomnumber.{3.3}.112.decimal:2%
+%randomnumber.0.{location.y}.decimal%
 ```
 
 ## `Section`

@@ -23,14 +23,14 @@ public class ItemProcessor extends TypedQuestProcessor<ItemIdentifier, QuestItem
      *
      * @param log                   the custom logger for this class
      * @param itemIdentifierFactory the factory to create item identifiers
-     * @param types                 the available types
+     * @param itemTypeRegistry      the available types
      * @param instructionApi        the instruction api
      */
     public ItemProcessor(final BetonQuestLogger log,
                          final IdentifierFactory<ItemIdentifier> itemIdentifierFactory,
-                         final ItemTypeRegistry types,
+                         final ItemTypeRegistry itemTypeRegistry,
                          final Instructions instructionApi) {
-        super(log, types, itemIdentifierFactory, instructionApi, "Item", "items");
+        super(log, itemTypeRegistry, itemIdentifierFactory, instructionApi, "Item", "items");
     }
 
     @Override

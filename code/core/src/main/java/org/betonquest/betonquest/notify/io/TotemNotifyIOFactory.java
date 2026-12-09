@@ -22,10 +22,10 @@ public class TotemNotifyIOFactory implements NotifyIOFactory {
     /**
      * Create a new Totem Notify IO factory.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
      */
-    public TotemNotifyIOFactory(final PlaceholderManager placeholders) {
-        this.placeholders = placeholders;
+    public TotemNotifyIOFactory(final PlaceholderManager placeholderManager) {
+        this.placeholders = placeholderManager;
     }
 
     @Override

@@ -18,14 +18,14 @@ public interface InstructionArgumentParser<T> {
     /**
      * Parses the string to a value of type T optionally using all given parameters.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
-     * @param packManager  the quest package manager to get quest packages from
-     * @param pack         the package the instruction belongs to
-     * @param string       the string to parse
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param packageManager     the quest package manager to get quest packages from
+     * @param pack               the package the instruction belongs to
+     * @param string             the string to parse
      * @return the parsed value
      * @throws QuestException if the string cannot be parsed
      * @since 3.0.0
      */
     @Contract(pure = true)
-    T apply(PlaceholderManager placeholders, QuestPackageManager packManager, QuestPackage pack, String string) throws QuestException;
+    T apply(PlaceholderManager placeholderManager, QuestPackageManager packageManager, QuestPackage pack, String string) throws QuestException;
 }

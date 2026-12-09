@@ -159,7 +159,7 @@ public class NpcProcessor extends TypedQuestProcessor<NpcIdentifier, NpcWrapper<
      * @param plugin                        the plugin instance
      * @param npcIdentifierFactory          the identifier factory to create {@link NpcIdentifier}s for this type
      * @param conversationIdentifierFactory the identifier factory to create {@link ConversationIdentifier}s for this type
-     * @param npcTypes                      the available npc types
+     * @param npcTypeRegistry               the available npc types
      * @param localizations                 the {@link Localizations} instance
      * @param profileProvider               the profile provider instance
      * @param actionManager                 the action manager
@@ -176,13 +176,13 @@ public class NpcProcessor extends TypedQuestProcessor<NpcIdentifier, NpcWrapper<
     public NpcProcessor(final BetonQuestLogger log, final BetonQuestLoggerFactory loggerFactory,
                         final Plugin plugin, final IdentifierFactory<NpcIdentifier> npcIdentifierFactory,
                         final IdentifierFactory<ConversationIdentifier> conversationIdentifierFactory,
-                        final NpcTypeRegistry npcTypes, final Localizations localizations,
+                        final NpcTypeRegistry npcTypeRegistry, final Localizations localizations,
                         final ProfileProvider profileProvider, final ActionManager actionManager,
                         final ConditionManager conditionManager, final ConversationStarter convStarter,
                         final Instructions instructionApi, final Identifiers identifiers, final Saver saver,
                         final ConfigAccessor configAccessor, final ConversationProcessor conversationProcessor,
                         final SchedulerProvider schedulerProvider) {
-        super(log, npcTypes, npcIdentifierFactory, instructionApi, "Npc", "npcs");
+        super(log, npcTypeRegistry, npcIdentifierFactory, instructionApi, "Npc", "npcs");
         this.loggerFactory = loggerFactory;
         this.localizations = localizations;
         this.convStarter = convStarter;
@@ -198,7 +198,7 @@ public class NpcProcessor extends TypedQuestProcessor<NpcIdentifier, NpcWrapper<
         this.identifiers = identifiers;
         plugin.getServer().getPluginManager().registerEvents(new NpcListener(), plugin);
         this.npcHider = new DefaultNpcHider(loggerFactory.create(DefaultNpcHider.class), this,
-                conditionManager, profileProvider, npcTypes, identifiers, instructionApi, schedulerProvider);
+                conditionManager, profileProvider, npcTypeRegistry, identifiers, instructionApi, schedulerProvider);
         this.busySender = new IngameNotificationSender(log, localizations, null, "NpcProcessor", NotificationLevel.ERROR, "busy");
     }
 

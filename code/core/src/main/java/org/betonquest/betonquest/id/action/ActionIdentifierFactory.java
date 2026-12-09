@@ -17,10 +17,10 @@ public class ActionIdentifierFactory extends DefaultIdentifierFactory<ActionIden
     /**
      * Create a new identifier factory.
      *
-     * @param packManager the quest package manager to resolve relative paths
+     * @param packageManager the quest package manager to resolve relative paths
      */
-    public ActionIdentifierFactory(final QuestPackageManager packManager) {
-        super(packManager, "Action");
+    public ActionIdentifierFactory(final QuestPackageManager packageManager) {
+        super(packageManager, "Action");
     }
 
     @Override

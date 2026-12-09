@@ -15,6 +15,10 @@ ultimately causing a significant increase in review effort that is just not wort
 
 We encourage you to use AI tools _only_ to find bugs and improve the quality of the code instead of generating new features.
 
+## Pull Requests
+
+Always use the `.github/pull_request_template.md` to create pull requests on GitHub.
+
 # Disclosure
 
 BetonQuest is maintained by humans without excessive use of generative AI.

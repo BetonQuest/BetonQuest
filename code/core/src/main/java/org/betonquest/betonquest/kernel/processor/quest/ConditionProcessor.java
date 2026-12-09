@@ -52,16 +52,16 @@ public class ConditionProcessor extends TypedQuestProcessor<ConditionIdentifier,
      * Create a new Condition Processor to store Conditions and checks them.
      *
      * @param log                        the custom logger for this class
-     * @param conditionTypes             the available condition types
+     * @param conditionTypeRegistry      the available condition types
      * @param schedulerProvider          the scheduler provider to run sync tasks
      * @param conditionIdentifierFactory the factory to create condition identifiers
      * @param instructionApi             the instruction api
      */
     public ConditionProcessor(final BetonQuestLogger log,
-                              final ConditionTypeRegistry conditionTypes, final SchedulerProvider schedulerProvider,
+                              final ConditionTypeRegistry conditionTypeRegistry, final SchedulerProvider schedulerProvider,
                               final IdentifierFactory<ConditionIdentifier> conditionIdentifierFactory,
                               final Instructions instructionApi) {
-        super(log, conditionTypes, conditionIdentifierFactory, instructionApi, "Condition", "conditions");
+        super(log, conditionTypeRegistry, conditionIdentifierFactory, instructionApi, "Condition", "conditions");
         this.schedulerProvider = schedulerProvider;
         this.sectionFactory = identifier -> {
             final List<ConditionIdentifier> identifiers = IdentifierUtil.subsectionIdentifiers(identifierFactory, identifier);

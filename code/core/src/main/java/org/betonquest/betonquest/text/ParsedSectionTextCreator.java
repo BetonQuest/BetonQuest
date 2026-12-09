@@ -39,17 +39,17 @@ public class ParsedSectionTextCreator {
     /**
      * Creates a new text Factory.
      *
-     * @param placeholders      the {@link PlaceholderManager} to create and resolve placeholders
-     * @param textParser        the text parser to parse the text
-     * @param playerDataStorage the player data storage to get the player's language
-     * @param languageProvider  the language provider to get the default language
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param textParser         the text parser to parse the text
+     * @param playerDataStorage  the player data storage to get the player's language
+     * @param languageProvider   the language provider to get the default language
      */
     public ParsedSectionTextCreator(final TextParser textParser, final PlayerDataStorage playerDataStorage,
-                                    final LanguageProvider languageProvider, final PlaceholderManager placeholders) {
+                                    final LanguageProvider languageProvider, final PlaceholderManager placeholderManager) {
         this.textParser = textParser;
         this.playerDataStorage = playerDataStorage;
         this.languageProvider = languageProvider;
-        this.placeholders = placeholders;
+        this.placeholders = placeholderManager;
     }
 
     /**

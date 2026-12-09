@@ -51,8 +51,8 @@ public class DefaultChainableInstruction implements ChainableInstruction {
      * <p>
      * See {@link InstructionReaderStrategy} to use the new constructor.
      *
-     * @param placeholders          the {@link PlaceholderManager} to create and resolve placeholders
-     * @param packManager           the package manager
+     * @param placeholderManager    the {@link PlaceholderManager} to create and resolve placeholders
+     * @param packageManager        the package manager
      * @param pack                  the related package
      * @param nextElementSupplier   the provider for the next element
      * @param nextOptionalFunction  the provider for the next element by key
@@ -62,12 +62,12 @@ public class DefaultChainableInstruction implements ChainableInstruction {
      * QuestPackageManager, QuestPackage, InstructionReaderStrategy)} instead.
      */
     @Deprecated
-    public DefaultChainableInstruction(final PlaceholderManager placeholders, final QuestPackageManager packManager,
+    public DefaultChainableInstruction(final PlaceholderManager placeholderManager, final QuestPackageManager packageManager,
                                        final QuestPackage pack, final QuestSupplier<String> nextElementSupplier,
                                        final QuestFunction<String, String> nextOptionalFunction,
                                        final QuestFunction<String, Map.Entry<FlagState, String>> nextFlagFunction,
                                        final QuestFunction<Predicate<String>, Map<String, String>> namedElementsFunction) {
-        this(placeholders, packManager, pack, new InstructionReaderStrategy<>() {
+        this(placeholderManager, packageManager, pack, new InstructionReaderStrategy<>() {
             @Override
             public String getNext() throws QuestException {
                 return nextElementSupplier.get();
@@ -93,15 +93,15 @@ public class DefaultChainableInstruction implements ChainableInstruction {
     /**
      * Creates a new {@link DefaultChainableInstruction} instance.
      *
-     * @param placeholders              the {@link PlaceholderManager} to create and resolve placeholders
-     * @param packManager               the package manager
+     * @param placeholderManager        the {@link PlaceholderManager} to create and resolve placeholders
+     * @param packageManager            the package manager
      * @param pack                      the related package
      * @param instructionReaderStrategy the strategy to read the arguments from the instruction
      */
-    public DefaultChainableInstruction(final PlaceholderManager placeholders, final QuestPackageManager packManager,
+    public DefaultChainableInstruction(final PlaceholderManager placeholderManager, final QuestPackageManager packageManager,
                                        final QuestPackage pack, final InstructionReaderStrategy<String> instructionReaderStrategy) {
-        this.placeholders = placeholders;
-        this.packManager = packManager;
+        this.placeholders = placeholderManager;
+        this.packManager = packageManager;
         this.pack = pack;
         this.instructionReaderStrategy = instructionReaderStrategy;
     }

@@ -13,7 +13,6 @@ Each character's semantics are highly dependent on the context.
 | Symbol              | Example                      | Context                     | Reference                                         |
 |---------------------|------------------------------|-----------------------------|---------------------------------------------------|
 | `@`                 | `@[legacy]`                  | text messages               | [Text Formatting](../Advanced/Text-Formatting.md) |
-| `^`                 | `run ^burn ^kill`            | special action syntax       | [Run](Actions-List.md#run)                        |
 | `:`                 | `param:value`                | parameters                  | [Parameter Types](#parameter-type)                |
 | `,`                 | `3,6,9,14`                   | lists of values             |                                                   |
 | `!`                 | `!hasTag`                    | condition negation          |                                                   |

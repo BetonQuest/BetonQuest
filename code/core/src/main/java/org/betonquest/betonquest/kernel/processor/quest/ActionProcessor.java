@@ -46,16 +46,16 @@ public class ActionProcessor extends TypedQuestProcessor<ActionIdentifier, Actio
      *
      * @param log                     the custom logger for this class
      * @param actionIdentifierFactory the factory to create action identifiers
-     * @param actionTypes             the available action types
+     * @param actionTypeRegistry      the available action types
      * @param schedulerProvider       the scheduler provider to run sync tasks
      * @param instructionApi          the instruction api
      * @param conditionManager        the condition manager instance
      */
     public ActionProcessor(final BetonQuestLogger log,
                            final IdentifierFactory<ActionIdentifier> actionIdentifierFactory,
-                           final ActionTypeRegistry actionTypes, final SchedulerProvider schedulerProvider,
+                           final ActionTypeRegistry actionTypeRegistry, final SchedulerProvider schedulerProvider,
                            final Instructions instructionApi, final ConditionManager conditionManager) {
-        super(log, actionTypes, actionIdentifierFactory, instructionApi, "Action", "actions");
+        super(log, actionTypeRegistry, actionIdentifierFactory, instructionApi, "Action", "actions");
         this.schedulerProvider = schedulerProvider;
         this.sectionFactory = identifier -> {
             final List<ActionIdentifier> identifiers = IdentifierUtil.subsectionIdentifiers(identifierFactory, identifier);

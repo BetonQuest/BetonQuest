@@ -17,10 +17,10 @@ public class JournalMainPageIdentifierFactory extends DefaultIdentifierFactory<J
     /**
      * Create a new identifier factory.
      *
-     * @param packManager the quest package manager to resolve relative paths
+     * @param packageManager the quest package manager to resolve relative paths
      */
-    public JournalMainPageIdentifierFactory(final QuestPackageManager packManager) {
-        super(packManager, "JournalMainPage");
+    public JournalMainPageIdentifierFactory(final QuestPackageManager packageManager) {
+        super(packageManager, "JournalMainPage");
     }
 
     @Override

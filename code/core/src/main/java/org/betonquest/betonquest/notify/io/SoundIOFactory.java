@@ -22,10 +22,10 @@ public class SoundIOFactory implements NotifyIOFactory {
     /**
      * Create a new Sound IO factory.
      *
-     * @param placeholders the {@link PlaceholderManager} to create and resolve placeholders
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
      */
-    public SoundIOFactory(final PlaceholderManager placeholders) {
-        this.placeholders = placeholders;
+    public SoundIOFactory(final PlaceholderManager placeholderManager) {
+        this.placeholders = placeholderManager;
     }
 
     @Override

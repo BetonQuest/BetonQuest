@@ -16,10 +16,10 @@ public class HologramIdentifierFactory extends DefaultIdentifierFactory<Hologram
     /**
      * Create a new identifier factory.
      *
-     * @param packManager the quest package manager to resolve relative paths
+     * @param packageManager the quest package manager to resolve relative paths
      */
-    public HologramIdentifierFactory(final QuestPackageManager packManager) {
-        super(packManager, "Hologram");
+    public HologramIdentifierFactory(final QuestPackageManager packageManager) {
+        super(packageManager, "Hologram");
     }
 
     @Override
