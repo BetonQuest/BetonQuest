@@ -13,7 +13,7 @@ import org.betonquest.betonquest.api.quest.condition.PlayerlessConditionFactory;
 import org.betonquest.betonquest.api.service.condition.ConditionManager;
 import org.betonquest.betonquest.lib.instruction.argument.DefaultArguments;
 import org.betonquest.betonquest.quest.condition.ThrowExceptionPlayerlessCondition;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 
 import java.util.Collections;

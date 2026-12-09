@@ -9,7 +9,7 @@ import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.scheduler.ScheduledTaskHandle;
 import org.betonquest.betonquest.api.service.placeholder.PlaceholderManager;
 import org.betonquest.betonquest.notify.NotifyIO;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
@@ -62,17 +62,17 @@ public class BossBarNotifyIO extends NotifyIO {
     /**
      * Create a new Boss Bar Notify IO.
      *
-     * @param placeholders      the {@link PlaceholderManager} to create and resolve placeholders
-     * @param pack              the source pack to resolve placeholders
-     * @param data              the customization data for notifications
-     * @param schedulerProvider the scheduler provider to start tasks
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param pack               the source pack to resolve placeholders
+     * @param data               the customization data for notifications
+     * @param schedulerProvider  the scheduler provider to start tasks
      * @throws QuestException when data could not be parsed
      */
     @SuppressWarnings("PMD.CyclomaticComplexity")
-    public BossBarNotifyIO(final PlaceholderManager placeholders, @Nullable final QuestPackage pack,
+    public BossBarNotifyIO(final PlaceholderManager placeholderManager, @Nullable final QuestPackage pack,
                            final Map<String, String> data,
                            final SchedulerProvider schedulerProvider) throws QuestException {
-        super(placeholders, pack, data);
+        super(placeholderManager, pack, data);
         this.schedulerProvider = schedulerProvider;
 
         flags = new ArrayList<>();

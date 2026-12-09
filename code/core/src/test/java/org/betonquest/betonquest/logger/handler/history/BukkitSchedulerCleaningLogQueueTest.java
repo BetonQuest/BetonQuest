@@ -1,8 +1,8 @@
 package org.betonquest.betonquest.logger.handler.history;
 
-import org.betonquest.betonquest.util.scheduler.BukkitSchedulerCompatibility;
-import org.betonquest.betonquest.util.scheduler.BukkitSchedulerMock;
-import org.betonquest.betonquest.util.scheduler.CompatibilitySchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.BukkitSchedulerCompatibility;
+import org.betonquest.betonquest.kernel.scheduler.BukkitSchedulerMock;
+import org.betonquest.betonquest.kernel.scheduler.CompatibilitySchedulerProvider;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

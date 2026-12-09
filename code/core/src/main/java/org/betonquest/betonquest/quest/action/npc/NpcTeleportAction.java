@@ -8,7 +8,7 @@ import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.quest.action.NullableAction;
 import org.betonquest.betonquest.api.quest.npc.Npc;
 import org.betonquest.betonquest.api.service.npc.NpcManager;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.Location;
 import org.jetbrains.annotations.Nullable;
 

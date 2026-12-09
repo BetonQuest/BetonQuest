@@ -15,7 +15,7 @@ import org.betonquest.betonquest.logger.handler.history.BukkitSchedulerCleaningL
 import org.betonquest.betonquest.logger.handler.history.DiscardingLogQueue;
 import org.betonquest.betonquest.logger.handler.history.HistoryHandler;
 import org.betonquest.betonquest.logger.handler.history.LogRecordQueue;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.Server;
 import org.bukkit.plugin.Plugin;
 

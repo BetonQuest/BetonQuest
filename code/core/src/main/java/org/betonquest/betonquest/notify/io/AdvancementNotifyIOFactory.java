@@ -5,7 +5,7 @@ import org.betonquest.betonquest.api.config.quest.QuestPackage;
 import org.betonquest.betonquest.api.service.placeholder.PlaceholderManager;
 import org.betonquest.betonquest.notify.NotifyIO;
 import org.betonquest.betonquest.notify.NotifyIOFactory;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -28,12 +28,12 @@ public class AdvancementNotifyIOFactory implements NotifyIOFactory {
     /**
      * Create a new factory.
      *
-     * @param placeholders      the {@link PlaceholderManager} to create and resolve placeholders
-     * @param schedulerProvider the scheduler provider to start tasks
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param schedulerProvider  the scheduler provider to start tasks
      */
-    public AdvancementNotifyIOFactory(final PlaceholderManager placeholders,
+    public AdvancementNotifyIOFactory(final PlaceholderManager placeholderManager,
                                       final SchedulerProvider schedulerProvider) {
-        this.placeholders = placeholders;
+        this.placeholders = placeholderManager;
         this.schedulerProvider = schedulerProvider;
     }
 

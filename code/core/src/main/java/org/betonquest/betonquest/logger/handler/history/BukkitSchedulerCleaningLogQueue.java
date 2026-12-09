@@ -1,7 +1,7 @@
 package org.betonquest.betonquest.logger.handler.history;
 
 import org.betonquest.betonquest.api.scheduler.ScheduledTaskHandle;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;

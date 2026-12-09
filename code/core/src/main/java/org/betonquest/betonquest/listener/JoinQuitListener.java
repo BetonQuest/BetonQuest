@@ -14,7 +14,7 @@ import org.betonquest.betonquest.database.PlayerData;
 import org.betonquest.betonquest.feature.journal.Journal;
 import org.betonquest.betonquest.kernel.processor.quest.ObjectiveProcessor;
 import org.betonquest.betonquest.quest.objective.resourcepack.ResourcepackObjective;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.web.updater.Updater;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;

@@ -8,7 +8,7 @@ import org.betonquest.betonquest.logger.HandlerFactory;
 import org.betonquest.betonquest.logger.handler.chat.AccumulatingReceiverSelector;
 import org.betonquest.betonquest.logger.handler.chat.ChatHandler;
 import org.betonquest.betonquest.logger.handler.history.HistoryHandler;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.Server;
 import org.bukkit.plugin.Plugin;
 

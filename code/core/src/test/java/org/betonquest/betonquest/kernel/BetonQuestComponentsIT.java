@@ -7,7 +7,7 @@ import org.betonquest.betonquest.integration.IntegrationManager;
 import org.betonquest.betonquest.kernel.component.QuestPackageManagerComponent;
 import org.betonquest.betonquest.lib.dependency.DefaultLoadedDependency;
 import org.betonquest.betonquest.lib.dependency.DependencyHelper;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.Server;
 import org.bukkit.plugin.PluginDescriptionFile;
 import org.bukkit.plugin.PluginManager;

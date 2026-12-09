@@ -17,7 +17,7 @@ import org.betonquest.betonquest.particle.datafunction.BlockDataProvider;
 import org.betonquest.betonquest.particle.datafunction.DustOptionsProvider;
 import org.betonquest.betonquest.particle.datafunction.ItemStackProvider;
 import org.betonquest.betonquest.particle.datafunction.TransitionOptionsProvider;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 
 import java.util.Set;
 

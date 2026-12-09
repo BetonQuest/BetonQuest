@@ -1,4 +1,4 @@
-package org.betonquest.betonquest.util.scheduler;
+package org.betonquest.betonquest.kernel.scheduler;
 
 import org.betonquest.betonquest.api.scheduler.ScheduledTaskHandle;
 import org.bukkit.Bukkit;

@@ -15,7 +15,7 @@ import org.betonquest.betonquest.api.service.placeholder.PlaceholderManager;
 import org.betonquest.betonquest.kernel.processor.TypedQuestProcessor;
 import org.betonquest.betonquest.kernel.processor.adapter.PlaceholderAdapter;
 import org.betonquest.betonquest.kernel.registry.quest.PlaceholderTypeRegistry;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
@@ -61,20 +61,20 @@ public class PlaceholderProcessor extends TypedQuestProcessor<PlaceholderIdentif
      * Create a new {@link PlaceholderManager} to store placeholders, resolves them and create new.
      *
      * @param log                          the custom logger for this class
-     * @param packManager                  the quest package manager to get quest packages from
-     * @param placeholderTypes             the available placeholder types
+     * @param packageManager               the quest package manager to get quest packages from
+     * @param placeholderTypeRegistry      the available placeholder types
      * @param schedulerProvider            the scheduler provider to run sync tasks
      * @param placeholderIdentifierFactory the factory to create placeholder identifiers
      * @param instructionApi               the instruction api
      */
-    public PlaceholderProcessor(final BetonQuestLogger log, final QuestPackageManager packManager,
-                                final PlaceholderTypeRegistry placeholderTypes,
+    public PlaceholderProcessor(final BetonQuestLogger log, final QuestPackageManager packageManager,
+                                final PlaceholderTypeRegistry placeholderTypeRegistry,
                                 final SchedulerProvider schedulerProvider,
                                 final IdentifierFactory<PlaceholderIdentifier> placeholderIdentifierFactory,
                                 final Instructions instructionApi) {
-        super(log, placeholderTypes, placeholderIdentifierFactory,
+        super(log, placeholderTypeRegistry, placeholderIdentifierFactory,
                 instructionApi, "Placeholder", "placeholders");
-        this.packManager = packManager;
+        this.packManager = packageManager;
         this.schedulerProvider = schedulerProvider;
     }
 

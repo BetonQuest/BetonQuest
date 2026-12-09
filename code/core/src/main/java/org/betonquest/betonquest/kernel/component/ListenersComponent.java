@@ -18,7 +18,7 @@ import org.betonquest.betonquest.listener.CustomDropListener;
 import org.betonquest.betonquest.listener.JoinQuitListener;
 import org.betonquest.betonquest.listener.MobKillListener;
 import org.betonquest.betonquest.listener.QuestItemConvertListener;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.web.updater.Updater;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;

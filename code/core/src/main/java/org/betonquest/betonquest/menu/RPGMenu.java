@@ -29,7 +29,7 @@ import org.betonquest.betonquest.menu.kernel.MenuItemListener;
 import org.betonquest.betonquest.menu.kernel.MenuItemProcessor;
 import org.betonquest.betonquest.menu.kernel.MenuProcessor;
 import org.betonquest.betonquest.text.ParsedSectionTextCreator;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.Nullable;
 

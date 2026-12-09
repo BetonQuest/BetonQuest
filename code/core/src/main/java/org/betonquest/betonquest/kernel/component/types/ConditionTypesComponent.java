@@ -72,7 +72,7 @@ import org.betonquest.betonquest.quest.condition.time.real.RealTimeConditionFact
 import org.betonquest.betonquest.quest.condition.variable.VariableConditionFactory;
 import org.betonquest.betonquest.quest.condition.weather.WeatherConditionFactory;
 import org.betonquest.betonquest.quest.condition.world.WorldConditionFactory;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.Server;
 
 import java.util.Set;

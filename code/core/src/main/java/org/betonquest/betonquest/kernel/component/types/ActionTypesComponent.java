@@ -90,7 +90,7 @@ import org.betonquest.betonquest.quest.action.time.TimeActionFactory;
 import org.betonquest.betonquest.quest.action.variable.VariableActionFactory;
 import org.betonquest.betonquest.quest.action.velocity.VelocityActionFactory;
 import org.betonquest.betonquest.quest.action.weather.WeatherActionFactory;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.Server;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;

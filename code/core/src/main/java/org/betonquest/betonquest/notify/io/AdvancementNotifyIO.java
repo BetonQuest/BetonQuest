@@ -12,7 +12,7 @@ import org.betonquest.betonquest.api.profile.OnlineProfile;
 import org.betonquest.betonquest.api.service.placeholder.PlaceholderManager;
 import org.betonquest.betonquest.lib.version.MinecraftVersion;
 import org.betonquest.betonquest.notify.NotifyIO;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.advancement.Advancement;
@@ -50,16 +50,16 @@ public class AdvancementNotifyIO extends NotifyIO {
     /**
      * Create a new Advancement Notify IO.
      *
-     * @param placeholders      the {@link PlaceholderManager} to create and resolve placeholders
-     * @param pack              the source pack to resolve placeholders
-     * @param data              the customization data for notifications
-     * @param schedulerProvider the scheduler provider to start tasks
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param pack               the source pack to resolve placeholders
+     * @param data               the customization data for notifications
+     * @param schedulerProvider  the scheduler provider to start tasks
      * @throws QuestException when data could not be parsed
      */
-    public AdvancementNotifyIO(final PlaceholderManager placeholders, @Nullable final QuestPackage pack,
+    public AdvancementNotifyIO(final PlaceholderManager placeholderManager, @Nullable final QuestPackage pack,
                                final Map<String, String> data,
                                final SchedulerProvider schedulerProvider) throws QuestException {
-        super(placeholders, pack, data);
+        super(placeholderManager, pack, data);
         this.schedulerProvider = schedulerProvider;
         frame = data.getOrDefault("frame", "challenge").toLowerCase(Locale.ROOT);
         icon = data.getOrDefault("icon", "minecraft:map").toLowerCase(Locale.ROOT);

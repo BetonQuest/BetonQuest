@@ -14,7 +14,7 @@ import org.betonquest.betonquest.notify.io.SoundIOFactory;
 import org.betonquest.betonquest.notify.io.SubTitleNotifyIOFactory;
 import org.betonquest.betonquest.notify.io.TitleNotifyIOFactory;
 import org.betonquest.betonquest.notify.io.TotemNotifyIOFactory;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 
 import java.util.Set;
 

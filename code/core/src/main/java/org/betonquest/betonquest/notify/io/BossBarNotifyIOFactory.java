@@ -5,7 +5,7 @@ import org.betonquest.betonquest.api.config.quest.QuestPackage;
 import org.betonquest.betonquest.api.service.placeholder.PlaceholderManager;
 import org.betonquest.betonquest.notify.NotifyIO;
 import org.betonquest.betonquest.notify.NotifyIOFactory;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -28,11 +28,11 @@ public class BossBarNotifyIOFactory implements NotifyIOFactory {
     /**
      * Create a new Factory.
      *
-     * @param placeholders      the {@link PlaceholderManager} to create and resolve placeholders
-     * @param schedulerProvider the scheduler provider to start tasks
+     * @param placeholderManager the {@link PlaceholderManager} to create and resolve placeholders
+     * @param schedulerProvider  the scheduler provider to start tasks
      */
-    public BossBarNotifyIOFactory(final PlaceholderManager placeholders, final SchedulerProvider schedulerProvider) {
-        this.placeholders = placeholders;
+    public BossBarNotifyIOFactory(final PlaceholderManager placeholderManager, final SchedulerProvider schedulerProvider) {
+        this.placeholders = placeholderManager;
         this.schedulerProvider = schedulerProvider;
     }
 

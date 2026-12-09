@@ -8,7 +8,7 @@ import org.betonquest.betonquest.compatibility.effectlib.action.ParticleActionFa
 import org.betonquest.betonquest.compatibility.effectlib.identifier.ParticleIdentifier;
 import org.betonquest.betonquest.compatibility.effectlib.identifier.ParticleIdentifierFactory;
 import org.betonquest.betonquest.kernel.ProcessorDataLoader;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.Nullable;
 

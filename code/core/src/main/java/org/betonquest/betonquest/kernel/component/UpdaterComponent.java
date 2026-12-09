@@ -8,7 +8,7 @@ import org.betonquest.betonquest.api.reload.Reloader;
 import org.betonquest.betonquest.api.version.Version;
 import org.betonquest.betonquest.lib.dependency.component.AbstractCoreComponent;
 import org.betonquest.betonquest.lib.version.BetonQuestVersion;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.betonquest.betonquest.web.DownloadSource;
 import org.betonquest.betonquest.web.TempFileDownloadSource;
 import org.betonquest.betonquest.web.WebContentSource;

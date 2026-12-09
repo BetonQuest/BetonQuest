@@ -24,7 +24,7 @@ import org.betonquest.betonquest.compatibility.npc.citizens.objective.NPCKillObj
 import org.betonquest.betonquest.conversation.ConversationColors;
 import org.betonquest.betonquest.conversation.ConversationIOFactory;
 import org.betonquest.betonquest.kernel.registry.feature.ConversationIORegistry;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.event.HandlerList;
 
 /**

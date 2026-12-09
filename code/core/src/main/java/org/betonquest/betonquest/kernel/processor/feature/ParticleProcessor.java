@@ -28,7 +28,7 @@ import org.betonquest.betonquest.particle.datafunction.ParticleDataFunctionProvi
 import org.betonquest.betonquest.particle.deltafunction.ConstantDeltaFunction;
 import org.betonquest.betonquest.particle.deltafunction.DeltaFunction;
 import org.betonquest.betonquest.particle.deltafunction.DeltaFunctionParser;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.Particle;
 import org.jetbrains.annotations.Nullable;
 

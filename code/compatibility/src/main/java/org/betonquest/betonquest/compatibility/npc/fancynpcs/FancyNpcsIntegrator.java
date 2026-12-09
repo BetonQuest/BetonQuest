@@ -8,7 +8,7 @@ import org.betonquest.betonquest.api.service.npc.NpcRegistry;
 import org.betonquest.betonquest.lib.integration.policy.Policies;
 import org.betonquest.betonquest.lib.version.DefaultVersionType;
 import org.betonquest.betonquest.lib.version.VersionParser;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 
 /**
  * Integrator implementation for the FancyNpcs plugin.

@@ -17,7 +17,7 @@ The scheduling backend is split by server type. Core and the API never reference
 | Module | Package | Role |
 |---|---|---|
 | `api` | `org.betonquest.betonquest.api.scheduler` | `FoliaCompatibility` (the scheduling interface) and `ScheduledTaskHandle` |
-| `core` | `org.betonquest.betonquest.util.scheduler` | `BukkitSchedulerCompatibility` (default backend), `CompatibilitySchedulerProvider` (the `SchedulerProvider` used by components), `SchedulerProviderFactory` (selection) |
+| `core` | `org.betonquest.betonquest.kernel.scheduler` | `BukkitSchedulerCompatibility` (default backend), `CompatibilitySchedulerProvider` (the `SchedulerProvider` used by components), `SchedulerProviderFactory` (selection) |
 | `folia` | `org.betonquest.betonquest.folia` | `FoliaRegionCompatibility`, compiled directly against the Folia region schedulers of `paper-api` 1.21.8 |
 | `build` | `org.betonquest.betonquest` | `BetonQuestPlugin` detects Folia and supplies the Folia module |
 

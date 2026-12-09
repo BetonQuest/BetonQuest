@@ -2,7 +2,7 @@ package org.betonquest.betonquest.mc_1_21_4.conversation;
 
 import org.betonquest.betonquest.conversation.menu.input.ConversationAction;
 import org.betonquest.betonquest.conversation.menu.input.ConversationSession;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.Input;
 import org.bukkit.NamespacedKey;

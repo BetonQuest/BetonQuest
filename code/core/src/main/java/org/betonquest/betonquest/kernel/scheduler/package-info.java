@@ -1,4 +1,4 @@
 /**
  * Runtime-routing scheduler abstraction for Bukkit and Folia.
  */
-package org.betonquest.betonquest.util.scheduler;
+package org.betonquest.betonquest.kernel.scheduler;

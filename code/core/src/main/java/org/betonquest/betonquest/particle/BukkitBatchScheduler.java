@@ -1,7 +1,7 @@
 package org.betonquest.betonquest.particle;
 
 import org.betonquest.betonquest.api.scheduler.ScheduledTaskHandle;
-import org.betonquest.betonquest.util.scheduler.SchedulerProvider;
+import org.betonquest.betonquest.kernel.scheduler.SchedulerProvider;
 
 import java.util.Iterator;
 import java.util.concurrent.atomic.AtomicReference;

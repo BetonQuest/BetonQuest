@@ -1,4 +1,4 @@
-package org.betonquest.betonquest.util.scheduler;
+package org.betonquest.betonquest.kernel.scheduler;
 
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
