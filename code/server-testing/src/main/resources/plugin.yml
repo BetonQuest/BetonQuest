@@ -1,0 +1,13 @@
+name: BetonQuestServerTesting
+main: org.betonquest.betonquest.server.testing.ServerTestingPlugin
+version: 3.4.0
+api-version: '1.20'
+depend:
+  - BetonQuest
+commands:
+  bqserver-test:
+    description: Runs the server-side BetonQuest integration tests
+    permission: betonquest.server-testing.run
+permissions:
+  betonquest.server-testing.run:
+    default: op

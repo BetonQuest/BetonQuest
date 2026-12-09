@@ -1,0 +1,84 @@
+name: Paper Integration Tests
+
+on:
+  push:
+    branches: [ "**" ]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Paper server target
+        required: true
+        default: local
+        type: choice
+        options:
+          - local
+          - external
+      paper_version:
+        description: Paper version for an external target
+        required: true
+        default: 1.21.8
+        type: choice
+        options:
+          - 1.20.6
+          - 1.21.4
+          - 1.21.8
+
+permissions:
+  contents: read
+
+jobs:
+  paper-integration-tests:
+    name: Paper ${{ matrix.paper_version }} integration tests
+    if: ${{ inputs.target != 'external' || (github.repository == 'BetonQuest/BetonQuest' && github.ref == 'refs/heads/main') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - paper_version: 1.20.6
+            paper_build: 151
+          - paper_version: 1.21.4
+            paper_build: 232
+          - paper_version: 1.21.8
+            paper_build: 60
+    env:
+      PAPER_IT_TARGET: ${{ inputs.target || 'local' }}
+      PAPER_IT_HOST: ${{ vars.PAPER_IT_HOST }}
+      PAPER_IT_RCON_PORT: ${{ vars.PAPER_IT_RCON_PORT || '25575' }}
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+      - uses: BetonQuest/Workflows/.github/actions/setup-java-maven@main
+        with:
+          JAVA_CACHE: 'maven'
+          MAVEN_BUILD_DIR: 'target/code'
+          MAVEN_WRAPPER_DIR: '~/.m2/wrapper'
+          JAVA_OVERRIDE: 21
+      - name: Build plugin and run Paper integration tests
+        if: ${{ env.PAPER_IT_TARGET != 'external' || matrix.paper_version == inputs.paper_version }}
+        shell: bash --noprofile --norc -euo pipefail {0}
+        env:
+          PAPER_IT_RCON_PASSWORD: ${{ inputs.target == 'external' && secrets.PAPER_IT_RCON_PASSWORD || '' }}
+        run: |
+          ./mvnw -B -PPaper-IT --projects code/build,code/server-testing --also-make verify \
+            -Dpaper.it.minecraft-version='${{ matrix.paper_version }}' \
+            -Dpaper.it.build='${{ matrix.paper_build }}' \
+            -Dpaper.it.target="$PAPER_IT_TARGET" \
+            -Dpaper.it.host="$PAPER_IT_HOST" \
+            -Dpaper.it.rcon-port="$PAPER_IT_RCON_PORT"
+      - name: Upload Failsafe reports and Paper logs
+        if: ${{ always() && (env.PAPER_IT_TARGET != 'external' || matrix.paper_version == inputs.paper_version) }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: paper-it-${{ matrix.paper_version }}
+          if-no-files-found: warn
+          retention-days: 7
+          path: |
+            code/server-testing/target/code/failsafe-reports/
+            code/server-testing/target/code/paper-it-*/server.log
+            code/server-testing/target/code/paper-it-*/logs/latest.log
+            code/server-testing/target/code/paper-it-*/controller.log
+            code/server-testing/target/code/paper-it-*/controller.error

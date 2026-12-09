@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.betonquest</groupId>
+    <artifactId>parent</artifactId>
+    <version>2.17.0</version>
+  </parent>
+
+  <name>BetonQuest Server Integration Tests</name>
+  <groupId>org.betonquest.betonquest</groupId>
+  <artifactId>server-testing</artifactId>
+  <version>${revision}${changelist}</version>
+  <description>Runs selected JUnit tests inside a Paper server</description>
+
+  <properties>
+    <revision>3.4.0</revision>
+    <changelist>-SNAPSHOT</changelist>
+    <skipITs>true</skipITs>
+
+    <betonquest.version>3.4.0${changelist}</betonquest.version>
+    <paper-api.version>1.18.2-R0.1-SNAPSHOT</paper-api.version>
+    <paper.it.test-source-directory>${project.basedir}/src/test/java</paper.it.test-source-directory>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.betonquest</groupId>
+      <artifactId>betonquest</artifactId>
+      <version>${betonquest.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.papermc.paper</groupId>
+      <artifactId>paper-api</artifactId>
+      <version>${paper-api.version}</version>
+      <scope>provided</scope>
+      <exclusions>
+        <exclusion>
+          <groupId>junit</groupId>
+          <artifactId>junit</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-engine</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.platform</groupId>
+      <artifactId>junit-platform-launcher</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.mockito</groupId>
+      <artifactId>mockito-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.mockito</groupId>
+      <artifactId>mockito-junit-jupiter</artifactId>
+    </dependency>
+  </dependencies>
+
+  <repositories>
+    <repository>
+      <id>betonquest-papermc-repo</id>
+      <url>https://repo.papermc.io/repository/maven-public/</url>
+    </repository>
+  </repositories>
+
+  <build>
+    <testSourceDirectory>${paper.it.test-source-directory}</testSourceDirectory>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals>
+              <goal>shade</goal>
+            </goals>
+            <configuration>
+              <createDependencyReducedPom>false</createDependencyReducedPom>
+              <minimizeJar>false</minimizeJar>
+              <transformers>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+              </transformers>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <configuration>
+          <skipITs>${skipITs}</skipITs>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <profile>
+      <id>Paper-IT</id>
+      <properties>
+        <paper.it.target>local</paper.it.target>
+        <paper.it.minecraft-version>1.21.8</paper.it.minecraft-version>
+        <paper.it.build></paper.it.build>
+        <paper.it.host></paper.it.host>
+        <paper.it.rcon-port>25575</paper.it.rcon-port>
+        <paper.it.expected-tests>2</paper.it.expected-tests>
+        <paper.it.timeout-seconds>180</paper.it.timeout-seconds>
+        <paper.it.server-directory>${project.build.directory}/paper-it-${paper.it.minecraft-version}
+        </paper.it.server-directory>
+        <paper.it.test-source-directory>${project.basedir}/src/paper-it/java</paper.it.test-source-directory>
+        <skipITs>false</skipITs>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-antrun-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>start-paper-it-server</id>
+                <phase>pre-integration-test</phase>
+                <goals>
+                  <goal>run</goal>
+                </goals>
+                <configuration>
+                  <target>
+                    <delete file="${paper.it.server-directory}/stop.request"/>
+                    <delete file="${paper.it.server-directory}/controller.error"/>
+                    <delete file="${paper.it.server-directory}/controller.log"/>
+                    <java classname="org.betonquest.betonquest.server.testing.PaperServerController" fork="true"
+                          spawn="true">
+                      <classpath refid="maven.test.classpath"/>
+                      <sysproperty key="paper.it.target" value="${paper.it.target}"/>
+                      <sysproperty key="paper.it.minecraft-version" value="${paper.it.minecraft-version}"/>
+                      <sysproperty key="paper.it.build" value="${paper.it.build}"/>
+                      <sysproperty key="paper.it.timeout-seconds" value="${paper.it.timeout-seconds}"/>
+                      <sysproperty key="paper.it.server-directory" value="${paper.it.server-directory}"/>
+                      <sysproperty key="paper.it.production-jar"
+                                   value="${project.basedir}/../../target/code/BetonQuest.jar"/>
+                      <sysproperty key="paper.it.harness-jar"
+                                   value="${project.build.directory}/server-testing-${project.version}-shaded.jar"/>
+                      <arg value="start"/>
+                    </java>
+                  </target>
+                </configuration>
+              </execution>
+              <execution>
+                <id>stop-paper-it-server</id>
+                <phase>post-integration-test</phase>
+                <goals>
+                  <goal>run</goal>
+                </goals>
+                <configuration>
+                  <target>
+                    <java classname="org.betonquest.betonquest.server.testing.PaperServerController" fork="true"
+                          failonerror="true">
+                      <classpath refid="maven.test.classpath"/>
+                      <sysproperty key="paper.it.target" value="${paper.it.target}"/>
+                      <sysproperty key="paper.it.timeout-seconds" value="${paper.it.timeout-seconds}"/>
+                      <sysproperty key="paper.it.server-directory" value="${paper.it.server-directory}"/>
+                      <arg value="stop"/>
+                    </java>
+                  </target>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-failsafe-plugin</artifactId>
+            <configuration>
+              <skipITs>${skipITs}</skipITs>
+              <failIfNoTests>true</failIfNoTests>
+              <includes>
+                <include>**/PaperServerRunnerIT.java</include>
+              </includes>
+              <systemPropertyVariables>
+                <paper.it.target>${paper.it.target}</paper.it.target>
+                <paper.it.host>${paper.it.host}</paper.it.host>
+                <paper.it.rcon-port>${paper.it.rcon-port}</paper.it.rcon-port>
+                <paper.it.expected-tests>${paper.it.expected-tests}</paper.it.expected-tests>
+                <paper.it.timeout-seconds>${paper.it.timeout-seconds}</paper.it.timeout-seconds>
+                <paper.it.server-directory>${paper.it.server-directory}</paper.it.server-directory>
+              </systemPropertyVariables>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+</project>
