@@ -1,6 +1,6 @@
 name: BetonQuestServerTesting
-main: org.betonquest.betonquest.server.testing.ServerTestingPlugin
-version: 3.4.0
+main: org.betonquest.betonquest.server.testing.runner.ServerTestingPlugin
+version: ${project.version}
 api-version: '1.18'
-depend:
+softdepend:
   - BetonQuest

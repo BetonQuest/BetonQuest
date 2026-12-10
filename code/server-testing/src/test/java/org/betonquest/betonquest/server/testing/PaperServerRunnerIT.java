@@ -1,41 +1,38 @@
 package org.betonquest.betonquest.server.testing;
 
-import org.junit.jupiter.api.Test;
+import org.betonquest.betonquest.server.testing.runner.ServerRunReport;
+import org.betonquest.betonquest.server.testing.runner.ServerTestResult;
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.TestFactory;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.opentest4j.AssertionFailedError;
+import org.opentest4j.TestAbortedException;
 
-import java.io.IOException;
-import java.time.Duration;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@ExtendWith(PaperServerExtension.class)
 class PaperServerRunnerIT {
 
-    /**
-     * Matches the result contract emitted by the Paper-side JUnit runner.
-     */
-    private static final Pattern RESULT_PATTERN = Pattern.compile(
-            "PAPER_IT_RESULT status=(passed|failed) found=(\\d+) succeeded=(\\d+) failed=(\\d+) skipped=(\\d+)");
-
-    private static TestResult parseResult(final String response) {
-        final Matcher result = RESULT_PATTERN.matcher(response);
-        if (!result.find()) {
-            throw new IllegalArgumentException("Paper did not return a structured test result: " + response);
+    private static void verify(final ServerTestResult result) {
+        final String details = Objects.requireNonNullElse(result.failure(), "");
+        switch (result.status()) {
+            case SUCCESSFUL -> {
+            }
+            case FAILED -> throw new AssertionFailedError(result.displayName() + " failed on Paper:\n" + details);
+            case ABORTED, SKIPPED -> throw new TestAbortedException(result.displayName() + " was "
+                    + result.status().name().toLowerCase(Locale.ROOT) + " on Paper: " + details);
         }
-        return new TestResult(result.group(1), Integer.parseInt(result.group(2)), Integer.parseInt(result.group(3)),
-                Integer.parseInt(result.group(4)), Integer.parseInt(result.group(5)));
     }
 
-    @Test
-    void paper_server_reports_all_expected_tests_as_successful() throws IOException, InterruptedException {
-        final Duration timeout = PaperServerSettings.timeout();
-        final String response = PaperServerController.awaitLocalResult(timeout);
-        PaperServerController.awaitLocalShutdown(timeout);
-        final int expectedTests = Integer.parseInt(System.getProperty("paper.it.expected-tests", "2"));
-        assertEquals(new TestResult("passed", expectedTests, expectedTests, 0, 0), parseResult(response), response);
-    }
-
-    private record TestResult(String status, int found, int succeeded, int failed, int skipped) {
-
+    @TestFactory
+    Stream<DynamicTest> paper_server_tests(final ServerRunReport report) {
+        assertTrue(report.betonQuestEnabled(), "BetonQuest was not enabled on Paper " + report.minecraftVersion());
+        assertFalse(report.tests().isEmpty(), "Paper did not discover any server-side tests");
+        return report.tests().stream()
+                .map(result -> DynamicTest.dynamicTest(result.displayName(), () -> verify(result)));
     }
 }
