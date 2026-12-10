@@ -7,24 +7,22 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.concurrent.locks.LockSupport;
 
-/** Starts and stops the isolated Paper process for Maven Failsafe. */
+/**
+ * Starts and stops the isolated Paper process for Maven Failsafe.
+ */
 public final class PaperServerLifecycle {
 
     private PaperServerLifecycle() {
     }
 
-    /** Starts Paper when the selected target is local. */
+    /**
+     * Starts the local Paper process.
+     */
     public static void start() throws IOException, InterruptedException, NoSuchAlgorithmException {
-        if (PaperServerSettings.isExternal()) {
-            return;
-        }
-        if (!PaperServerSettings.isLocal()) {
-            throw new IllegalArgumentException("paper.it.target must be local or external");
-        }
-
         final Path directory = PaperServerSettings.serverDirectory();
         Files.createDirectories(directory);
         new PaperServerShutdown().validateNoExistingProcess(directory);
+        Files.deleteIfExists(directory.resolve(PaperServerFiles.SERVER_LOG_FILE));
         final Path stopRequest = directory.resolve(PaperServerFiles.STOP_REQUEST_FILE);
         final Path pidFile = directory.resolve(PaperServerFiles.SERVER_PID_FILE);
         final Path controllerPidFile = directory.resolve(PaperServerFiles.CONTROLLER_PID_FILE);
@@ -32,9 +30,9 @@ public final class PaperServerLifecycle {
         Files.writeString(controllerPidFile, Long.toString(ProcessHandle.current().pid()));
         try {
             if (!Files.exists(stopRequest)) {
-                final LocalSetup setup = prepareLocalServer(directory);
+                final PaperDownloadService.Artifact artifact = prepareLocalServer(directory);
                 if (!Files.exists(stopRequest)) {
-                    runPaper(directory, pidFile, setup);
+                    runPaper(directory, pidFile, artifact);
                 }
             }
         } catch (final IOException | InterruptedException | NoSuchAlgorithmException exception) {
@@ -44,18 +42,14 @@ public final class PaperServerLifecycle {
             Files.deleteIfExists(pidFile);
             Files.deleteIfExists(controllerPidFile);
             Files.deleteIfExists(stopRequest);
-            PaperServerFiles.clearLocalSecrets(directory);
+            PaperServerFiles.clearLocalConfiguration(directory);
         }
     }
 
-    /** Stops the local Paper process and its lifecycle controller. */
+    /**
+     * Stops the local Paper process and its lifecycle controller.
+     */
     public static void stop() throws IOException, InterruptedException {
-        if (PaperServerSettings.isExternal()) {
-            return;
-        }
-        if (!PaperServerSettings.isLocal()) {
-            throw new IllegalArgumentException("paper.it.target must be local or external");
-        }
         final Path directory = PaperServerSettings.serverDirectory();
         Files.createDirectories(directory);
         final Path stopRequest = directory.resolve(PaperServerFiles.STOP_REQUEST_FILE);
@@ -68,11 +62,11 @@ public final class PaperServerLifecycle {
             Files.deleteIfExists(directory.resolve(PaperServerFiles.SERVER_PID_FILE));
             Files.deleteIfExists(directory.resolve(PaperServerFiles.CONTROLLER_PID_FILE));
             Files.deleteIfExists(stopRequest);
-            PaperServerFiles.clearLocalSecrets(directory);
+            PaperServerFiles.clearLocalConfiguration(directory);
         }
     }
 
-    private static LocalSetup prepareLocalServer(final Path directory)
+    private static PaperDownloadService.Artifact prepareLocalServer(final Path directory)
             throws IOException, NoSuchAlgorithmException {
         final Path pluginsDirectory = directory.resolve("plugins");
         Files.createDirectories(pluginsDirectory);
@@ -82,17 +76,14 @@ public final class PaperServerLifecycle {
                 pluginsDirectory.resolve("BetonQuestServerTesting.jar"));
 
         final PaperDownloadService.Artifact artifact = PaperDownloadService.download(directory);
-        final String password = PaperServerFiles.createPassword();
-        final RconClient.Endpoint endpoint = new RconClient.Endpoint("localhost", PaperServerFiles.availablePort(), password);
-        PaperServerFiles.writeServerConfiguration(directory, endpoint.port(), password);
-        PaperServerFiles.writeConnection(directory, endpoint);
-        return new LocalSetup(artifact, endpoint);
+        PaperServerFiles.writeServerConfiguration(directory);
+        return artifact;
     }
 
-    private static void runPaper(final Path directory, final Path pidFile, final LocalSetup setup)
+    private static void runPaper(final Path directory, final Path pidFile, final PaperDownloadService.Artifact artifact)
             throws IOException, InterruptedException {
         final Process process = new ProcessBuilder(PaperServerSettings.javaExecutable(), "-Xms512M", "-Xmx1G", "-jar",
-                setup.artifact().jar().toString(), "--nogui", "--noconsole")
+                artifact.jar().toString(), "--nogui", "--noconsole")
                 .directory(directory.toFile())
                 .redirectErrorStream(true)
                 .redirectOutput(directory.resolve(PaperServerFiles.SERVER_LOG_FILE).toFile())
@@ -101,15 +92,15 @@ public final class PaperServerLifecycle {
         final PaperServerShutdown shutdown = new PaperServerShutdown();
         try {
             awaitReady(process, directory);
-            PaperServerFiles.recordControllerMessage(directory, "Paper " + setup.artifact().minecraftVersion()
-                    + " build " + setup.artifact().build() + " is ready");
+            PaperServerFiles.recordControllerMessage(directory, "Paper " + artifact.minecraftVersion()
+                    + " build " + artifact.build() + " is ready");
             process.waitFor();
         } catch (final IOException | InterruptedException exception) {
-            shutdown.stopPaperProcess(process.toHandle(), setup.endpoint());
+            shutdown.stopPaperProcess(process.toHandle());
             throw exception;
         } finally {
             if (process.isAlive()) {
-                shutdown.stopPaperProcess(process.toHandle(), setup.endpoint());
+                shutdown.stopPaperProcess(process.toHandle());
             }
             Files.deleteIfExists(pidFile);
         }
@@ -133,8 +124,5 @@ public final class PaperServerLifecycle {
 
     private static void pause(final Duration duration) {
         LockSupport.parkNanos(duration.toNanos());
-    }
-
-    private record LocalSetup(PaperDownloadService.Artifact artifact, RconClient.Endpoint endpoint) {
     }
 }

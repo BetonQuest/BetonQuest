@@ -22,7 +22,6 @@
 
     <betonquest.version>3.4.0${changelist}</betonquest.version>
     <paper-api.version>1.18.2-R0.1-SNAPSHOT</paper-api.version>
-    <paper.it.test-source-directory>${project.basedir}/src/test/java</paper.it.test-source-directory>
   </properties>
 
   <dependencies>
@@ -52,14 +51,6 @@
       <groupId>org.junit.platform</groupId>
       <artifactId>junit-platform-launcher</artifactId>
     </dependency>
-    <dependency>
-      <groupId>org.mockito</groupId>
-      <artifactId>mockito-core</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.mockito</groupId>
-      <artifactId>mockito-junit-jupiter</artifactId>
-    </dependency>
   </dependencies>
 
   <repositories>
@@ -70,7 +61,6 @@
   </repositories>
 
   <build>
-    <testSourceDirectory>${paper.it.test-source-directory}</testSourceDirectory>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -105,16 +95,12 @@
     <profile>
       <id>Paper-IT</id>
       <properties>
-        <paper.it.target>local</paper.it.target>
         <paper.it.minecraft-version>1.21.8</paper.it.minecraft-version>
         <paper.it.build></paper.it.build>
-        <paper.it.host></paper.it.host>
-        <paper.it.rcon-port>25575</paper.it.rcon-port>
         <paper.it.expected-tests>2</paper.it.expected-tests>
         <paper.it.timeout-seconds>180</paper.it.timeout-seconds>
         <paper.it.server-directory>${project.build.directory}/paper-it-${paper.it.minecraft-version}
         </paper.it.server-directory>
-        <paper.it.test-source-directory>${project.basedir}/src/paper-it/java</paper.it.test-source-directory>
         <skipITs>false</skipITs>
       </properties>
       <build>
@@ -137,7 +123,6 @@
                     <java classname="org.betonquest.betonquest.server.testing.PaperServerController" fork="true"
                           spawn="true">
                       <classpath refid="maven.test.classpath"/>
-                      <sysproperty key="paper.it.target" value="${paper.it.target}"/>
                       <sysproperty key="paper.it.minecraft-version" value="${paper.it.minecraft-version}"/>
                       <sysproperty key="paper.it.build" value="${paper.it.build}"/>
                       <sysproperty key="paper.it.timeout-seconds" value="${paper.it.timeout-seconds}"/>
@@ -162,7 +147,6 @@
                     <java classname="org.betonquest.betonquest.server.testing.PaperServerController" fork="true"
                           failonerror="true">
                       <classpath refid="maven.test.classpath"/>
-                      <sysproperty key="paper.it.target" value="${paper.it.target}"/>
                       <sysproperty key="paper.it.timeout-seconds" value="${paper.it.timeout-seconds}"/>
                       <sysproperty key="paper.it.server-directory" value="${paper.it.server-directory}"/>
                       <arg value="stop"/>
@@ -182,9 +166,6 @@
                 <include>**/PaperServerRunnerIT.java</include>
               </includes>
               <systemPropertyVariables>
-                <paper.it.target>${paper.it.target}</paper.it.target>
-                <paper.it.host>${paper.it.host}</paper.it.host>
-                <paper.it.rcon-port>${paper.it.rcon-port}</paper.it.rcon-port>
                 <paper.it.expected-tests>${paper.it.expected-tests}</paper.it.expected-tests>
                 <paper.it.timeout-seconds>${paper.it.timeout-seconds}</paper.it.timeout-seconds>
                 <paper.it.server-directory>${paper.it.server-directory}</paper.it.server-directory>
