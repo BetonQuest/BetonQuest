@@ -10,6 +10,8 @@ import org.betonquest.betonquest.api.quest.action.NullableAction;
 import org.betonquest.betonquest.api.service.placeholder.PlaceholderManager;
 import org.jetbrains.annotations.Nullable;
 
+import java.text.MessageFormat;
+
 /**
  * An action that tests a placeholder's resolved value.
  */
@@ -18,7 +20,7 @@ public class PlaceholderTestAction implements NullableAction {
     /**
      * The logger to use for test results.
      */
-    private final BetonQuestLogger logger;
+    private final BetonQuestLogger log;
 
     /**
      * The identifier of this test.
@@ -41,19 +43,22 @@ public class PlaceholderTestAction implements NullableAction {
     private final Argument<String> expectedValue;
 
     /**
-     * The message to log when the test fails.
+     * The message to log when the test fails. Supports {@link MessageFormat} placeholders:
+     * <code>{0}</code> is the test identifier, <code>{1}</code> is the placeholder identifier,
+     * <code>{2}</code> is the expected value, and <code>{3}</code> is the actual value.
      */
     private final Argument<String> messageOnFailure;
 
     /**
-     * The message to log when the test succeeds.
+     * The message to log when the test succeeds. Supports {@link MessageFormat} placeholders:
+     * <code>{0}</code> is the test identifier and <code>{1}</code> is the placeholder identifier.
      */
     private final Argument<String> messageOnSuccess;
 
     /**
      * Creates a placeholder test.
      *
-     * @param logger             the logger to use for test results
+     * @param log                the logger to use for test results
      * @param testIdentifier     the identifier of this test
      * @param placeholderManager the manager used to resolve placeholders
      * @param placeholderToTest  the placeholder to resolve
@@ -61,10 +66,10 @@ public class PlaceholderTestAction implements NullableAction {
      * @param messageOnFailure   the message to log when the test fails
      * @param messageOnSuccess   the message to log when the test succeeds
      */
-    public PlaceholderTestAction(final BetonQuestLogger logger, final Identifier testIdentifier, final PlaceholderManager placeholderManager,
+    public PlaceholderTestAction(final BetonQuestLogger log, final Identifier testIdentifier, final PlaceholderManager placeholderManager,
                                  final Argument<PlaceholderIdentifier> placeholderToTest, final Argument<String> expectedValue,
                                  final Argument<String> messageOnFailure, final Argument<String> messageOnSuccess) {
-        this.logger = logger;
+        this.log = log;
         this.testIdentifier = testIdentifier;
         this.placeholderManager = placeholderManager;
         this.placeholderToTest = placeholderToTest;
@@ -79,9 +84,9 @@ public class PlaceholderTestAction implements NullableAction {
         final String expected = expectedValue.getValue(profile);
         final String actual = placeholderManager.getValue(placeholderIdentifier.getPackage(), "%" + placeholderIdentifier.get() + "%", profile);
         if (actual.equals(expected)) {
-            logger.info(messageOnSuccess.getValue(profile).formatted(testIdentifier, placeholderIdentifier));
+            log.info(MessageFormat.format(messageOnSuccess.getValue(profile), testIdentifier, placeholderIdentifier));
             return;
         }
-        logger.error(messageOnFailure.getValue(profile).formatted(testIdentifier, placeholderIdentifier, expected, actual));
+        log.error(MessageFormat.format(messageOnFailure.getValue(profile), testIdentifier, placeholderIdentifier, expected, actual));
     }
 }

@@ -11,6 +11,8 @@ import org.betonquest.betonquest.api.quest.action.NullableAction;
 import org.betonquest.betonquest.api.service.condition.ConditionManager;
 import org.jetbrains.annotations.Nullable;
 
+import java.text.MessageFormat;
+
 /**
  * The test action allows for unit-test-like validation of conditions in the betonquest script itself and
  * therefore allows for more robust testing outside the codebase.
@@ -24,7 +26,7 @@ public class ConditionTestAction implements NullableAction {
      *
      * @see #testIndependently
      */
-    public static final String MESSAGE_TEST_SKIPPED = "Test '%s' skipped due to profile missing.";
+    public static final String MESSAGE_TEST_SKIPPED = "Test ''{0}'' skipped due to profile missing.";
 
     /**
      * If the {@link #testIndependently} flag is not set, this is the default value.
@@ -57,12 +59,12 @@ public class ConditionTestAction implements NullableAction {
     /**
      * The message to log on test failure.
      * <br> <br>
-     * May contain placeholders replaced by {@link String#formatted(Object...)}.
+     * May contain placeholders replaced by {@link MessageFormat#format(String, Object...)}.
      * <ul>
-     *     <li>%1$s - the identifier of the test action itself</li>
-     *     <li>%2$s - the identifier of the condition to validate</li>
-     *     <li>%3$s - the expected value of the condition</li>
-     *     <li>%4$s - the actual value of the condition</li>
+     *     <li><code>{0}</code> - the identifier of the test action itself</li>
+     *     <li><code>{1}</code> - the identifier of the condition to validate</li>
+     *     <li><code>{2}</code> - the expected value of the condition</li>
+     *     <li><code>{3}</code> - the actual value of the condition</li>
      * </ul>
      * If not defined, use the default message as defined in {@link ConditionTestActionFactory#DEFAULT_MESSAGE_ON_FAILURE}.
      */
@@ -71,10 +73,10 @@ public class ConditionTestAction implements NullableAction {
     /**
      * The message to log on test success.
      * <br> <br>
-     * May contain placeholders replaced by {@link String#formatted(Object...)}.
+     * May contain placeholders replaced by {@link MessageFormat#format(String, Object...)}.
      * <ul>
-     *     <li>%1$s - the identifier of the test action itself</li>
-     *     <li>%2$s - the identifier of the condition to validate</li>
+     *     <li><code>{0}</code> - the identifier of the test action itself</li>
+     *     <li><code>{1}</code> - the identifier of the condition to validate</li>
      * </ul>
      * If not defined, use the default message as defined in {@link ConditionTestActionFactory#DEFAULT_MESSAGE_ON_SUCCESS}.
      */
@@ -88,7 +90,7 @@ public class ConditionTestAction implements NullableAction {
     /**
      * The logger to use for logging test results.
      */
-    private final BetonQuestLogger logger;
+    private final BetonQuestLogger log;
 
     /**
      * The condition manager to validate conditions.
@@ -98,7 +100,7 @@ public class ConditionTestAction implements NullableAction {
     /**
      * Creates a new test action.
      *
-     * @param logger              the logger to use for logging test results
+     * @param log                 the logger to use for logging test results
      * @param testIdentifier      the identifier of the test action itself for logging purposes
      * @param conditionManager    the condition manager to validate conditions
      * @param conditionToValidate the condition to validate
@@ -107,11 +109,11 @@ public class ConditionTestAction implements NullableAction {
      * @param messageOnFailure    the message to log on test failure
      * @param messageOnSuccess    the message to log on test success
      */
-    public ConditionTestAction(final BetonQuestLogger logger, final Identifier testIdentifier, final ConditionManager conditionManager,
+    public ConditionTestAction(final BetonQuestLogger log, final Identifier testIdentifier, final ConditionManager conditionManager,
                                final Argument<ConditionIdentifier> conditionToValidate, final Argument<Boolean> expectedValue,
                                final FlagArgument<Boolean> testIndependently, final Argument<String> messageOnFailure,
                                final Argument<String> messageOnSuccess) {
-        this.logger = logger;
+        this.log = log;
         this.testIdentifier = testIdentifier;
         this.conditionManager = conditionManager;
         this.conditionToValidate = conditionToValidate;
@@ -125,7 +127,7 @@ public class ConditionTestAction implements NullableAction {
     public void execute(@Nullable final Profile profile) throws QuestException {
         final boolean independent = testIndependently.getValue(profile).orElse(DEFAULT_TEST_INDEPENDENTLY);
         if (!independent && profile == null) {
-            logger.error(MESSAGE_TEST_SKIPPED.formatted(testIdentifier));
+            log.error(MessageFormat.format(MESSAGE_TEST_SKIPPED, testIdentifier));
             return;
         }
         final Profile profileToUse = independent ? null : profile;
@@ -134,10 +136,10 @@ public class ConditionTestAction implements NullableAction {
         final boolean actual = conditionManager.test(profileToUse, conditionIdentifier);
         if (actual == expected) {
             final String successMessage = messageOnSuccess.getValue(profileToUse);
-            logger.info(successMessage.formatted(testIdentifier, conditionIdentifier));
+            log.info(MessageFormat.format(successMessage, testIdentifier, conditionIdentifier));
             return;
         }
         final String failureMessage = messageOnFailure.getValue(profileToUse);
-        logger.error(failureMessage.formatted(testIdentifier, conditionIdentifier, expected, actual));
+        log.error(MessageFormat.format(failureMessage, testIdentifier, conditionIdentifier, expected, actual));
     }
 }

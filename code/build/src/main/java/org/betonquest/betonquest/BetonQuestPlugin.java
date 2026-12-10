@@ -80,8 +80,9 @@ public class BetonQuestPlugin extends BetonQuest {
         return Policies.simpleCondition(() -> isValid);
     }
 
+    @SuppressWarnings("PMD.UseProperClassLoader")
     private List<Integration> createdBundledIntegrations() {
-        final ServiceLoader<InternalBundledIntegrationService> factories = ServiceLoader.load(InternalBundledIntegrationService.class, Thread.currentThread().getContextClassLoader());
+        final ServiceLoader<InternalBundledIntegrationService> factories = ServiceLoader.load(InternalBundledIntegrationService.class, BetonQuestPlugin.class.getClassLoader());
         final List<Integration> integrations = new ArrayList<>();
         for (final InternalBundledIntegrationService factory : factories) {
             integrations.add(factory.create());

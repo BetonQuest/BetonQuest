@@ -20,12 +20,12 @@ public class PlaceholderTestActionFactory implements PlayerActionFactory, Player
     /**
      * The default failure message.
      */
-    private static final String DEFAULT_MESSAGE_ON_FAILURE = "Test '%s' on placeholder '%s' failed. Expected '%s', but was '%s'.";
+    private static final String DEFAULT_MESSAGE_ON_FAILURE = "Test ''{0}'' on placeholder ''{1}'' failed. Expected ''{2}'', but was ''{3}''.";
 
     /**
      * The default success message.
      */
-    private static final String DEFAULT_MESSAGE_ON_SUCCESS = "Test '%s' on placeholder '%s' succeeded.";
+    private static final String DEFAULT_MESSAGE_ON_SUCCESS = "Test ''{0}'' on placeholder ''{1}'' succeeded.";
 
     /**
      * The factory used to create a logger for tests.

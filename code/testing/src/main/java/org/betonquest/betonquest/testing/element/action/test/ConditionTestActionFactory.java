@@ -21,12 +21,12 @@ public class ConditionTestActionFactory implements PlayerActionFactory, Playerle
     /**
      * The default message to log on test failure.
      */
-    public static final String DEFAULT_MESSAGE_ON_FAILURE = "Test '%s' on condition '%s' failed. Expected '%s', but was '%s'";
+    public static final String DEFAULT_MESSAGE_ON_FAILURE = "Test ''{0}'' on condition ''{1}'' failed. Expected ''{2}'', but was ''{3}''";
 
     /**
      * The default message to log when the test succeeds.
      */
-    public static final String DEFAULT_MESSAGE_ON_SUCCESS = "Test '%s' on condition '%s' succeeded.";
+    public static final String DEFAULT_MESSAGE_ON_SUCCESS = "Test ''{0}'' on condition ''{1}'' succeeded.";
 
     /**
      * The value of the independent flag if it set but no explicit value is defined.

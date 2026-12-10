@@ -22,12 +22,12 @@ public class ActionTestActionFactory implements PlayerActionFactory, PlayerlessA
     /**
      * The default failure message.
      */
-    private static final String DEFAULT_MESSAGE_ON_FAILURE = "Test '%s' on action '%s' failed to change condition '%s' (value remained '%s').";
+    private static final String DEFAULT_MESSAGE_ON_FAILURE = "Test ''{0}'' on action ''{1}'' failed to change condition ''{2}'' (value remained ''{3}'').";
 
     /**
      * The default success message.
      */
-    private static final String DEFAULT_MESSAGE_ON_SUCCESS = "Test '%s' on action '%s' changed condition '%s' from '%s' to '%s'.";
+    private static final String DEFAULT_MESSAGE_ON_SUCCESS = "Test ''{0}'' on action ''{1}'' changed condition ''{2}'' from ''{3}'' to ''{4}''.";
 
     /**
      * The factory used to create a logger for tests.
