@@ -1,0 +1,3 @@
+conditions:
+  always_true: "numbercompare 2 >= 1"
+  always_false: "numbercompare 1 >= 2"

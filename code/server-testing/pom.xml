@@ -61,6 +61,22 @@
   </repositories>
 
   <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+        <filtering>true</filtering>
+        <includes>
+          <include>plugin.yml</include>
+        </includes>
+      </resource>
+      <resource>
+        <directory>src/main/resources</directory>
+        <filtering>false</filtering>
+        <excludes>
+          <exclude>plugin.yml</exclude>
+        </excludes>
+      </resource>
+    </resources>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -97,59 +113,46 @@
       <properties>
         <paper.it.minecraft-version>1.18.2</paper.it.minecraft-version>
         <paper.it.build>388</paper.it.build>
-        <paper.it.expected-tests>2</paper.it.expected-tests>
         <paper.it.timeout-seconds>180</paper.it.timeout-seconds>
         <paper.it.server-directory>${project.build.directory}/paper-it-${paper.it.minecraft-version}
         </paper.it.server-directory>
+        <paper.it.plugin-directory>${project.build.directory}/paper-it-plugins</paper.it.plugin-directory>
+        <paper.it.plugin-jar>${paper.it.plugin-directory}/BetonQuest.jar</paper.it.plugin-jar>
+        <paper.it.skip-plugin-copy>false</paper.it.skip-plugin-copy>
+        <paper.it.harness-jar>${project.build.directory}/${project.artifactId}-${project.version}-shaded.jar
+        </paper.it.harness-jar>
+        <paper.it.fixtures-directory>${project.build.outputDirectory}/fixtures</paper.it.fixtures-directory>
+        <paper.it.cache-directory/>
+        <paper.it.java/>
+        <paper.it.jvm-args/>
         <skipITs>false</skipITs>
       </properties>
       <build>
         <plugins>
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-antrun-plugin</artifactId>
+            <artifactId>maven-dependency-plugin</artifactId>
             <executions>
               <execution>
-                <id>start-paper-it-server</id>
+                <id>copy-paper-it-plugin</id>
                 <phase>pre-integration-test</phase>
                 <goals>
-                  <goal>run</goal>
+                  <goal>copy</goal>
                 </goals>
                 <configuration>
-                  <target>
-                    <delete file="${paper.it.server-directory}/stop.request"/>
-                    <delete file="${paper.it.server-directory}/controller.error"/>
-                    <java classname="org.betonquest.betonquest.server.testing.PaperServerController" fork="true"
-                          spawn="true">
-                      <classpath refid="maven.test.classpath"/>
-                      <sysproperty key="paper.it.minecraft-version" value="${paper.it.minecraft-version}"/>
-                      <sysproperty key="paper.it.build" value="${paper.it.build}"/>
-                      <sysproperty key="paper.it.timeout-seconds" value="${paper.it.timeout-seconds}"/>
-                      <sysproperty key="paper.it.server-directory" value="${paper.it.server-directory}"/>
-                      <sysproperty key="paper.it.production-jar"
-                                   value="${project.basedir}/../../target/code/BetonQuest.jar"/>
-                      <sysproperty key="paper.it.harness-jar"
-                                   value="${project.build.directory}/server-testing-${project.version}-shaded.jar"/>
-                      <arg value="start"/>
-                    </java>
-                  </target>
-                </configuration>
-              </execution>
-              <execution>
-                <id>stop-paper-it-server</id>
-                <phase>post-integration-test</phase>
-                <goals>
-                  <goal>run</goal>
-                </goals>
-                <configuration>
-                  <target>
-                    <java classname="org.betonquest.betonquest.server.testing.PaperServerController" fork="true"
-                          failonerror="true">
-                      <classpath refid="maven.test.classpath"/>
-                      <sysproperty key="paper.it.server-directory" value="${paper.it.server-directory}"/>
-                      <arg value="stop"/>
-                    </java>
-                  </target>
+                  <skip>${paper.it.skip-plugin-copy}</skip>
+                  <artifactItems>
+                    <artifactItem>
+                      <groupId>org.betonquest</groupId>
+                      <artifactId>betonquest</artifactId>
+                      <version>${betonquest.version}</version>
+                      <classifier>shaded</classifier>
+                      <type>jar</type>
+                      <outputDirectory>${paper.it.plugin-directory}</outputDirectory>
+                      <destFileName>BetonQuest.jar</destFileName>
+                    </artifactItem>
+                  </artifactItems>
+                  <overWriteSnapshots>true</overWriteSnapshots>
                 </configuration>
               </execution>
             </executions>
@@ -159,13 +162,32 @@
             <artifactId>maven-failsafe-plugin</artifactId>
             <configuration>
               <failIfNoTests>true</failIfNoTests>
+              <statelessTestsetReporter
+                implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter">
+                <usePhrasedTestCaseMethodName>true</usePhrasedTestCaseMethodName>
+              </statelessTestsetReporter>
+              <consoleOutputReporter
+                implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5ConsoleOutputReporter">
+                <usePhrasedFileName>true</usePhrasedFileName>
+              </consoleOutputReporter>
+              <statelessTestsetInfoReporter
+                implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5StatelessTestsetInfoReporter">
+                <usePhrasedClassNameInRunning>true</usePhrasedClassNameInRunning>
+              </statelessTestsetInfoReporter>
               <includes>
                 <include>**/PaperServerRunnerIT.java</include>
               </includes>
               <systemPropertyVariables>
-                <paper.it.expected-tests>${paper.it.expected-tests}</paper.it.expected-tests>
+                <paper.it.minecraft-version>${paper.it.minecraft-version}</paper.it.minecraft-version>
+                <paper.it.build>${paper.it.build}</paper.it.build>
                 <paper.it.timeout-seconds>${paper.it.timeout-seconds}</paper.it.timeout-seconds>
                 <paper.it.server-directory>${paper.it.server-directory}</paper.it.server-directory>
+                <paper.it.cache-directory>${paper.it.cache-directory}</paper.it.cache-directory>
+                <paper.it.plugin-jar>${paper.it.plugin-jar}</paper.it.plugin-jar>
+                <paper.it.harness-jar>${paper.it.harness-jar}</paper.it.harness-jar>
+                <paper.it.fixtures-directory>${paper.it.fixtures-directory}</paper.it.fixtures-directory>
+                <paper.it.java>${paper.it.java}</paper.it.java>
+                <paper.it.jvm-args>${paper.it.jvm-args}</paper.it.jvm-args>
               </systemPropertyVariables>
             </configuration>
           </plugin>
