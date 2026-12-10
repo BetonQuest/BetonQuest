@@ -21,28 +21,42 @@ import java.time.Duration;
 import java.util.HexFormat;
 import java.util.regex.Pattern;
 
-/** Downloads and validates a stable Paper server artifact. */
+/**
+ * Downloads and validates a stable Paper server artifact.
+ */
 public final class PaperDownloadService {
 
-    /** HTTP success status required from the Paper downloads service. */
+    /**
+     * HTTP success status required from the Paper downloads service.
+     */
     private static final int HTTP_OK = HttpURLConnection.HTTP_OK;
 
-    /** User-Agent for Paper downloads-service requests. */
+    /**
+     * User-Agent for Paper downloads-service requests.
+     */
     private static final String USER_AGENT = "BetonQuest-Paper-IT/1.0";
 
-    /** Paper release channel accepted by the integration test runner. */
+    /**
+     * Paper release channel accepted by the integration test runner.
+     */
     private static final String STABLE_CHANNEL = "STABLE";
 
-    /** Validates the configured Minecraft release string. */
+    /**
+     * Validates the configured Minecraft release string.
+     */
     private static final Pattern VERSION_PATTERN = Pattern.compile("\\d+\\.\\d+(?:\\.\\d+)?");
 
-    /** Validates the checksum returned by the Paper downloads service. */
+    /**
+     * Validates the checksum returned by the Paper downloads service.
+     */
     private static final Pattern CHECKSUM_PATTERN = Pattern.compile("[0-9a-fA-F]{64}");
 
     private PaperDownloadService() {
     }
 
-    /** Downloads the configured stable Paper build and verifies its SHA-256 checksum. */
+    /**
+     * Downloads the configured stable Paper build and verifies its SHA-256 checksum.
+     */
     public static Artifact download(final Path directory) throws IOException, NoSuchAlgorithmException {
         final String minecraftVersion = property("paper.it.minecraft-version", "1.21.8");
         if (!VERSION_PATTERN.matcher(minecraftVersion).matches()) {
@@ -154,12 +168,14 @@ public final class PaperDownloadService {
         return configured == null ? fallback : configured;
     }
 
-    /** A downloaded Paper artifact and its pinned build identity.
+    /**
+     * A downloaded Paper artifact and its pinned build identity.
      *
      * @param minecraftVersion Minecraft release identifier
-     * @param build Stable Paper build number
-     * @param jar Path to the verified server artifact
+     * @param build            Stable Paper build number
+     * @param jar              Path to the verified server artifact
      */
     public record Artifact(String minecraftVersion, int build, Path jar) {
+
     }
 }
