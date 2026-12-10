@@ -32,7 +32,7 @@ public final class ServerTestingPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         getLogger().info("PAPER_IT_READY betonquest=" + Bukkit.getPluginManager().isPluginEnabled("BetonQuest"));
-        getServer().getScheduler().runTask(this, this::runServerTests);
+        getServer().getScheduler().runTaskLater(this, this::runServerTests, 20L);
     }
 
     private void runServerTests() {

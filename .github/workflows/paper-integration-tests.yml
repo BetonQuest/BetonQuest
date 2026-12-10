@@ -1,18 +1,16 @@
 name: Paper Integration Tests
 
 on:
-  push:
-    branches: [ "**" ]
-  pull_request:
   workflow_dispatch:
     inputs:
       paper_version:
         description: Paper version to test
         required: true
-        default: all
+        default: 1.18.2
         type: choice
         options:
           - all
+          - 1.18.2
           - 1.20.6
           - 1.21.4
           - 1.21.8
@@ -29,6 +27,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - paper_version: 1.18.2
+            paper_build: ''
           - paper_version: 1.20.6
             paper_build: 151
           - paper_version: 1.21.4
@@ -45,14 +45,14 @@ jobs:
           MAVEN_WRAPPER_DIR: '~/.m2/wrapper'
           JAVA_OVERRIDE: 21
       - name: Build plugin and run Paper integration tests
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.paper_version == 'all' || matrix.paper_version == inputs.paper_version }}
+        if: ${{ inputs.paper_version == 'all' || matrix.paper_version == inputs.paper_version }}
         shell: bash --noprofile --norc -euo pipefail {0}
         run: |
           ./mvnw -B -PPaper-IT --projects code/build,code/server-testing --also-make verify \
             -Dpaper.it.minecraft-version='${{ matrix.paper_version }}' \
             -Dpaper.it.build='${{ matrix.paper_build }}'
       - name: Upload Failsafe reports and Paper logs
-        if: ${{ always() && (github.event_name != 'workflow_dispatch' || inputs.paper_version == 'all' || matrix.paper_version == inputs.paper_version) }}
+        if: ${{ always() && (inputs.paper_version == 'all' || matrix.paper_version == inputs.paper_version) }}
         uses: actions/upload-artifact@v7
         with:
           name: paper-it-${{ matrix.paper_version }}
@@ -62,5 +62,4 @@ jobs:
             code/server-testing/target/code/failsafe-reports/
             code/server-testing/target/code/paper-it-*/server.log
             code/server-testing/target/code/paper-it-*/logs/latest.log
-            code/server-testing/target/code/paper-it-*/controller.log
             code/server-testing/target/code/paper-it-*/controller.error

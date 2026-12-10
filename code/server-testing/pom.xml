@@ -95,7 +95,7 @@
     <profile>
       <id>Paper-IT</id>
       <properties>
-        <paper.it.minecraft-version>1.21.8</paper.it.minecraft-version>
+        <paper.it.minecraft-version>1.18.2</paper.it.minecraft-version>
         <paper.it.build></paper.it.build>
         <paper.it.expected-tests>2</paper.it.expected-tests>
         <paper.it.timeout-seconds>180</paper.it.timeout-seconds>
@@ -119,7 +119,6 @@
                   <target>
                     <delete file="${paper.it.server-directory}/stop.request"/>
                     <delete file="${paper.it.server-directory}/controller.error"/>
-                    <delete file="${paper.it.server-directory}/controller.log"/>
                     <java classname="org.betonquest.betonquest.server.testing.PaperServerController" fork="true"
                           spawn="true">
                       <classpath refid="maven.test.classpath"/>
@@ -147,7 +146,6 @@
                     <java classname="org.betonquest.betonquest.server.testing.PaperServerController" fork="true"
                           failonerror="true">
                       <classpath refid="maven.test.classpath"/>
-                      <sysproperty key="paper.it.timeout-seconds" value="${paper.it.timeout-seconds}"/>
                       <sysproperty key="paper.it.server-directory" value="${paper.it.server-directory}"/>
                       <arg value="stop"/>
                     </java>
@@ -160,7 +158,6 @@
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-failsafe-plugin</artifactId>
             <configuration>
-              <skipITs>${skipITs}</skipITs>
               <failIfNoTests>true</failIfNoTests>
               <includes>
                 <include>**/PaperServerRunnerIT.java</include>

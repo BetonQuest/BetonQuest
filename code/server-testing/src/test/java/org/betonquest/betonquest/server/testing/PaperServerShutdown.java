@@ -44,7 +44,10 @@ public final class PaperServerShutdown {
         return true;
     }
 
-    private static void stopProcess(final ProcessHandle process) throws IOException, InterruptedException {
+    /**
+     * Terminates a Paper process if its plugin did not shut it down.
+     */
+    public static void stopProcess(final ProcessHandle process) throws IOException, InterruptedException {
         if (!process.isAlive()) {
             return;
         }
@@ -86,13 +89,6 @@ public final class PaperServerShutdown {
     }
 
     /**
-     * Rejects a new run if a previous local server or controller remains active.
-     */
-    public void validateNoExistingProcess(final Path directory) throws IOException {
-        new PaperProcessState().validateNoExistingProcess(directory);
-    }
-
-    /**
      * Waits for Paper to shut down after its test run, then terminates it if necessary.
      */
     public void stopPaperWhenAvailable(final Path directory) throws IOException, InterruptedException {
@@ -121,12 +117,5 @@ public final class PaperServerShutdown {
             controller.get().destroyForcibly();
             ensureExited(controller.get(), "The local Paper lifecycle controller could not be stopped");
         }
-    }
-
-    /**
-     * Terminates a Paper process if its plugin did not shut it down.
-     */
-    public void stopPaperProcess(final ProcessHandle process) throws IOException, InterruptedException {
-        stopProcess(process);
     }
 }

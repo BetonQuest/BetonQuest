@@ -57,12 +57,12 @@ public final class PaperDownloadService {
     /**
      * Downloads the configured stable Paper build and verifies its SHA-256 checksum.
      */
-    public static Artifact download(final Path directory) throws IOException, NoSuchAlgorithmException {
-        final String minecraftVersion = property("paper.it.minecraft-version", "1.21.8");
+    public static Path download(final Path directory) throws IOException, NoSuchAlgorithmException {
+        final String minecraftVersion = PaperServerSettings.property("paper.it.minecraft-version", "1.18.2");
         if (!VERSION_PATTERN.matcher(minecraftVersion).matches()) {
             throw new IllegalArgumentException("paper.it.minecraft-version is not a valid Minecraft version");
         }
-        final String requestedBuild = property("paper.it.build", "");
+        final String requestedBuild = PaperServerSettings.property("paper.it.build", "");
         final JsonObject build = selectBuild(loadBuilds(minecraftVersion), requestedBuild);
         final JsonObject download = build.getAsJsonObject("downloads").getAsJsonObject("server:default");
         final String fileName = download.get("name").getAsString();
@@ -70,7 +70,6 @@ public final class PaperDownloadService {
         final String checksum = download.getAsJsonObject("checksums").get("sha256").getAsString();
         validateDownload(fileName, downloadUri, checksum);
 
-        final int buildId = build.get("id").getAsInt();
         final Path temporaryJar = Files.createTempFile(directory, "paper-", ".download");
         final Path jar = directory.resolve(fileName);
         try {
@@ -82,7 +81,7 @@ public final class PaperDownloadService {
         } finally {
             Files.deleteIfExists(temporaryJar);
         }
-        return new Artifact(minecraftVersion, buildId, jar);
+        return jar;
     }
 
     private static JsonArray loadBuilds(final String minecraftVersion) throws IOException {
@@ -163,19 +162,4 @@ public final class PaperDownloadService {
         return HexFormat.of().formatHex(digest.digest());
     }
 
-    private static String property(final String name, final String fallback) {
-        final String configured = System.getProperty(name);
-        return configured == null ? fallback : configured;
-    }
-
-    /**
-     * A downloaded Paper artifact and its pinned build identity.
-     *
-     * @param minecraftVersion Minecraft release identifier
-     * @param build            Stable Paper build number
-     * @param jar              Path to the verified server artifact
-     */
-    public record Artifact(String minecraftVersion, int build, Path jar) {
-
-    }
 }

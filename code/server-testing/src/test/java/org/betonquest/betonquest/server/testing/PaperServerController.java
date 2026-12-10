@@ -69,7 +69,7 @@ public final class PaperServerController {
     /**
      * Waits for the Paper plugin to shut down its local server after the tests finish.
      */
-    public static void awaitLocalShutdown(final Duration timeout) throws IOException, InterruptedException {
+    public static void awaitLocalShutdown(final Duration timeout) throws IOException {
         final Path pidFile = PaperServerSettings.serverDirectory().resolve(PaperServerFiles.SERVER_PID_FILE);
         final long deadline = System.nanoTime() + timeout.toNanos();
         final PaperProcessState processState = new PaperProcessState();
