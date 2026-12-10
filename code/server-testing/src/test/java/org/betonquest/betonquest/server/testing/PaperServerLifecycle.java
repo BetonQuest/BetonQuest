@@ -21,7 +21,7 @@ public final class PaperServerLifecycle {
     public static void start() throws IOException, InterruptedException, NoSuchAlgorithmException {
         final Path directory = PaperServerSettings.serverDirectory();
         Files.createDirectories(directory);
-        new PaperServerShutdown().validateNoExistingProcess(directory);
+        new PaperProcessState().validateNoExistingProcess(directory);
         Files.deleteIfExists(directory.resolve(PaperServerFiles.SERVER_LOG_FILE));
         final Path stopRequest = directory.resolve(PaperServerFiles.STOP_REQUEST_FILE);
         final Path pidFile = directory.resolve(PaperServerFiles.SERVER_PID_FILE);
@@ -30,9 +30,9 @@ public final class PaperServerLifecycle {
         Files.writeString(controllerPidFile, Long.toString(ProcessHandle.current().pid()));
         try {
             if (!Files.exists(stopRequest)) {
-                final PaperDownloadService.Artifact artifact = prepareLocalServer(directory);
+                final Path serverJar = prepareLocalServer(directory);
                 if (!Files.exists(stopRequest)) {
-                    runPaper(directory, pidFile, artifact);
+                    runPaper(directory, pidFile, serverJar);
                 }
             }
         } catch (final IOException | InterruptedException | NoSuchAlgorithmException exception) {
@@ -66,7 +66,7 @@ public final class PaperServerLifecycle {
         }
     }
 
-    private static PaperDownloadService.Artifact prepareLocalServer(final Path directory)
+    private static Path prepareLocalServer(final Path directory)
             throws IOException, NoSuchAlgorithmException {
         final Path pluginsDirectory = directory.resolve("plugins");
         Files.createDirectories(pluginsDirectory);
@@ -75,32 +75,26 @@ public final class PaperServerLifecycle {
         PaperServerFiles.copyPlugin(PaperServerSettings.requiredPath("paper.it.harness-jar"),
                 pluginsDirectory.resolve("BetonQuestServerTesting.jar"));
 
-        final PaperDownloadService.Artifact artifact = PaperDownloadService.download(directory);
+        final Path serverJar = PaperDownloadService.download(directory);
         PaperServerFiles.writeServerConfiguration(directory);
-        return artifact;
+        return serverJar;
     }
 
-    private static void runPaper(final Path directory, final Path pidFile, final PaperDownloadService.Artifact artifact)
+    private static void runPaper(final Path directory, final Path pidFile, final Path serverJar)
             throws IOException, InterruptedException {
         final Process process = new ProcessBuilder(PaperServerSettings.javaExecutable(), "-Xms512M", "-Xmx1G", "-jar",
-                artifact.jar().toString(), "--nogui", "--noconsole")
+                serverJar.toString(), "--nogui", "--noconsole")
                 .directory(directory.toFile())
                 .redirectErrorStream(true)
                 .redirectOutput(directory.resolve(PaperServerFiles.SERVER_LOG_FILE).toFile())
                 .start();
         Files.writeString(pidFile, Long.toString(process.pid()));
-        final PaperServerShutdown shutdown = new PaperServerShutdown();
         try {
             awaitReady(process, directory);
-            PaperServerFiles.recordControllerMessage(directory, "Paper " + artifact.minecraftVersion()
-                    + " build " + artifact.build() + " is ready");
             process.waitFor();
-        } catch (final IOException | InterruptedException exception) {
-            shutdown.stopPaperProcess(process.toHandle());
-            throw exception;
         } finally {
             if (process.isAlive()) {
-                shutdown.stopPaperProcess(process.toHandle());
+                PaperServerShutdown.stopProcess(process.toHandle());
             }
             Files.deleteIfExists(pidFile);
         }

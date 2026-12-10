@@ -1,14 +1,12 @@
 package org.betonquest.betonquest.server.testing;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.nio.file.StandardOpenOption;
 import java.util.Objects;
 import java.util.Properties;
 
@@ -38,11 +36,6 @@ public final class PaperServerFiles {
     public static final String CONTROLLER_ERROR_FILE = "controller.error";
 
     /**
-     * File containing non-sensitive local controller messages.
-     */
-    public static final String CONTROLLER_LOG_FILE = "controller.log";
-
-    /**
      * Paper server output redirected by the local process manager.
      */
     public static final String SERVER_LOG_FILE = "server.log";
@@ -59,7 +52,6 @@ public final class PaperServerFiles {
         server.setProperty("server-ip", InetAddress.getLoopbackAddress().getHostAddress());
         server.setProperty("server-port", Integer.toString(availablePort()));
         server.setProperty("online-mode", "false");
-        server.setProperty("enable-rcon", "false");
         server.setProperty("max-players", "1");
         server.setProperty("view-distance", "2");
         server.setProperty("simulation-distance", "2");
@@ -68,17 +60,6 @@ public final class PaperServerFiles {
         try (OutputStream output = Files.newOutputStream(directory.resolve("server.properties"))) {
             server.store(output, null);
         }
-    }
-
-    /**
-     * Reads a Java properties file.
-     */
-    public static Properties loadProperties(final Path file) throws IOException {
-        final Properties properties = new Properties();
-        try (InputStream input = Files.newInputStream(file)) {
-            properties.load(input);
-        }
-        return properties;
     }
 
     /**
@@ -95,7 +76,6 @@ public final class PaperServerFiles {
      * Deletes local configuration files after server shutdown.
      */
     public static void clearLocalConfiguration(final Path directory) throws IOException {
-        Files.deleteIfExists(directory.resolve("connection.properties"));
         Files.deleteIfExists(directory.resolve("server.properties"));
     }
 
@@ -105,15 +85,6 @@ public final class PaperServerFiles {
     public static void recordControllerFailure(final Path directory, final Throwable exception) throws IOException {
         final String message = exception.getClass().getName() + ": " + Objects.toString(exception.getMessage(), "");
         Files.writeString(directory.resolve(CONTROLLER_ERROR_FILE), message);
-        recordControllerMessage(directory, message);
-    }
-
-    /**
-     * Appends a non-sensitive message to the local lifecycle log.
-     */
-    public static void recordControllerMessage(final Path directory, final String message) throws IOException {
-        Files.writeString(directory.resolve(CONTROLLER_LOG_FILE), message + System.lineSeparator(),
-                StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
     /**
@@ -125,3 +96,4 @@ public final class PaperServerFiles {
         }
     }
 }
+

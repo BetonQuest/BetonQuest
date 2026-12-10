@@ -28,8 +28,7 @@ class PaperServerRunnerIT {
 
     @Test
     void paper_server_reports_all_expected_tests_as_successful() throws IOException, InterruptedException {
-        final Duration timeout = Duration.ofSeconds(Long.parseLong(
-                System.getProperty("paper.it.timeout-seconds", "180")));
+        final Duration timeout = PaperServerSettings.timeout();
         final String response = PaperServerController.awaitLocalResult(timeout);
         PaperServerController.awaitLocalShutdown(timeout);
         final int expectedTests = Integer.parseInt(System.getProperty("paper.it.expected-tests", "2"));

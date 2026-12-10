@@ -1,6 +1,6 @@
 name: BetonQuestServerTesting
 main: org.betonquest.betonquest.server.testing.ServerTestingPlugin
 version: 3.4.0
-api-version: '1.20'
+api-version: '1.18'
 depend:
   - BetonQuest
