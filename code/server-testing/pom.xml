@@ -96,7 +96,7 @@
       <id>Paper-IT</id>
       <properties>
         <paper.it.minecraft-version>1.18.2</paper.it.minecraft-version>
-        <paper.it.build></paper.it.build>
+        <paper.it.build>388</paper.it.build>
         <paper.it.expected-tests>2</paper.it.expected-tests>
         <paper.it.timeout-seconds>180</paper.it.timeout-seconds>
         <paper.it.server-directory>${project.build.directory}/paper-it-${paper.it.minecraft-version}

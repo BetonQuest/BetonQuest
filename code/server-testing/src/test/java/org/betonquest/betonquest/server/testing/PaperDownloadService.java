@@ -34,12 +34,17 @@ public final class PaperDownloadService {
     /**
      * User-Agent for Paper downloads-service requests.
      */
-    private static final String USER_AGENT = "BetonQuest-Paper-IT/1.0";
+    private static final String USER_AGENT = "BetonQuest-Paper-IT/1.0 (https://github.com/BetonQuest/BetonQuest)";
 
     /**
      * Paper release channel accepted by the integration test runner.
      */
     private static final String STABLE_CHANNEL = "STABLE";
+
+    /**
+     * Special Minecraft version value resolved to the newest stable Paper release.
+     */
+    private static final String NEWEST_VERSION = "newest";
 
     /**
      * Validates the configured Minecraft release string.
@@ -58,12 +63,17 @@ public final class PaperDownloadService {
      * Downloads the configured stable Paper build and verifies its SHA-256 checksum.
      */
     public static Path download(final Path directory) throws IOException, NoSuchAlgorithmException {
-        final String minecraftVersion = PaperServerSettings.property("paper.it.minecraft-version", "1.18.2");
-        if (!VERSION_PATTERN.matcher(minecraftVersion).matches()) {
-            throw new IllegalArgumentException("paper.it.minecraft-version is not a valid Minecraft version");
+        final String configuredVersion = PaperServerSettings.property("paper.it.minecraft-version", "1.18.2");
+        final JsonObject build;
+        if (NEWEST_VERSION.equals(configuredVersion)) {
+            build = latestStableBuild();
+        } else {
+            if (!VERSION_PATTERN.matcher(configuredVersion).matches()) {
+                throw new IllegalArgumentException("paper.it.minecraft-version is not a valid Minecraft version");
+            }
+            final String requestedBuild = PaperServerSettings.property("paper.it.build", "");
+            build = selectBuild(loadBuilds(configuredVersion), requestedBuild);
         }
-        final String requestedBuild = PaperServerSettings.property("paper.it.build", "");
-        final JsonObject build = selectBuild(loadBuilds(minecraftVersion), requestedBuild);
         final JsonObject download = build.getAsJsonObject("downloads").getAsJsonObject("server:default");
         final String fileName = download.get("name").getAsString();
         final URI downloadUri = URI.create(download.get("url").getAsString());
@@ -82,6 +92,25 @@ public final class PaperDownloadService {
             Files.deleteIfExists(temporaryJar);
         }
         return jar;
+    }
+
+    private static JsonObject latestStableBuild() throws IOException {
+        for (final String version : PaperProjectVersions.newestFirstVersions(PaperProjectVersions.loadProject())) {
+            final JsonArray builds = loadBuilds(version);
+            if (hasStableBuild(builds)) {
+                return selectBuild(builds, "");
+            }
+        }
+        throw new IOException("Paper has no stable build for any Minecraft version");
+    }
+
+    private static boolean hasStableBuild(final JsonArray builds) {
+        for (final JsonElement element : builds) {
+            if (STABLE_CHANNEL.equals(element.getAsJsonObject().get("channel").getAsString())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static JsonArray loadBuilds(final String minecraftVersion) throws IOException {
