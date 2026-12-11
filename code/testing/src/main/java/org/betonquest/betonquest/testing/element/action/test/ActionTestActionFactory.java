@@ -4,6 +4,7 @@ import org.betonquest.betonquest.api.QuestException;
 import org.betonquest.betonquest.api.identifier.ActionIdentifier;
 import org.betonquest.betonquest.api.identifier.ConditionIdentifier;
 import org.betonquest.betonquest.api.instruction.Argument;
+import org.betonquest.betonquest.api.instruction.FlagArgument;
 import org.betonquest.betonquest.api.instruction.Instruction;
 import org.betonquest.betonquest.api.logger.BetonQuestLoggerFactory;
 import org.betonquest.betonquest.api.quest.action.NullableActionAdapter;
@@ -20,6 +21,11 @@ import java.util.Optional;
  * Creates {@link ActionTestAction}s from instructions.
  */
 public class ActionTestActionFactory implements PlayerActionFactory, PlayerlessActionFactory {
+
+    /**
+     * The value of the independent flag if it set but no explicit value is defined.
+     */
+    public static final boolean DEFAULT_FLAGGED_TEST_INDEPENDENTLY = true;
 
     /**
      * The default failure message.
@@ -73,11 +79,12 @@ public class ActionTestActionFactory implements PlayerActionFactory, PlayerlessA
     private NullableActionAdapter parse(final Instruction instruction) throws QuestException {
         final Argument<ActionIdentifier> actionToTest = instruction.identifier(ActionIdentifier.class).get();
         final Argument<ConditionIdentifier> conditionToTest = instruction.identifier(ConditionIdentifier.class).get();
+        final FlagArgument<Boolean> testIndependently = instruction.bool().getFlag("independent", DEFAULT_FLAGGED_TEST_INDEPENDENTLY);
         final Optional<Argument<ActionIdentifier>> resetAction = instruction.identifier(ActionIdentifier.class).get("reset");
         final Argument<String> messageOnFailure = instruction.string().get("fail", DEFAULT_MESSAGE_ON_FAILURE);
         final Argument<String> messageOnSuccess = instruction.string().get("success", DEFAULT_MESSAGE_ON_SUCCESS);
         final ActionTestAction actionTest = new ActionTestAction(loggerFactory.create(ActionTestAction.class), instruction.getID(), actionManager,
-                conditionManager, actionToTest, conditionToTest, messageOnFailure, messageOnSuccess, resetAction.orElse(null));
+                conditionManager, actionToTest, conditionToTest, testIndependently, messageOnFailure, messageOnSuccess, resetAction.orElse(null));
         return new NullableActionAdapter(actionTest);
     }
 }
