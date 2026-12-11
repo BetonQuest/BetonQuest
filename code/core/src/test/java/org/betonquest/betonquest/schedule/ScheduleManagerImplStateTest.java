@@ -5,6 +5,8 @@ import org.betonquest.betonquest.api.common.function.QuestConsumer;
 import org.betonquest.betonquest.api.config.quest.QuestPackage;
 import org.betonquest.betonquest.api.config.quest.QuestPackageCache;
 import org.betonquest.betonquest.api.identifier.ScheduleIdentifier;
+import org.betonquest.betonquest.api.schedule.ScheduleRegistry;
+import org.betonquest.betonquest.api.service.schedule.GameTimeService;
 import org.bukkit.configuration.ConfigurationSection;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,10 +24,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Test that the LastExecutionCache is properly loading and saving to package cache file.
+ * Tests for schedule state and last execution persistence.
  */
 @ExtendWith(MockitoExtension.class)
-class LastExecutionCacheTest {
+class ScheduleManagerImplStateTest {
 
     /**
      * The current time used in the tests.
@@ -35,7 +37,7 @@ class LastExecutionCacheTest {
     /**
      * The cache to test.
      */
-    private LastExecutionCache lastExecutionCache;
+    private ScheduleManagerImpl scheduleManager;
 
     @Mock
     private QuestPackage questPackage;
@@ -49,9 +51,13 @@ class LastExecutionCacheTest {
     @Mock
     private ScheduleIdentifier scheduleID;
 
+    /* default */
+    ScheduleManagerImplStateTest() {
+    }
+
     @BeforeEach
     void setUp() {
-        lastExecutionCache = new LastExecutionCache();
+        scheduleManager = new ScheduleManagerImpl(mock(ScheduleRegistry.class), mock(ActionScheduling.class), mock(GameTimeService.class));
         lenient().when(scheduleID.getPackage()).thenReturn(questPackage);
         lenient().when(questPackage.getCache()).thenReturn(packageCache);
         lenient().when(questPackage.getQuestPath()).thenReturn("test-package");
@@ -64,7 +70,7 @@ class LastExecutionCacheTest {
         when(scheduleID.get()).thenReturn("testRawExecutionTime");
         when(packageCache.read("schedules")).thenReturn(Optional.of(section));
         when(section.getString("testRawExecutionTime")).thenReturn(expected);
-        assertEquals(Optional.of(expected), lastExecutionCache.getRawLastExecutionTime(scheduleID), "Cache should return cached time");
+        assertEquals(Optional.of(expected), scheduleManager.getRawLastExecutionTime(scheduleID), "Cache should return cached time");
     }
 
     @Test
@@ -74,19 +80,19 @@ class LastExecutionCacheTest {
         when(scheduleID.get()).thenReturn("testExecutionTime");
         when(packageCache.read("schedules")).thenReturn(Optional.of(section));
         when(section.getString("testExecutionTime")).thenReturn(expected);
-        assertEquals(Optional.of(Instant.parse(expected)), lastExecutionCache.getLastExecutionTime(scheduleID), "Cache should return cached time");
+        assertEquals(Optional.of(Instant.parse(expected)), scheduleManager.getLastExecutionTime(scheduleID), "Cache should return cached time");
     }
 
     @Test
     void raw_not_cached() {
         when(packageCache.read("schedules")).thenReturn(Optional.empty());
-        assertEquals(Optional.empty(), lastExecutionCache.getRawLastExecutionTime(scheduleID), "Cache should return empty optional");
+        assertEquals(Optional.empty(), scheduleManager.getRawLastExecutionTime(scheduleID), "Cache should return empty optional");
     }
 
     @Test
     void not_cached() {
         when(packageCache.read("schedules")).thenReturn(Optional.empty());
-        assertEquals(Optional.empty(), lastExecutionCache.getLastExecutionTime(scheduleID), "Cache should return empty optional");
+        assertEquals(Optional.empty(), scheduleManager.getLastExecutionTime(scheduleID), "Cache should return empty optional");
     }
 
     @Test
@@ -96,13 +102,13 @@ class LastExecutionCacheTest {
         when(scheduleID.get()).thenReturn("testIsContained");
         when(packageCache.read("schedules")).thenReturn(Optional.of(section));
         when(section.getString("testIsContained")).thenReturn(expected);
-        assertTrue(lastExecutionCache.isCached(scheduleID), "isCached() should return true");
+        assertTrue(scheduleManager.isCached(scheduleID), "isCached() should return true");
     }
 
     @Test
     void is_not_contained() {
         when(packageCache.read("schedules")).thenReturn(Optional.empty());
-        assertFalse(lastExecutionCache.isCached(scheduleID), "isCached() should return false");
+        assertFalse(scheduleManager.isCached(scheduleID), "isCached() should return false");
     }
 
     @Test
@@ -110,7 +116,7 @@ class LastExecutionCacheTest {
     void cache_raw() throws QuestException {
         final String expected = "2014-10-16T14:28:00Z";
         when(scheduleID.get()).thenReturn("testCacheRaw");
-        lastExecutionCache.cacheRawExecutionTime(scheduleID, expected);
+        scheduleManager.cacheRawExecutionTime(scheduleID, expected);
 
         final ArgumentCaptor<QuestConsumer<ConfigurationSection>> captor = ArgumentCaptor.forClass(QuestConsumer.class);
         verify(packageCache).write(eq("schedules"), captor.capture());
@@ -125,7 +131,7 @@ class LastExecutionCacheTest {
     void cache_instant() throws QuestException {
         final Instant toCache = Instant.parse("1970-01-01T00:00:00Z");
         when(scheduleID.get()).thenReturn("testCacheInstant");
-        lastExecutionCache.cacheExecutionTime(toCache, scheduleID);
+        scheduleManager.cacheExecutionTime(toCache, scheduleID);
 
         final ArgumentCaptor<QuestConsumer<ConfigurationSection>> captor = ArgumentCaptor.forClass(QuestConsumer.class);
         verify(packageCache).write(eq("schedules"), captor.capture());
@@ -151,7 +157,7 @@ class LastExecutionCacheTest {
         when(section.getString("testCacheStartup-newSchedule")).thenReturn(null);
         when(section.getString("testCacheStartup-cachedSchedule")).thenReturn(expected);
 
-        lastExecutionCache.cacheStartupTime(now, List.of(newSchedule, cachedSchedule));
+        scheduleManager.cacheStartupTime(now, List.of(newSchedule, cachedSchedule));
 
         final ArgumentCaptor<QuestConsumer<ConfigurationSection>> captor = ArgumentCaptor.forClass(QuestConsumer.class);
         verify(packageCache, times(1)).write(eq("schedules"), captor.capture());

@@ -4,7 +4,7 @@ import org.betonquest.betonquest.api.identifier.ScheduleIdentifier;
 import org.betonquest.betonquest.api.logger.BetonQuestLogger;
 import org.betonquest.betonquest.api.schedule.CatchupStrategy;
 import org.betonquest.betonquest.api.service.action.ActionManager;
-import org.betonquest.betonquest.schedule.LastExecutionCache;
+import org.betonquest.betonquest.api.service.schedule.ScheduleManager;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -67,7 +67,7 @@ class RealtimeDailySchedulerTest {
     @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     @Test
     void start_without_schedules() {
-        final LastExecutionCache cache = mock(LastExecutionCache.class);
+        final ScheduleManager cache = mock(ScheduleManager.class);
         final RealtimeDailyScheduler scheduler = spy(new RealtimeDailyScheduler(logger, actionManager, cache));
         scheduler.start(now);
 
@@ -83,7 +83,7 @@ class RealtimeDailySchedulerTest {
     @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     @Test
     void start_with_missed_schedules_strategy_one() {
-        final LastExecutionCache cache = mock(LastExecutionCache.class);
+        final ScheduleManager cache = mock(ScheduleManager.class);
         final Instant lastExecution = now.minus(2, ChronoUnit.DAYS).plusSeconds(60);
         final Instant nextMissedExecution = lastExecution.plus(1, ChronoUnit.DAYS);
         when(cache.getLastExecutionTime(SCHEDULE_ID)).thenReturn(Optional.of(lastExecution));
@@ -108,7 +108,7 @@ class RealtimeDailySchedulerTest {
     @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     @Test
     void start_with_missed_schedules_strategy_all() {
-        final LastExecutionCache cache = mock(LastExecutionCache.class);
+        final ScheduleManager cache = mock(ScheduleManager.class);
         final Instant lastExecution = now.minus(4, ChronoUnit.DAYS).plusSeconds(60);
         final Instant nextMissedExecution1 = lastExecution.plus(1, ChronoUnit.DAYS);
         final Instant nextMissedExecution2 = lastExecution.plus(2, ChronoUnit.DAYS);
@@ -137,7 +137,7 @@ class RealtimeDailySchedulerTest {
     @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     @Test
     void start_without_missed_schedules_strategy_all() {
-        final LastExecutionCache cache = mock(LastExecutionCache.class);
+        final ScheduleManager cache = mock(ScheduleManager.class);
         final Instant lastExecution = now.minus(1, ChronoUnit.DAYS).plus(1, ChronoUnit.HOURS);
         final Instant nextExecution = lastExecution.plus(1, ChronoUnit.DAYS);
         when(cache.getLastExecutionTime(SCHEDULE_ID)).thenReturn(Optional.of(lastExecution));
@@ -159,7 +159,7 @@ class RealtimeDailySchedulerTest {
     @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     @Test
     void start_with_irregular_last_execution() {
-        final LastExecutionCache cache = mock(LastExecutionCache.class);
+        final ScheduleManager cache = mock(ScheduleManager.class);
         final Instant firstStartup = now.minus(1, ChronoUnit.DAYS).minus(3, ChronoUnit.HOURS);
         final Instant missedExecution = now.minus(6, ChronoUnit.HOURS);
         when(cache.getLastExecutionTime(SCHEDULE_ID)).thenReturn(Optional.of(firstStartup));
@@ -184,7 +184,7 @@ class RealtimeDailySchedulerTest {
     @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     @Test
     void start_schedule() {
-        final LastExecutionCache cache = mock(LastExecutionCache.class);
+        final ScheduleManager cache = mock(ScheduleManager.class);
         final Instant nextExecution1 = now;
         final Instant nextExecution2 = nextExecution1.plus(1, ChronoUnit.DAYS);
         final Instant nextExecution3 = nextExecution1.plus(2, ChronoUnit.DAYS);

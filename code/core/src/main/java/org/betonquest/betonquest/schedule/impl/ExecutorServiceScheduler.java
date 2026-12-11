@@ -1,9 +1,9 @@
 package org.betonquest.betonquest.schedule.impl;
 
 import org.betonquest.betonquest.api.logger.BetonQuestLogger;
+import org.betonquest.betonquest.api.schedule.AbstractScheduler;
 import org.betonquest.betonquest.api.schedule.CatchupStrategy;
 import org.betonquest.betonquest.api.schedule.Schedule;
-import org.betonquest.betonquest.api.schedule.Scheduler;
 import org.betonquest.betonquest.api.service.action.ActionManager;
 import org.betonquest.betonquest.schedule.impl.realtime.daily.RealtimeDailyScheduler;
 import org.jetbrains.annotations.VisibleForTesting;
@@ -24,7 +24,7 @@ import java.util.function.Supplier;
  * @param <T> Type of time used by the scheduler
  */
 @SuppressWarnings("PMD.DoNotUseThreads")
-public abstract class ExecutorServiceScheduler<S extends Schedule, T> extends Scheduler<S, T> {
+public abstract class ExecutorServiceScheduler<S extends Schedule, T> extends AbstractScheduler<S, T> {
 
     /**
      * Maximum time that the scheduler will wait on shutdown/reload for currently executing schedules.

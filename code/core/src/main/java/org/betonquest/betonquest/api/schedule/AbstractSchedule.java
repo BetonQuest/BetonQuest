@@ -18,8 +18,7 @@ import java.util.List;
  * The actual scheduling logic should be defined by extending {@link Scheduler}
  * </p>
  */
-@SuppressWarnings("PMD.AbstractClassWithoutAbstractMethod")
-public abstract class Schedule {
+public abstract class AbstractSchedule implements Schedule {
 
     /**
      * Identifier of this schedule.
@@ -45,7 +44,7 @@ public abstract class Schedule {
      * @param actions    the actions to execute
      * @param catchup    the catchup strategy
      */
-    public Schedule(final ScheduleIdentifier scheduleID, final List<ActionIdentifier> actions, final CatchupStrategy catchup) {
+    public AbstractSchedule(final ScheduleIdentifier scheduleID, final List<ActionIdentifier> actions, final CatchupStrategy catchup) {
         this.scheduleID = scheduleID;
         this.actions = Collections.unmodifiableList(actions);
         this.catchup = catchup;
@@ -56,6 +55,7 @@ public abstract class Schedule {
      *
      * @return the id
      */
+    @Override
     public ScheduleIdentifier getId() {
         return scheduleID;
     }
@@ -65,6 +65,7 @@ public abstract class Schedule {
      *
      * @return unmodifiable list of actions
      */
+    @Override
     public List<ActionIdentifier> getActions() {
         return actions;
     }
@@ -75,6 +76,7 @@ public abstract class Schedule {
      *
      * @return the catchup strategy, {@link CatchupStrategy#NONE} by default
      */
+    @Override
     public CatchupStrategy getCatchup() {
         return catchup;
     }
