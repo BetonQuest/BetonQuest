@@ -1,0 +1,8 @@
+configVersion: ""
+updater:
+  enabled: false
+  automatic: false
+  ingame_notification: false
+mysql:
+  enabled: false
+  prefix: betonquest_
