@@ -14,6 +14,8 @@ import org.betonquest.betonquest.api.quest.action.PlayerlessActionFactory;
 import org.betonquest.betonquest.api.service.action.ActionManager;
 import org.betonquest.betonquest.api.service.condition.ConditionManager;
 
+import java.util.Optional;
+
 /**
  * Creates {@link ActionTestAction}s from instructions.
  */
@@ -27,7 +29,7 @@ public class ActionTestActionFactory implements PlayerActionFactory, PlayerlessA
     /**
      * The default success message.
      */
-    private static final String DEFAULT_MESSAGE_ON_SUCCESS = "Test ''{0}'' on action ''{1}'' changed condition ''{2}'' from ''{3}'' to ''{4}''.";
+    private static final String DEFAULT_MESSAGE_ON_SUCCESS = "Test ''{0}'' on action ''{1}'' successfully changed condition ''{2}'' from ''{3}'' to ''{4}''.";
 
     /**
      * The factory used to create a logger for tests.
@@ -71,10 +73,11 @@ public class ActionTestActionFactory implements PlayerActionFactory, PlayerlessA
     private NullableActionAdapter parse(final Instruction instruction) throws QuestException {
         final Argument<ActionIdentifier> actionToTest = instruction.identifier(ActionIdentifier.class).get();
         final Argument<ConditionIdentifier> conditionToTest = instruction.identifier(ConditionIdentifier.class).get();
+        final Optional<Argument<ActionIdentifier>> resetAction = instruction.identifier(ActionIdentifier.class).get("reset");
         final Argument<String> messageOnFailure = instruction.string().get("fail", DEFAULT_MESSAGE_ON_FAILURE);
         final Argument<String> messageOnSuccess = instruction.string().get("success", DEFAULT_MESSAGE_ON_SUCCESS);
         final ActionTestAction actionTest = new ActionTestAction(loggerFactory.create(ActionTestAction.class), instruction.getID(), actionManager,
-                conditionManager, actionToTest, conditionToTest, messageOnFailure, messageOnSuccess);
+                conditionManager, actionToTest, conditionToTest, messageOnFailure, messageOnSuccess, resetAction.orElse(null));
         return new NullableActionAdapter(actionTest);
     }
 }

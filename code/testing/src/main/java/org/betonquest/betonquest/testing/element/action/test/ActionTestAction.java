@@ -64,6 +64,12 @@ public class ActionTestAction implements NullableAction {
     private final Argument<String> messageOnSuccess;
 
     /**
+     * The optional action to execute after the test to restore the previous state.
+     */
+    @Nullable
+    private final Argument<ActionIdentifier> resetAction;
+
+    /**
      * Creates an action test.
      *
      * @param log              the logger to use for test results
@@ -74,11 +80,13 @@ public class ActionTestAction implements NullableAction {
      * @param conditionToTest  the condition used to verify the action's effect
      * @param messageOnFailure the message to log when the test fails
      * @param messageOnSuccess the message to log when the test succeeds
+     * @param resetAction      the optional action to execute after the test
      */
     public ActionTestAction(final BetonQuestLogger log, final Identifier testIdentifier, final ActionManager actionManager,
                             final ConditionManager conditionManager, final Argument<ActionIdentifier> actionToTest,
                             final Argument<ConditionIdentifier> conditionToTest,
-                            final Argument<String> messageOnFailure, final Argument<String> messageOnSuccess) {
+                            final Argument<String> messageOnFailure, final Argument<String> messageOnSuccess,
+                            @Nullable final Argument<ActionIdentifier> resetAction) {
         this.log = log;
         this.testIdentifier = testIdentifier;
         this.actionManager = actionManager;
@@ -87,6 +95,7 @@ public class ActionTestAction implements NullableAction {
         this.conditionToTest = conditionToTest;
         this.messageOnFailure = messageOnFailure;
         this.messageOnSuccess = messageOnSuccess;
+        this.resetAction = resetAction;
     }
 
     @Override
@@ -94,12 +103,18 @@ public class ActionTestAction implements NullableAction {
         final ActionIdentifier actionIdentifier = actionToTest.getValue(profile);
         final ConditionIdentifier conditionIdentifier = conditionToTest.getValue(profile);
         final boolean initialValue = conditionManager.test(profile, conditionIdentifier);
-        actionManager.run(profile, actionIdentifier);
-        final boolean finalValue = conditionManager.test(profile, conditionIdentifier);
-        if (initialValue != finalValue) {
-            log.info(MessageFormat.format(messageOnSuccess.getValue(profile), testIdentifier, actionIdentifier, conditionIdentifier, initialValue, finalValue));
-            return;
+        try {
+            actionManager.run(profile, actionIdentifier);
+            final boolean finalValue = conditionManager.test(profile, conditionIdentifier);
+            if (initialValue == finalValue) {
+                log.error(MessageFormat.format(messageOnFailure.getValue(profile), testIdentifier, actionIdentifier, conditionIdentifier, initialValue, finalValue));
+            } else {
+                log.info(MessageFormat.format(messageOnSuccess.getValue(profile), testIdentifier, actionIdentifier, conditionIdentifier, initialValue, finalValue));
+            }
+        } finally {
+            if (resetAction != null) {
+                actionManager.run(profile, resetAction.getValue(profile));
+            }
         }
-        log.error(MessageFormat.format(messageOnFailure.getValue(profile), testIdentifier, actionIdentifier, conditionIdentifier, initialValue, finalValue));
     }
 }
