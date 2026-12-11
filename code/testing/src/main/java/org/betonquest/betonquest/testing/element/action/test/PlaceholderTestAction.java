@@ -29,6 +29,7 @@ public class PlaceholderTestAction extends AbstractTestAction {
 
     /**
      * The expected placeholder value.
+     * A mismatch is considered a failed test.
      */
     private final Argument<String> expectedValue;
 
@@ -36,7 +37,7 @@ public class PlaceholderTestAction extends AbstractTestAction {
      * Creates a placeholder test.
      *
      * @param log                the logger to use for test results
-     * @param testIdentifier     the identifier of this test
+     * @param testIdentifier     the identifier of the test action itself for logging purposes
      * @param placeholderManager the manager used to resolve placeholders
      * @param placeholderToTest  the placeholder to resolve
      * @param expectedValue      the expected placeholder value

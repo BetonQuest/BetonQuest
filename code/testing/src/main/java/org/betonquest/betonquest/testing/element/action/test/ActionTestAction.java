@@ -49,7 +49,7 @@ public class ActionTestAction extends AbstractTestAction {
      * Creates an action test.
      *
      * @param log               the logger to use for test results
-     * @param testIdentifier    the identifier of this test
+     * @param testIdentifier    the identifier of the test action itself for logging purposes
      * @param actionManager     the manager used to execute actions
      * @param conditionManager  the manager used to evaluate conditions
      * @param actionToTest      the action to execute

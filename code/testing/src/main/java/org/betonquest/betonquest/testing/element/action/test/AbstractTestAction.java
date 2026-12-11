@@ -42,7 +42,7 @@ public abstract class AbstractTestAction implements NullableAction {
 
     /**
      * If this argument is true, the condition will be tested independently of the profile if there is one.
-     * <br> <br>
+     * <p>
      * Important to notice: this simultaneously narrows down the room for error.
      * While this is true, testing with a profile will ignore the profile.
      * However, if this is set to false, testing without a profile will automatically skip the test and log that failed
@@ -54,7 +54,7 @@ public abstract class AbstractTestAction implements NullableAction {
      * Creates a test action.
      *
      * @param log               the logger to use for test results
-     * @param testIdentifier    the identifier of this test
+     * @param testIdentifier    the identifier of the test action itself for logging purposes
      * @param testIndependently whether to test independently of the profile
      * @param testMessages      the messages to log when a test succeeds or fails
      */
