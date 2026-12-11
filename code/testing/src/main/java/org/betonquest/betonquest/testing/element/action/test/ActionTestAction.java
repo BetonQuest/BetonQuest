@@ -8,7 +8,6 @@ import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.instruction.FlagArgument;
 import org.betonquest.betonquest.api.logger.BetonQuestLogger;
 import org.betonquest.betonquest.api.profile.Profile;
-import org.betonquest.betonquest.api.quest.action.NullableAction;
 import org.betonquest.betonquest.api.service.action.ActionManager;
 import org.betonquest.betonquest.api.service.condition.ConditionManager;
 import org.jetbrains.annotations.Nullable;
@@ -18,29 +17,7 @@ import java.text.MessageFormat;
 /**
  * An action that tests whether another action changes a condition's value.
  */
-public class ActionTestAction implements NullableAction {
-
-    /**
-     * The message to log when a test is skipped due to a missing profile.
-     *
-     * @see #testIndependently
-     */
-    public static final String MESSAGE_TEST_SKIPPED = "Test ''{0}'' skipped due to profile missing.";
-
-    /**
-     * If the {@link #testIndependently} flag is not set, this is the default value.
-     */
-    public static final boolean DEFAULT_TEST_INDEPENDENTLY = false;
-
-    /**
-     * The logger to use for test results.
-     */
-    private final BetonQuestLogger log;
-
-    /**
-     * The identifier of this test.
-     */
-    private final Identifier testIdentifier;
+public class ActionTestAction extends AbstractTestAction {
 
     /**
      * The manager used to execute actions.
@@ -63,30 +40,6 @@ public class ActionTestAction implements NullableAction {
     private final Argument<ConditionIdentifier> conditionToTest;
 
     /**
-     * If this argument is true, the condition will be tested independently of the profile if there is one.
-     * <br> <br>
-     * Important to notice: this simultaneously narrows down the room for error.
-     * While this is true, testing with a profile will ignore the profile.
-     * However, if this is set to false, testing without a profile will automatically skip the test and log that failed
-     * attempt.
-     */
-    private final FlagArgument<Boolean> testIndependently;
-
-    /**
-     * The message to log when the test fails. Supports {@link MessageFormat} placeholders:
-     * <code>{0}</code> is the test identifier, <code>{1}</code> is the action identifier,
-     * <code>{2}</code> is the condition identifier, <code>{3}</code> is its initial value, and
-     * <code>{4}</code> is its final value.
-     */
-    private final Argument<String> messageOnFailure;
-
-    /**
-     * The message to log when the test succeeds. Supports {@link MessageFormat} placeholders with the same arguments as
-     * {@link #messageOnFailure}.
-     */
-    private final Argument<String> messageOnSuccess;
-
-    /**
      * The optional action to execute after the test to restore the previous state.
      */
     @Nullable
@@ -102,35 +55,24 @@ public class ActionTestAction implements NullableAction {
      * @param actionToTest      the action to execute
      * @param conditionToTest   the condition used to verify the action's effect
      * @param testIndependently whether to test independently of the profile
-     * @param messageOnFailure  the message to log when the test fails
-     * @param messageOnSuccess  the message to log when the test succeeds
+     * @param testMessages      the messages to log when the test succeeds or fails
      * @param resetAction       the optional action to execute after the test
      */
     public ActionTestAction(final BetonQuestLogger log, final Identifier testIdentifier, final ActionManager actionManager,
                             final ConditionManager conditionManager, final Argument<ActionIdentifier> actionToTest,
                             final Argument<ConditionIdentifier> conditionToTest, final FlagArgument<Boolean> testIndependently,
-                            final Argument<String> messageOnFailure, final Argument<String> messageOnSuccess,
+                            final TestMessages testMessages,
                             @Nullable final Argument<ActionIdentifier> resetAction) {
-        this.log = log;
-        this.testIdentifier = testIdentifier;
+        super(log, testIdentifier, testIndependently, testMessages);
         this.actionManager = actionManager;
         this.conditionManager = conditionManager;
         this.actionToTest = actionToTest;
         this.conditionToTest = conditionToTest;
-        this.testIndependently = testIndependently;
-        this.messageOnFailure = messageOnFailure;
-        this.messageOnSuccess = messageOnSuccess;
         this.resetAction = resetAction;
     }
 
     @Override
-    public void execute(@Nullable final Profile profile) throws QuestException {
-        final boolean independent = testIndependently.getValue(profile).orElse(DEFAULT_TEST_INDEPENDENTLY);
-        if (!independent && profile == null) {
-            log.error(MessageFormat.format(MESSAGE_TEST_SKIPPED, testIdentifier));
-            return;
-        }
-        final Profile profileToUse = independent ? null : profile;
+    protected void executeTest(@Nullable final Profile profileToUse) throws QuestException {
         final ActionIdentifier actionIdentifier = actionToTest.getValue(profileToUse);
         final ConditionIdentifier conditionIdentifier = conditionToTest.getValue(profileToUse);
         final boolean initialValue = conditionManager.test(profileToUse, conditionIdentifier);
@@ -138,9 +80,9 @@ public class ActionTestAction implements NullableAction {
             actionManager.run(profileToUse, actionIdentifier);
             final boolean finalValue = conditionManager.test(profileToUse, conditionIdentifier);
             if (initialValue == finalValue) {
-                log.error(MessageFormat.format(messageOnFailure.getValue(profileToUse), testIdentifier, actionIdentifier, conditionIdentifier, initialValue, finalValue));
+                log.error(MessageFormat.format(testMessages.messageOnFailure().getValue(profileToUse), testIdentifier, actionIdentifier, conditionIdentifier, initialValue, finalValue));
             } else {
-                log.info(MessageFormat.format(messageOnSuccess.getValue(profileToUse), testIdentifier, actionIdentifier, conditionIdentifier, initialValue, finalValue));
+                log.info(MessageFormat.format(testMessages.messageOnSuccess().getValue(profileToUse), testIdentifier, actionIdentifier, conditionIdentifier, initialValue, finalValue));
             }
         } finally {
             if (resetAction != null) {
