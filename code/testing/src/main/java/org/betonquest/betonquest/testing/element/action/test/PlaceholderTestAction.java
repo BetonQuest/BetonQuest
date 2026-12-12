@@ -42,12 +42,14 @@ public class PlaceholderTestAction extends AbstractTestAction {
      * @param placeholderToTest  the placeholder to resolve
      * @param expectedValue      the expected placeholder value
      * @param testIndependently  whether to test independently of the profile
+     * @param succeedSilently    whether to succeed silently
      * @param testMessages       the messages to log when the test succeeds or fails
      */
     public PlaceholderTestAction(final BetonQuestLogger log, final Identifier testIdentifier, final PlaceholderManager placeholderManager,
                                  final Argument<PlaceholderIdentifier> placeholderToTest, final Argument<String> expectedValue,
-                                 final FlagArgument<Boolean> testIndependently, final TestMessages testMessages) {
-        super(log, testIdentifier, testIndependently, testMessages);
+                                 final FlagArgument<Boolean> testIndependently, final FlagArgument<Boolean> succeedSilently,
+                                 final TestMessages testMessages) {
+        super(log, testIdentifier, testIndependently, succeedSilently, testMessages);
         this.placeholderManager = placeholderManager;
         this.placeholderToTest = placeholderToTest;
         this.expectedValue = expectedValue;
@@ -59,7 +61,9 @@ public class PlaceholderTestAction extends AbstractTestAction {
         final String expected = expectedValue.getValue(profileToUse);
         final String actual = placeholderManager.getValue(placeholderIdentifier.getPackage(), "%" + placeholderIdentifier.get() + "%", profileToUse);
         if (actual.equals(expected)) {
-            log.info(MessageFormat.format(testMessages.messageOnSuccess().getValue(profileToUse), testIdentifier, placeholderIdentifier));
+            if (!succeedSilently.getValue(profileToUse).orElse(false)) {
+                log.info(MessageFormat.format(testMessages.messageOnSuccess().getValue(profileToUse), testIdentifier, placeholderIdentifier));
+            }
             return;
         }
         log.error(MessageFormat.format(testMessages.messageOnFailure().getValue(profileToUse), testIdentifier, placeholderIdentifier, expected, actual));
