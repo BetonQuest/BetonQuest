@@ -8,6 +8,7 @@ import org.betonquest.betonquest.lib.integration.IntegrationTemplate;
 import org.betonquest.betonquest.testing.element.action.test.ActionTestActionFactory;
 import org.betonquest.betonquest.testing.element.action.test.ConditionTestActionFactory;
 import org.betonquest.betonquest.testing.element.action.test.PlaceholderTestActionFactory;
+import org.bukkit.plugin.Plugin;
 
 import java.io.IOException;
 
@@ -45,7 +46,8 @@ public class BundledTesting extends IntegrationTemplate {
 
     @Override
     public void postEnable(final BetonQuestApi api) {
-        // Empty
+        final Plugin plugin = api.bukkit().plugin();
+        plugin.getServer().getScheduler().runTaskLater(plugin, api.reloader()::reload, 1L);
     }
 
     @Override

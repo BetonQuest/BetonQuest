@@ -77,8 +77,11 @@ public abstract class AbstractTestAction implements NullableAction {
     @Override
     public final void execute(@Nullable final Profile profile) throws QuestException {
         final boolean independent = testIndependently.getValue(profile).orElse(DEFAULT_TEST_INDEPENDENTLY);
+        final boolean silent = succeedSilently.getValue(profile).orElse(false);
         if (!independent && profile == null) {
-            log.error(MessageFormat.format(MESSAGE_TEST_SKIPPED, testIdentifier));
+            if (!silent) {
+                log.error(MessageFormat.format(MESSAGE_TEST_SKIPPED, testIdentifier));
+            }
             return;
         }
         executeTest(independent ? null : profile);
