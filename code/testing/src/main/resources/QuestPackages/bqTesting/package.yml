@@ -1,0 +1,69 @@
+constants:
+  test_value: ready
+functions:
+  f_test: 'f(a,b,c) = a + b * c'
+  b_test: 'b(a,b) = a < b'
+items:
+  bq_testing_empty_helmet: 'simple air'
+  bq_testing_helmet: 'simple diamond_helmet "name:BQ Testing Helmet"'
+actions:
+  tests:
+    conditions:
+      test_numbercompare_less: 'test_condition c_test_numbercompare_less expected:true independent silent'
+      test_numbercompare_greater: 'test_condition c_test_numbercompare_greater expected:false independent silent'
+      test_logical_and: 'test_condition c_test_and expected:true independent silent'
+      test_logical_or: 'test_condition c_test_or expected:true independent silent'
+      test_function_condition: 'test_condition c_test_function expected:true independent silent'
+      test_eval_condition: 'test_condition c_test_eval expected:true independent silent'
+      test_globalpoint_missing: 'test_condition c_test_globalpoint_missing expected:false independent silent'
+      test_globalpoint_fallback: 'test_condition c_test_globalpoint_fallback expected:true independent silent'
+    placeholders:
+      test_function_placeholder: 'test_placeholder "\\%function.f_test.2.3.4\\%" "14.0" independent silent'
+      test_constant_placeholder: 'test_placeholder "\\%constant.test_value\\%" "ready" independent silent'
+      test_condition_placeholder: 'test_placeholder "\\%condition.c_test_numbercompare_less\\%" "true" independent silent'
+      test_globalpoint_placeholder: 'test_placeholder "\\%globalpoint.bq_testing_empty_points.amount\\%" "0" independent silent'
+      test_globaltag_placeholder: 'test_placeholder "\\%globaltag.bq_testing_empty_tag\\%" "false" independent silent'
+    actions:
+      test_globaltag_action: 'test_action helper.set_globaltag c_test_globaltag reset:helper.del_globaltag independent silent'
+      test_if_action: 'test_action helper.if_set_globaltag c_test_globaltag reset:helper.del_globaltag independent silent'
+      test_globalpoint_action: 'test_action helper.add_globalpoint c_test_globalpoint_action reset:helper.reset_globalpoint independent silent'
+    online:
+      conditions:
+        test_player_world: 'test_condition c_test_player_world expected:true silent'
+      placeholders:
+        test_location_world_placeholder: 'test_placeholder "\\%location.world\\%" "%location.world%" silent'
+      actions:
+        test_player_tag_action: 'test_action helper.add_player_tag c_test_player_tag reset:helper.del_player_tag silent'
+        test_player_point_action: 'test_action helper.set_player_point c_test_player_point reset:helper.reset_player_point silent'
+        test_equip_action: 'test_action helper.equip_test_helmet c_test_test_helmet reset:helper.unequip_test_helmet silent'
+  helper:
+    set_globaltag: 'globaltag add bq_testing_action'
+    del_globaltag: 'globaltag delete bq_testing_action'
+    if_set_globaltag: 'if c_test_numbercompare_less helper.set_globaltag else helper.del_globaltag'
+    add_globalpoint: 'globalpoint bq_testing_action_points 1 action:add'
+    reset_globalpoint: 'globalpoint bq_testing_action_points 0 action:set'
+    add_player_tag: 'tag add bq_testing_player_action'
+    del_player_tag: 'tag delete bq_testing_player_action'
+    set_player_point: 'point bq_testing_player_points 1 action:set'
+    reset_player_point: 'point bq_testing_player_points 0 action:set'
+    equip_test_helmet: 'equip bq_testing_helmet HEAD force drop'
+    unequip_test_helmet: 'take bq_testing_helmet invOrder:Armor'
+conditions:
+  c_test_numbercompare_less: 'numbercompare 1 < 2'
+  c_test_numbercompare_greater: 'numbercompare 2 > 3'
+  c_test_numbercompare_equal: 'numbercompare 2 = 2'
+  c_test_and: 'and c_test_numbercompare_less,c_test_numbercompare_equal'
+  c_test_or: 'or c_test_numbercompare_greater,c_test_numbercompare_equal'
+  c_test_function: 'function b_test 1,2'
+  c_test_eval: 'eval numbercompare 1 < 2'
+  c_test_globaltag: 'globaltag bq_testing_action'
+  c_test_globalpoint_missing: 'hasglobalpoint bq_testing_empty_points'
+  c_test_globalpoint_fallback: 'globalpoint bq_testing_empty_points 0 fallback:0 equal'
+  c_test_globalpoint_action: 'globalpoint bq_testing_action_points 1 equal'
+  c_test_player_world: 'world %location.world%'
+  c_test_player_tag: 'and c_test_player_has_tag,c_test_player_tag_placeholder'
+  c_test_player_has_tag: 'tag bq_testing_player_action'
+  c_test_player_tag_placeholder: 'variable %tag.bq_testing_player_action% true'
+  c_test_player_point: 'point bq_testing_player_points 1 equal'
+  c_test_head_empty: 'armor bq_testing_empty_helmet slots:head'
+  c_test_test_helmet: 'armor bq_testing_helmet slots:head'
