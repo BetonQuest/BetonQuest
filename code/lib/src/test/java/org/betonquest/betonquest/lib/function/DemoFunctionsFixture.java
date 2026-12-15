@@ -13,7 +13,6 @@ import org.betonquest.betonquest.lib.function.assignment.StringSourceAssignment;
 import org.betonquest.betonquest.lib.function.token.DefaultTokens;
 import org.betonquest.betonquest.lib.function.token.FunctionToken;
 import org.betonquest.betonquest.lib.function.token.FunctionTokenType;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.provider.Arguments;
 
 import java.util.ArrayList;
@@ -26,7 +25,7 @@ import java.util.stream.Stream;
 
 import static org.mockito.Mockito.*;
 
-@SuppressWarnings({"PMD.ShortMethodName", "PMD.AvoidFieldNameMatchingMethodName", "PMD.InstantiableUtilityClass",
+@SuppressWarnings({"PMD.ShortMethodName", "PMD.InstantiableUtilityClass",
         "PMD.AvoidLiteralsInIfCondition", "PMD.MutableStaticState", "PMD.CyclomaticComplexity", "PMD.CognitiveComplexity"})
 class DemoFunctionsFixture {
 
@@ -48,26 +47,25 @@ class DemoFunctionsFixture {
         }
     };
 
+    private static final Set<Arguments> VALID_FUNCTION_TOKENS = new HashSet<>();
+
+    private static final Set<Arguments> VALID_FUNCTION_INPUTS = new HashSet<>();
+
+    private static final Set<Arguments> INVALID_FUNCTION_INPUTS = new HashSet<>();
+
+    private static final Set<Arguments> VALID_FUNCTIONS = new HashSet<>();
+
     protected static FunctionProvider functionProvider;
 
-    private static Set<Arguments> validFunctionTokens;
-
-    private static Set<Arguments> validFunctionInputs;
-
-    private static Set<Arguments> invalidFunctionInputs;
-
-    private static Set<Arguments> validFunctions;
-
-    @BeforeAll
-    static void setupBeforeAll() throws QuestException {
-        validFunctionTokens = new HashSet<>();
-        validFunctionInputs = new HashSet<>();
-        invalidFunctionInputs = new HashSet<>();
-        validFunctions = new HashSet<>();
-        functionProvider = mock(FunctionProvider.class);
-        when(functionProvider.getSubRoutine(eq("max"))).thenReturn(MAX);
-        when(functionProvider.getFunction(eq("max"))).thenReturn(MAX);
-        generate();
+    static {
+        try {
+            functionProvider = mock(FunctionProvider.class);
+            when(functionProvider.getSubRoutine(eq("max"))).thenReturn(MAX);
+            when(functionProvider.getFunction(eq("max"))).thenReturn(MAX);
+            generate();
+        } catch (final QuestException e) {
+            throw new ExceptionInInitializerError(e);
+        }
     }
 
     private static FunctionToken fob() {
@@ -152,36 +150,36 @@ class DemoFunctionsFixture {
     }
 
     private static void valid(final String input, final List<FunctionToken> tokens, final Function<List<FunctionAssignment>, FunctionAssignment> function, final int arguments) {
-        validFunctionTokens.add(Arguments.of(input, tokens));
-        validFunctionInputs.add(Arguments.of(input));
+        VALID_FUNCTION_TOKENS.add(Arguments.of(input, tokens));
+        VALID_FUNCTION_INPUTS.add(Arguments.of(input));
         Stream.concat(generateAssignments(arguments).stream(), generateBooleanAssignments(arguments).stream())
-                .forEach(args -> validFunctions.add(Arguments.of(input, function, args)));
+                .forEach(args -> VALID_FUNCTIONS.add(Arguments.of(input, function, args)));
     }
 
     private static void valid(final String input, final List<FunctionToken> tokens) {
-        validFunctionTokens.add(Arguments.of(input, tokens));
-        validFunctionInputs.add(Arguments.of(input));
+        VALID_FUNCTION_TOKENS.add(Arguments.of(input, tokens));
+        VALID_FUNCTION_INPUTS.add(Arguments.of(input));
     }
 
     private static void invalidFunc(final String input, final List<FunctionToken> tokens) {
-        validFunctionTokens.add(Arguments.of(input, tokens));
-        invalidFunctionInputs.add(Arguments.of(input));
+        VALID_FUNCTION_TOKENS.add(Arguments.of(input, tokens));
+        INVALID_FUNCTION_INPUTS.add(Arguments.of(input));
     }
 
     protected static Stream<Arguments> validFunctionTokens() {
-        return validFunctionTokens.stream();
+        return VALID_FUNCTION_TOKENS.stream();
     }
 
     protected static Stream<Arguments> validFunctionInputs() {
-        return validFunctionInputs.stream();
+        return VALID_FUNCTION_INPUTS.stream();
     }
 
     protected static Stream<Arguments> invalidFunctionInputs() {
-        return invalidFunctionInputs.stream();
+        return INVALID_FUNCTION_INPUTS.stream();
     }
 
     protected static Stream<Arguments> validFunctions() {
-        return validFunctions.stream();
+        return VALID_FUNCTIONS.stream();
     }
 
     private static void generate() {
