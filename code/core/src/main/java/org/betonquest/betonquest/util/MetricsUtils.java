@@ -8,8 +8,8 @@ import org.betonquest.betonquest.api.service.instruction.Instructions;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -34,11 +34,11 @@ public final class MetricsUtils {
      */
     public static Map<String, Integer> typeCountMetrics(final Collection<? extends ReadableIdentifier> identifiers,
                                                         final Collection<String> validTypes, final Instructions instructionApi) {
-        final List<String> types = List.copyOf(validTypes);
-        return List.copyOf(identifiers).stream()
+        return identifiers.stream()
                 .map(identifier -> typeFromId(identifier, instructionApi))
-                .filter(types::contains)
-                .collect(Collectors.toConcurrentMap(Function.identity(), key -> 1, Integer::sum));
+                .filter(Objects::nonNull)
+                .filter(validTypes::contains)
+                .collect(Collectors.toMap(Function.identity(), key -> 1, Integer::sum));
     }
 
     @Nullable
