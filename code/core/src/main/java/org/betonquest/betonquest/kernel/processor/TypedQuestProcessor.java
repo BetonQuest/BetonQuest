@@ -18,6 +18,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -42,6 +43,11 @@ public abstract class TypedQuestProcessor<I extends ReadableIdentifier, T> exten
     protected final Instructions instructionApi;
 
     /**
+     * Cached type count metrics.
+     */
+    private Map<String, Integer> cachedTypeCountMetrics;
+
+    /**
      * Create a new QuestProcessor to store and execute type logic.
      *
      * @param log               the custom logger for this class
@@ -57,6 +63,7 @@ public abstract class TypedQuestProcessor<I extends ReadableIdentifier, T> exten
         super(log, identifierFactory, readable, internal);
         this.types = types;
         this.instructionApi = instructionApi;
+        this.cachedTypeCountMetrics = Collections.emptyMap();
     }
 
     @Override
@@ -67,8 +74,14 @@ public abstract class TypedQuestProcessor<I extends ReadableIdentifier, T> exten
     @Override
     public Set<Metric<?>> getMetrics() {
         final Set<Metric<?>> metrics = new HashSet<>(super.getMetrics());
-        metrics.add(Metric.numberMap(internal + "_type_count", () -> MetricsUtils.typeCountMetrics(values.keySet(), types.keySet(), instructionApi)));
+        metrics.add(Metric.numberMap(internal + "_type_count", () -> cachedTypeCountMetrics));
         return metrics;
+    }
+
+    @Override
+    public void reloadMetrics() {
+        super.reloadMetrics();
+        this.cachedTypeCountMetrics = MetricsUtils.typeCountMetrics(values.keySet(), types.keySet(), instructionApi);
     }
 
     @Override
