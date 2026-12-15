@@ -32,6 +32,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -80,6 +81,11 @@ public class ObjectiveProcessor extends QuestProcessor<ObjectiveIdentifier, Obje
     private final ObjectiveServiceProvider objectiveService;
 
     /**
+     * Cached type count metrics.
+     */
+    private Map<String, Integer> cachedTypeCountMetrics;
+
+    /**
      * Create a new Objective Processor to store Objectives and starts/stops/resumes them.
      *
      * @param log                        the custom logger for this class
@@ -102,7 +108,8 @@ public class ObjectiveProcessor extends QuestProcessor<ObjectiveIdentifier, Obje
         this.types = objectiveTypeRegistry;
         this.plugin = plugin;
         this.playerDataStorage = playerDataStorage;
-        autoOnceObjectiveIds = new HashSet<>();
+        this.autoOnceObjectiveIds = new HashSet<>();
+        this.cachedTypeCountMetrics = Collections.emptyMap();
     }
 
     /**
@@ -123,8 +130,14 @@ public class ObjectiveProcessor extends QuestProcessor<ObjectiveIdentifier, Obje
     @Override
     public Set<Metric<?>> getMetrics() {
         final Set<Metric<?>> metrics = new HashSet<>(super.getMetrics());
-        metrics.add(Metric.numberMap(internal + "_type_count", () -> MetricsUtils.typeCountMetrics(values.keySet(), types.keySet(), instructionApi)));
+        metrics.add(Metric.numberMap(internal + "_type_count", () -> cachedTypeCountMetrics));
         return metrics;
+    }
+
+    @Override
+    public void reloadMetrics() {
+        super.reloadMetrics();
+        this.cachedTypeCountMetrics = MetricsUtils.typeCountMetrics(values.keySet(), types.keySet(), instructionApi);
     }
 
     @Override
