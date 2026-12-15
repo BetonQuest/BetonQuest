@@ -139,7 +139,11 @@ public class MenuProcessor extends RPGMenuProcessor<MenuIdentifier, Menu> {
                                 "The slot '%s' must have an offset of at least 0, but was '%%s'".formatted(slot.getKey())).get();
                 items = parserFunction.apply(rawItems).identifier(MenuItemIdentifier.class).list().get();
             }
-            loadedSlots.add(new Slots(rpgMenu, slot.getKey(), items, offset));
+            try {
+                loadedSlots.add(new Slots(rpgMenu, slot.getKey(), items, offset));
+            } catch (final IllegalArgumentException e) {
+                throw new QuestException(e.getMessage(), e);
+            }
         }
         return loadedSlots;
     }
