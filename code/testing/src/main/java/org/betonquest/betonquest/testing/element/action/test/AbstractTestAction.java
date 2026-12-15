@@ -41,6 +41,11 @@ public abstract class AbstractTestAction implements NullableAction {
     protected final TestMessages testMessages;
 
     /**
+     * If this argument is true, the test will succeed silently.
+     */
+    protected final FlagArgument<Boolean> succeedSilently;
+
+    /**
      * If this argument is true, the condition will be tested independently of the profile if there is one.
      * <p>
      * Important to notice: this simultaneously narrows down the room for error.
@@ -56,21 +61,27 @@ public abstract class AbstractTestAction implements NullableAction {
      * @param log               the logger to use for test results
      * @param testIdentifier    the identifier of the test action itself for logging purposes
      * @param testIndependently whether to test independently of the profile
+     * @param succeedSilently   whether to succeed silently
      * @param testMessages      the messages to log when a test succeeds or fails
      */
     protected AbstractTestAction(final BetonQuestLogger log, final Identifier testIdentifier,
-                                 final FlagArgument<Boolean> testIndependently, final TestMessages testMessages) {
+                                 final FlagArgument<Boolean> testIndependently, final FlagArgument<Boolean> succeedSilently,
+                                 final TestMessages testMessages) {
         this.log = log;
         this.testIdentifier = testIdentifier;
         this.testIndependently = testIndependently;
+        this.succeedSilently = succeedSilently;
         this.testMessages = testMessages;
     }
 
     @Override
     public final void execute(@Nullable final Profile profile) throws QuestException {
         final boolean independent = testIndependently.getValue(profile).orElse(DEFAULT_TEST_INDEPENDENTLY);
+        final boolean silent = succeedSilently.getValue(profile).orElse(false);
         if (!independent && profile == null) {
-            log.error(MessageFormat.format(MESSAGE_TEST_SKIPPED, testIdentifier));
+            if (!silent) {
+                log.error(MessageFormat.format(MESSAGE_TEST_SKIPPED, testIdentifier));
+            }
             return;
         }
         executeTest(independent ? null : profile);

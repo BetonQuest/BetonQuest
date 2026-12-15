@@ -58,7 +58,8 @@ public class ActionTestActionFactory extends AbstractTestActionFactory {
         final Optional<Argument<ActionIdentifier>> resetAction = instruction.identifier(ActionIdentifier.class).get("reset");
         final TestArguments testArguments = parseTestArguments(instruction, DEFAULT_MESSAGE_ON_FAILURE, DEFAULT_MESSAGE_ON_SUCCESS);
         final ActionTestAction actionTest = new ActionTestAction(loggerFactory.create(ActionTestAction.class), instruction.getID(), actionManager,
-                conditionManager, actionToTest, conditionToTest, testArguments.testIndependently(), testArguments.testMessages(), resetAction.orElse(null));
+                conditionManager, actionToTest, conditionToTest, testArguments.testIndependently(), testArguments.succeedSilently(),
+                testArguments.testMessages(), resetAction.orElse(null));
         return new NullableActionAdapter(actionTest);
     }
 }

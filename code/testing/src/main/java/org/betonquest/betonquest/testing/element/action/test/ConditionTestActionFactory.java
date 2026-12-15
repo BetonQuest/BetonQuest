@@ -50,7 +50,7 @@ public class ConditionTestActionFactory extends AbstractTestActionFactory {
         final Argument<Boolean> expectedValue = instruction.bool().get("expected", DEFAULT_EXPECTED_VALUE);
         final TestArguments testArguments = parseTestArguments(instruction, DEFAULT_MESSAGE_ON_FAILURE, DEFAULT_MESSAGE_ON_SUCCESS);
         final ConditionTestAction testConditionAction = new ConditionTestAction(loggerFactory.create(ConditionTestAction.class), instruction.getID(), conditionManager,
-                conditionIdentifier, expectedValue, testArguments.testIndependently(), testArguments.testMessages());
+                conditionIdentifier, expectedValue, testArguments.testIndependently(), testArguments.succeedSilently(), testArguments.testMessages());
         return new NullableActionAdapter(testConditionAction);
     }
 }

@@ -22,6 +22,11 @@ public abstract class AbstractTestActionFactory implements PlayerActionFactory, 
     public static final boolean DEFAULT_FLAGGED_TEST_INDEPENDENTLY = true;
 
     /**
+     * The value of the succeedSilently flag if it is set but no explicit value is defined.
+     */
+    public static final boolean DEFAULT_FLAGGED_SUCCEED_SILENTLY = true;
+
+    /**
      * The logger factory to create loggers for test actions.
      */
     protected final BetonQuestLoggerFactory loggerFactory;
@@ -57,9 +62,10 @@ public abstract class AbstractTestActionFactory implements PlayerActionFactory, 
     protected final TestArguments parseTestArguments(final Instruction instruction, final String defaultMessageOnFailure,
                                                      final String defaultMessageOnSuccess) throws QuestException {
         final FlagArgument<Boolean> testIndependently = instruction.bool().getFlag("independent", DEFAULT_FLAGGED_TEST_INDEPENDENTLY);
+        final FlagArgument<Boolean> succeedSilently = instruction.bool().getFlag("silent", DEFAULT_FLAGGED_SUCCEED_SILENTLY);
         final Argument<String> messageOnFailure = instruction.string().get("fail", defaultMessageOnFailure);
         final Argument<String> messageOnSuccess = instruction.string().get("success", defaultMessageOnSuccess);
-        return new TestArguments(testIndependently, new TestMessages(messageOnFailure, messageOnSuccess));
+        return new TestArguments(testIndependently, succeedSilently, new TestMessages(messageOnFailure, messageOnSuccess));
     }
 
     /**
@@ -75,9 +81,11 @@ public abstract class AbstractTestActionFactory implements PlayerActionFactory, 
      * Common arguments for test actions.
      *
      * @param testIndependently whether to test independently of the profile
+     * @param succeedSilently   whether to succeed silently
      * @param testMessages      the messages to log when the test succeeds or fails
      */
-    protected record TestArguments(FlagArgument<Boolean> testIndependently, TestMessages testMessages) {
+    protected record TestArguments(FlagArgument<Boolean> testIndependently, FlagArgument<Boolean> succeedSilently,
+                                   TestMessages testMessages) {
 
     }
 }

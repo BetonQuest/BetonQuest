@@ -45,7 +45,8 @@ public class PlaceholderTestActionFactory extends AbstractTestActionFactory {
         final Argument<String> expectedValue = instruction.string().get();
         final TestArguments testArguments = parseTestArguments(instruction, DEFAULT_MESSAGE_ON_FAILURE, DEFAULT_MESSAGE_ON_SUCCESS);
         final PlaceholderTestAction placeholderTest = new PlaceholderTestAction(loggerFactory.create(PlaceholderTestAction.class), instruction.getID(),
-                placeholderManager, placeholderToTest, expectedValue, testArguments.testIndependently(), testArguments.testMessages());
+                placeholderManager, placeholderToTest, expectedValue, testArguments.testIndependently(),
+                testArguments.succeedSilently(), testArguments.testMessages());
         return new NullableActionAdapter(placeholderTest);
     }
 }

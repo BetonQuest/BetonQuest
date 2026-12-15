@@ -55,15 +55,16 @@ public class ActionTestAction extends AbstractTestAction {
      * @param actionToTest      the action to execute
      * @param conditionToTest   the condition used to verify the action's effect
      * @param testIndependently whether to test independently of the profile
+     * @param succeedSilently   whether to succeed silently
      * @param testMessages      the messages to log when the test succeeds or fails
      * @param resetAction       the optional action to execute after the test
      */
     public ActionTestAction(final BetonQuestLogger log, final Identifier testIdentifier, final ActionManager actionManager,
                             final ConditionManager conditionManager, final Argument<ActionIdentifier> actionToTest,
                             final Argument<ConditionIdentifier> conditionToTest, final FlagArgument<Boolean> testIndependently,
-                            final TestMessages testMessages,
+                            final FlagArgument<Boolean> succeedSilently, final TestMessages testMessages,
                             @Nullable final Argument<ActionIdentifier> resetAction) {
-        super(log, testIdentifier, testIndependently, testMessages);
+        super(log, testIdentifier, testIndependently, succeedSilently, testMessages);
         this.actionManager = actionManager;
         this.conditionManager = conditionManager;
         this.actionToTest = actionToTest;
@@ -81,7 +82,7 @@ public class ActionTestAction extends AbstractTestAction {
             final boolean finalValue = conditionManager.test(profileToUse, conditionIdentifier);
             if (initialValue == finalValue) {
                 log.error(MessageFormat.format(testMessages.messageOnFailure().getValue(profileToUse), testIdentifier, actionIdentifier, conditionIdentifier, initialValue, finalValue));
-            } else {
+            } else if (!succeedSilently.getValue(profileToUse).orElse(false)) {
                 log.info(MessageFormat.format(testMessages.messageOnSuccess().getValue(profileToUse), testIdentifier, actionIdentifier, conditionIdentifier, initialValue, finalValue));
             }
         } finally {

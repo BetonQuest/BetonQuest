@@ -42,12 +42,14 @@ public class ConditionTestAction extends AbstractTestAction {
      * @param conditionToValidate the condition to validate
      * @param expectedValue       the expected value of the condition
      * @param testIndependently   whether to test the condition independently of the profile
+     * @param succeedSilently     whether to succeed silently
      * @param testMessages        the messages to log when the test succeeds or fails
      */
     public ConditionTestAction(final BetonQuestLogger log, final Identifier testIdentifier, final ConditionManager conditionManager,
                                final Argument<ConditionIdentifier> conditionToValidate, final Argument<Boolean> expectedValue,
-                               final FlagArgument<Boolean> testIndependently, final TestMessages testMessages) {
-        super(log, testIdentifier, testIndependently, testMessages);
+                               final FlagArgument<Boolean> testIndependently, final FlagArgument<Boolean> succeedSilently,
+                               final TestMessages testMessages) {
+        super(log, testIdentifier, testIndependently, succeedSilently, testMessages);
         this.conditionManager = conditionManager;
         this.conditionToValidate = conditionToValidate;
         this.expectedValue = expectedValue;
@@ -59,8 +61,10 @@ public class ConditionTestAction extends AbstractTestAction {
         final boolean expected = expectedValue.getValue(profileToUse);
         final boolean actual = conditionManager.test(profileToUse, conditionIdentifier);
         if (actual == expected) {
-            final String successMessage = testMessages.messageOnSuccess().getValue(profileToUse);
-            log.info(MessageFormat.format(successMessage, testIdentifier, conditionIdentifier));
+            if (!succeedSilently.getValue(profileToUse).orElse(false)) {
+                final String successMessage = testMessages.messageOnSuccess().getValue(profileToUse);
+                log.info(MessageFormat.format(successMessage, testIdentifier, conditionIdentifier));
+            }
             return;
         }
         final String failureMessage = testMessages.messageOnFailure().getValue(profileToUse);
