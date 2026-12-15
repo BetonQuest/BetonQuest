@@ -9,6 +9,7 @@ import org.betonquest.betonquest.api.service.conversation.Conversations;
 import org.betonquest.betonquest.api.service.instruction.Instructions;
 import org.betonquest.betonquest.compatibility.Compatibility;
 import org.betonquest.betonquest.data.PlayerDataStorage;
+import org.betonquest.betonquest.faststats.FastStatsMetrics;
 import org.betonquest.betonquest.integration.IntegrationManager;
 import org.betonquest.betonquest.kernel.ProcessorDataLoader;
 import org.betonquest.betonquest.lib.dependency.component.AbstractCoreComponent;
@@ -36,7 +37,7 @@ public class PostEnableComponent extends AbstractCoreComponent {
         return Set.of(Plugin.class, BukkitScheduler.class, ConfigAccessor.class,
                 Compatibility.class, PlayerDataStorage.class, ProfileProvider.class, QuestPackageManager.class,
                 PlayerHider.class, RPGMenu.class, Conversations.class, Instructions.class,
-                ProcessorDataLoader.class, IntegrationManager.class, BetonQuestApiService.class);
+                ProcessorDataLoader.class, IntegrationManager.class, BetonQuestApiService.class, FastStatsMetrics.class);
     }
 
     @Override
@@ -55,6 +56,7 @@ public class PostEnableComponent extends AbstractCoreComponent {
         final ProcessorDataLoader processorDataLoader = getDependency(ProcessorDataLoader.class);
         final IntegrationManager integrationManager = getDependency(IntegrationManager.class);
         final BetonQuestApiService betonQuestApiService = getDependency(BetonQuestApiService.class);
+        final FastStatsMetrics fasts = getDependency(FastStatsMetrics.class);
 
         scheduler.scheduleSyncDelayedTask(plugin, () -> {
             integrationManager.postEnable(betonQuestApiService);
@@ -64,6 +66,7 @@ public class PostEnableComponent extends AbstractCoreComponent {
             dataStorage.initProfiles(profileProvider.getOnlineProfiles(), conversations);
             playerHider.load(packageManager, instructions);
             playerHider.start(scheduler, config);
+            fasts.reload();
         });
     }
 }
