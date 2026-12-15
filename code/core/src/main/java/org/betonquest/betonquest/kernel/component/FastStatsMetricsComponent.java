@@ -1,6 +1,8 @@
 package org.betonquest.betonquest.kernel.component;
 
 import org.betonquest.betonquest.api.dependency.DependencyProvider;
+import org.betonquest.betonquest.api.reload.ReloadPhase;
+import org.betonquest.betonquest.api.reload.Reloader;
 import org.betonquest.betonquest.api.version.Version;
 import org.betonquest.betonquest.compatibility.Compatibility;
 import org.betonquest.betonquest.faststats.FastStatsMetrics;
@@ -34,7 +36,7 @@ public class FastStatsMetricsComponent extends AbstractCoreComponent {
 
     @Override
     public Set<Class<?>> requires() {
-        return Set.of(JavaPlugin.class, Compatibility.class, PluginDescriptionFile.class);
+        return Set.of(JavaPlugin.class, Compatibility.class, PluginDescriptionFile.class, Reloader.class);
     }
 
     @Override
@@ -51,6 +53,7 @@ public class FastStatsMetricsComponent extends AbstractCoreComponent {
     protected void load(final DependencyProvider dependencyProvider) {
         final JavaPlugin plugin = getDependency(JavaPlugin.class);
         final PluginDescriptionFile descriptionFile = getDependency(PluginDescriptionFile.class);
+        final Reloader reloader = getDependency(Reloader.class);
 
         final Version version = BetonQuestVersion.parse(descriptionFile.getVersion());
         final Optional<String> typeElement = version.getNamedElement("type");
@@ -62,6 +65,8 @@ public class FastStatsMetricsComponent extends AbstractCoreComponent {
                 .collect(Collectors.toSet());
         final FastStatsMetrics fastStatsMetrics = new FastStatsMetrics(plugin, TOKEN, fastStatsMetricsProviders, fastStatsErrorTrackingEnabled);
         fastStatsMetrics.enable();
+
+        reloader.register(ReloadPhase.POST, fastStatsMetrics::reload);
 
         dependencyProvider.take(FastStatsMetrics.class, fastStatsMetrics);
     }

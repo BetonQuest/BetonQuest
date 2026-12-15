@@ -50,6 +50,11 @@ public abstract class QuestProcessor<I extends Identifier, T> implements FastSta
     protected final String internal;
 
     /**
+     * Cached value count for metrics.
+     */
+    private int cachedValueCount;
+
+    /**
      * Create a new QuestProcessor to store and execute {@link T} logic.
      *
      * @param log               the custom logger for this class
@@ -77,11 +82,17 @@ public abstract class QuestProcessor<I extends Identifier, T> implements FastSta
         };
         this.readable = readable;
         this.internal = internal;
+        this.cachedValueCount = 0;
     }
 
     @Override
     public Set<Metric<?>> getMetrics() {
-        return Set.of(Metric.number(internal + "_count", values::size));
+        return Set.of(Metric.number(internal + "_count", () -> cachedValueCount));
+    }
+
+    @Override
+    public void reloadMetrics() {
+        this.cachedValueCount = values.size();
     }
 
     /**

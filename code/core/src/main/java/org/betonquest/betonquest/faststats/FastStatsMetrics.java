@@ -1,8 +1,9 @@
 package org.betonquest.betonquest.faststats;
 
 import dev.faststats.ErrorTracker;
+import dev.faststats.FastStatsContext;
 import dev.faststats.Token;
-import dev.faststats.bukkit.BukkitContext;
+import dev.faststats.bukkit.FastStatsBukkit;
 import dev.faststats.data.Metric;
 import org.bukkit.plugin.Plugin;
 
@@ -21,7 +22,12 @@ public class FastStatsMetrics {
     /**
      * The context instance to send metrics and tracked errors to FastStats.
      */
-    private final BukkitContext context;
+    private final FastStatsContext context;
+
+    /**
+     * The metrics providers to use for metrics publication.
+     */
+    private final Set<FastStatsMetricsProvider> providers;
 
     /**
      * Create a new FastStatsMetrics instance using the given metrics providers and token.
@@ -33,27 +39,30 @@ public class FastStatsMetrics {
      */
     public FastStatsMetrics(final Plugin plugin, @Token final String token, final Set<FastStatsMetricsProvider> metricsProviders,
                             final boolean logErrors) {
+        this.providers = metricsProviders;
         this.errorTracker = ErrorTracker.contextAware();
         configureErrorTracker();
-        final BukkitContext.Factory context = new BukkitContext.Factory(plugin, token);
-        context.metrics(factory -> {
-            for (final FastStatsMetricsProvider provider : metricsProviders) {
+        final FastStatsContext.Builder builder = FastStatsBukkit.builder(plugin).token(token);
+        builder.metrics(factory -> {
+            for (final FastStatsMetricsProvider provider : providers) {
                 final Set<Metric<?>> providerMetrics = provider.getMetrics();
                 providerMetrics.forEach(factory::addMetric);
+                factory.onFlush(provider::metricsFlushed);
             }
-            factory.onFlush(() -> metricsProviders.forEach(FastStatsMetricsProvider::metricsFlushed));
             return factory.create();
         });
         if (logErrors) {
-            context.errorTrackerService(this.errorTracker);
+            builder.errorTrackerService(this.errorTracker);
         }
-        this.context = context.create();
+        this.context = builder.build();
     }
 
     private void configureErrorTracker() {
         errorTracker
                 .anonymize("^[\\w-.]+@([\\w-]+\\.)+[\\w-]{2,4}$", "[[E-MAIL]]")
-                .anonymize("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "[[UUID]]");
+                .anonymize("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "[[UUID]]")
+                .ignoreError(OutOfMemoryError.class)
+                .ignoreError(StackOverflowError.class);
     }
 
     /**
@@ -77,5 +86,12 @@ public class FastStatsMetrics {
      */
     public void disable() {
         this.context.shutdown();
+    }
+
+    /**
+     * Propagate the reload to all metrics providers.
+     */
+    public void reload() {
+        providers.forEach(FastStatsMetricsProvider::reloadMetrics);
     }
 }
