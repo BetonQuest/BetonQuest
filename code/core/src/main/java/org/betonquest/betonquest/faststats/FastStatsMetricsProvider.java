@@ -23,4 +23,11 @@ public interface FastStatsMetricsProvider {
     default void metricsFlushed() {
         // Empty
     }
+
+    /**
+     * Called when the metrics should be reloaded.
+     */
+    default void reloadMetrics() {
+        // Empty
+    }
 }
