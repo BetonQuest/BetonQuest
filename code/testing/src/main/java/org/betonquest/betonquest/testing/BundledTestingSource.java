@@ -14,7 +14,7 @@ public final class BundledTestingSource {
     /**
      * Path to the root folder of the test package.
      */
-    private static final String PACKAGE_ROOT = "QuestPackages/bqTesting";
+    private static final String PACKAGE_ROOT = "QuestPackages/testing";
 
     /**
      * Paths to the files inside the test package.
