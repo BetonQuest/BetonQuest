@@ -60,7 +60,9 @@ public class FastStatsMetrics {
     private void configureErrorTracker() {
         errorTracker
                 .anonymize("^[\\w-.]+@([\\w-]+\\.)+[\\w-]{2,4}$", "[[E-MAIL]]")
-                .anonymize("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "[[UUID]]");
+                .anonymize("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "[[UUID]]")
+                .ignoreError(OutOfMemoryError.class)
+                .ignoreError(StackOverflowError.class);
     }
 
     /**
