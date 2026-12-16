@@ -20,6 +20,9 @@ The basic idea is:
 
 
 ```yaml
+functions:
+  progress: 'f(current,total) = current / total'
+
 objectives:
   catchFish: "fish cod 1 actions:addGlobalPoint,addPersonalPoints,checkForCompletion persistent" #(1)!
   loginInitialization: "login actions:addCatchObjective,showGlobalCounterLoop auto-once conditions:active" #(2)!
@@ -44,7 +47,7 @@ actions:
   deleteTagActive: "globaltag delete active"
 
   showGlobalCounterLoop: "folder showGlobalCounter,showGlobalCounterLoop period:70 unit:ticks stay:70 conditions:active" #(8)!
-  showGlobalCounter: "notifyall &2Server Counter: &6%globalpoint.fish.amount% of 100 cod caught. io:bossbar progress:%math.calc:globalpoint.fish.amount/100%" #(9)!
+  showGlobalCounter: "notifyall &2Server Counter: &6%globalpoint.fish.amount% of 100 cod caught. io:bossbar progress:%function.progress.{%globalpoint.fish.amount%}.100%" #(9)!
 
   checkForCompletion: "runforall actions:participated,notifyOnCompleting,deleteTagActive,deletePersonalPoints,deleteGlobalPoints conditions:serverGoal" #(10)!
   participated: "folder rewardPlayer,notifyForReward delay:3 seconds conditions:participated" #(11)!

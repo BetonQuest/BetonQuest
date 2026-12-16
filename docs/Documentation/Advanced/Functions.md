@@ -1,5 +1,8 @@
 ---
 icon: material/function-variant
+tags:
+  - math
+  - calculation
 ---
 
 # Functions
@@ -324,6 +327,19 @@ They can also be nested:
 ```yaml 
 functions: 
   normalized_reward: 'f(value) = round(clamp(value, 0, 100))'
+```
+
+## Using functions in placeholders
+
+Functions are evaluated with the [`function` placeholder](../Reference/Placeholders-List.md#function).
+Arguments are separated by dots. Put arguments that contain dots in `{}`.
+To pass the value of another placeholder, put the placeholder with its `%` inside the `{}`.
+
+```yaml
+functions:
+  add_numbers: 'f(a,b) = a + b'
+actions:
+  notifySum: 'notify Sum: %function.add_numbers.{%point.reputation.amount%}.{1.5}%'
 ```
 
 ## Value Interpretation

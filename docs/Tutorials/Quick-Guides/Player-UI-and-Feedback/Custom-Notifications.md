@@ -20,6 +20,9 @@ The goal is:
 - Reusable categories keep notification actions short and consistent.
 
 ```yaml
+functions:
+  progress: 'f(current,total) = current / total'
+
 notifications:
   quest_info: #(1)!
     io: actionbar
@@ -52,7 +55,7 @@ actions:
 
   logGathered: "folder addProgress,notifyProgress,checkForCompletion" #(8)!
   addProgress: "point logs 1 action:add"
-  notifyProgress: "notify &a%point.logs.amount%&8/&25 &7oak logs gathered. category:quest_progress progress:%math.calc:point.logs.amount/5%" #(9)!
+  notifyProgress: "notify &a%point.logs.amount%&8/&25 &7oak logs gathered. category:quest_progress progress:%function.progress.{%point.logs.amount%}.5%" #(9)!
 
   checkForCompletion: "folder completeQuest conditions:enoughLogs"
   completeQuest: "folder removeObjective,rewardPlayer,notifyQuestComplete,cleanupProgress" #(10)!

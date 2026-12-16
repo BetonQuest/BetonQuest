@@ -16,9 +16,12 @@ The goal is:
 - Notifications show the current objective progress.
 - The journal displays the current task and remaining amount.
 - A menu item shows the same live progress.
-- Conditions and math placeholders turn quest state into readable text.
+- Conditions and function placeholders turn quest state into readable text.
 
 ```yaml
+functions:
+  percent: 'f(current,total) = round(current / total * 100, 0)'
+
 conversations:
   Forester:
     quester: "Forester"
@@ -63,7 +66,7 @@ menu_items:
       - "&7Progress: &a%point.logs.amount%&8/&25"
       - "&7Remaining: &e%point.logs.left:5%"
       - "&7Done: &e%condition.enoughLogs.papiMode%"
-      - "&7Progress: &a%math.calc:point.logs.amount/5*100~0% percent" #(6)!
+      - "&7Progress: &a%function.percent.{%point.logs.amount%}.5% percent" #(6)!
     click: "sendProgressReminder"
     close: false
 
@@ -106,7 +109,7 @@ items:
 3. Journal entries can include placeholders, so the same entry can show live quest values.
 4. The journal main page can combine placeholders and conditions to show a compact quest status.
 5. Menu titles support placeholders, so the menu can include player-specific text.
-6. Menu item lore supports placeholders too. The math placeholder calculates the progress percentage from the point amount.
+6. Menu item lore supports placeholders too. The function placeholder calculates the progress percentage from the point amount.
 7. The objective completes after each gathered log and then restarts because it is persistent.
 8. Every gathered log updates the point counter, sends feedback, refreshes the journal, and checks for completion.
 9. Notifications can use the same placeholders as conversations, journals, and menus.

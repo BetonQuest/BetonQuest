@@ -6,10 +6,9 @@ import org.betonquest.betonquest.api.config.quest.QuestPackageManager;
 import org.betonquest.betonquest.api.identifier.Identifier;
 import org.betonquest.betonquest.api.instruction.argument.ArgumentParsers;
 import org.betonquest.betonquest.api.service.placeholder.PlaceholderManager;
-import org.betonquest.betonquest.lib.instruction.tokenizer.Token;
 import org.betonquest.betonquest.lib.instruction.tokenizer.Tokenizer;
-
-import java.util.stream.Stream;
+import org.betonquest.betonquest.lib.instruction.tokenizer.quoting.QuotingTokenizer;
+import org.betonquest.betonquest.lib.instruction.tokenizer.quoting.QuotingTokenizerSettings;
 
 /**
  * The {@link PlaceholderInstruction}. Primary object for placeholder input parsing.
@@ -17,10 +16,9 @@ import java.util.stream.Stream;
 public class PlaceholderInstruction extends DefaultInstruction {
 
     /**
-     * Regular expression that can be used to split placeholders correctly.
+     * Tokenizer that splits placeholders on dots while respecting curly bracket quoting.
      */
-    private static final Tokenizer DOT_TOKENIZER = (instruction) -> Stream.of(instruction.split("\\."))
-            .map(elem -> new Token(null, elem)).toArray(Token[]::new);
+    private static final Tokenizer PLACEHOLDER_TOKENIZER = new QuotingTokenizer(QuotingTokenizerSettings.PLACEHOLDER);
 
     /**
      * Constructs a new {@link PlaceholderInstruction} with the given quest package, placeholder identifier, and instruction.
@@ -36,7 +34,7 @@ public class PlaceholderInstruction extends DefaultInstruction {
      */
     public PlaceholderInstruction(final PlaceholderManager placeholderManager, final QuestPackageManager packageManager, final QuestPackage pack,
                                   final Identifier identifier, final ArgumentParsers parsers, final String instruction) throws QuestException {
-        super(placeholderManager, packageManager, DOT_TOKENIZER, pack, identifier, parsers, cleanInstruction(instruction));
+        super(placeholderManager, packageManager, PLACEHOLDER_TOKENIZER, pack, identifier, parsers, cleanInstruction(instruction));
     }
 
     /**

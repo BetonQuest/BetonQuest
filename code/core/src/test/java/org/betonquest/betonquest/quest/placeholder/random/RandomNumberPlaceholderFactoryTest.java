@@ -8,9 +8,11 @@ import org.betonquest.betonquest.api.instruction.InstructionMock;
 import org.betonquest.betonquest.api.instruction.PlaceholderInstruction;
 import org.betonquest.betonquest.api.quest.placeholder.PlayerlessPlaceholder;
 import org.betonquest.betonquest.api.service.placeholder.PlaceholderManager;
+import org.betonquest.betonquest.lib.instruction.argument.DefaultArgument;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
@@ -40,6 +42,21 @@ class RandomNumberPlaceholderFactoryTest {
     }
 
     @Test
+    void inline_placeholders_are_resolved_for_both_boundaries() throws QuestException {
+        final PlaceholderManager placeholderManager = mock(PlaceholderManager.class);
+        when(placeholderManager.create(any(), eq("%point.reputation.amount%"))).thenReturn(new DefaultArgument<>("2.5"));
+        final PlayerlessPlaceholder placeholder = parse(placeholderManager,
+                "%randomnumber.{%point.reputation.amount%}.{%point.reputation.amount%}.decimal%");
+
+        assertEquals("2.5", placeholder.getValue(), "Inline placeholders must be resolved as boundaries.");
+    }
+
+    @Test
+    void unquoted_placeholder_path_is_rejected() {
+        assertThrows(QuestException.class, () -> parse("%randomnumber.0.{location.y}%"));
+    }
+
+    @Test
     void legacy_whole_number_syntax_is_rejected() {
         assertThrows(QuestException.class, () -> parse("%randomnumber.whole.0~10%"));
     }
@@ -50,10 +67,14 @@ class RandomNumberPlaceholderFactoryTest {
     }
 
     private PlayerlessPlaceholder parse(final String instruction) throws QuestException {
+        return parse(mock(PlaceholderManager.class), instruction);
+    }
+
+    private PlayerlessPlaceholder parse(final PlaceholderManager placeholderManager, final String instruction) throws QuestException {
         final QuestPackage pack = mock(QuestPackage.class);
         final InstructionMock parsers = new InstructionMock(pack, "placeholder");
         final PlaceholderInstruction placeholderInstruction = new PlaceholderInstruction(
-                mock(PlaceholderManager.class), mock(QuestPackageManager.class), pack, new NoID(pack), parsers.getParsers(), instruction);
+                placeholderManager, mock(QuestPackageManager.class), pack, new NoID(pack), parsers.getParsers(), instruction);
         return new RandomNumberPlaceholderFactory().parsePlayerless(placeholderInstruction);
     }
 }

@@ -236,16 +236,18 @@ A value must be a number greater than or equal to `0`. Zero acts the same as not
 If the offset is equal to or greater than the number of valid items, the slot(s) remain empty.
 
 #### Pagination Example
-By combining an offset with point placeholders or math calculations, you can implement multi-page menus (e.g., paginating quest lists, shops, or server warp lists).
+By combining an offset with point placeholders or [functions](../Functions.md), you can implement multi-page menus (e.g., paginating quest lists, shops, or server warp lists).
 
 ```YAML
+functions:
+  pageOffset: 'f(page) = page * 14'
 menus:
   questMenu:
     title: "Quest Log"
     height: 4
     slots:
       # Displays 14 items per page in a 2x7 rectangle (slots 10 to 25), skipping items from previous pages
-      10*25: "%math.calc:point.quest_page.amount*14% quest1,quest2,quest3,quest4,quest5,quest6,quest7,quest8,quest9,quest10,quest11,quest12,quest13,quest14,quest15,quest16" #(1)!
+      10*25: "%function.pageOffset.{%point.quest_page.amount%}% quest1,quest2,quest3,quest4,quest5,quest6,quest7,quest8,quest9,quest10,quest11,quest12,quest13,quest14,quest15,quest16" #(1)!
       # Previous & Next page navigation buttons
       27: "previousPage" #(2)!
       35: "nextPage" #(3)!

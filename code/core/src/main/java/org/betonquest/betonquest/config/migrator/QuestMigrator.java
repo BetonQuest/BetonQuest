@@ -24,12 +24,14 @@ import org.betonquest.betonquest.config.migrator.from2to3.FolderTimeUnit;
 import org.betonquest.betonquest.config.migrator.from2to3.HeadOwnerMigrator;
 import org.betonquest.betonquest.config.migrator.from2to3.LanguageRename;
 import org.betonquest.betonquest.config.migrator.from2to3.ListNamesRenameToPlural;
+import org.betonquest.betonquest.config.migrator.from2to3.MathToFunction;
 import org.betonquest.betonquest.config.migrator.from2to3.MoonPhaseRename;
 import org.betonquest.betonquest.config.migrator.from2to3.MoveMenuItems;
 import org.betonquest.betonquest.config.migrator.from2to3.NpcEventsRename;
 import org.betonquest.betonquest.config.migrator.from2to3.NpcRename;
 import org.betonquest.betonquest.config.migrator.from2to3.PackageSeparator;
 import org.betonquest.betonquest.config.migrator.from2to3.PickRandomPercentage;
+import org.betonquest.betonquest.config.migrator.from2to3.RandomNumberQuoting;
 import org.betonquest.betonquest.config.migrator.from2to3.RandomNumberReformat;
 import org.betonquest.betonquest.config.migrator.from2to3.RemoveLegacyPointModification;
 import org.betonquest.betonquest.config.migrator.from2to3.RemoveStringList;
@@ -144,6 +146,8 @@ public class QuestMigrator {
         migrations.put(questVersion("3.4.0", 3), new RunActionMigrator());
         migrations.put(questVersion("3.4.0", 4), new CheckConditionMigrator());
         migrations.put(questVersion("3.4.0", 5), new RandomNumberReformat());
+        migrations.put(questVersion("3.4.0", 6), new RandomNumberQuoting());
+        migrations.put(questVersion("3.4.0", 7), new MathToFunction());
         this.fallbackVersion = questVersion(pluginDescription.getVersion(), 0);
     }
 

@@ -61,6 +61,8 @@ This guide explains how to migrate from the latest BetonQuest 2.X version to Bet
 - [3.4.0-DEV-22 - Remove `run` action](#340-dev-22-remove-run-action) :sun:
 - [3.4.0-DEV-42 - Migrate `check` conditions](#340-dev-42-remove-check-conditions) :sun:
 - [3.4.0-DEV-43 - Migrate `randomnumber` placeholder](#340-dev-43-migrate-randomnumber-placeholder) :sun:
+- [3.4.0-DEV-51 - Quote `randomnumber` placeholder bounds](#340-dev-51-quote-randomnumber-placeholder-bounds) :sun:
+- [3.4.0-DEV-51 - Replace legacy math placeholder](#340-dev-51-replace-legacy-math-placeholder) :sun:
 
 ### 3.0.0-DEV-58 - Delete messages.yml :thunder_cloud_rain:
 
@@ -1297,6 +1299,61 @@ The `randomnumber` placeholder now uses dot-separated minimum and maximum argume
       whole: 'notify %randomnumber.0.10%'
       decimal: 'notify %randomnumber.{3.3}.112.decimal%'
       rounded: 'notify %randomnumber.{3.3}.112.decimal:2%'
+    ```
+
+    </div>
+
+### 3.4.0-DEV-51 - Quote `randomnumber` placeholder bounds :sun:
+
+Placeholders used as minimum or maximum bounds in the `randomnumber` placeholder must use the quoted placeholder syntax.
+
+??? info "Automated Migration"
+    *The migration is automated. You shouldn't have to do anything.*
+
+    -------------
+
+    Bounds wrapped in `{}` are automatically converted to inline placeholders using `{%...%}`.
+    Numeric bounds and bounds that already use this syntax are left unchanged.
+
+    <div class="grid" markdown>
+
+    ```YAML title="Old Syntax"
+    actions:
+      randomY: 'notify %randomnumber.0.{location.y}.decimal%'
+    ```
+
+    ```YAML title="New Syntax"
+    actions:
+      randomY: 'notify %randomnumber.0.{%location.y%}.decimal%'
+    ```
+
+    </div>
+
+### 3.4.0-DEV-51 - Replace legacy math placeholder :sun:
+
+The legacy `%math.calc:...%` placeholder has been removed and replaced by functions.
+
+??? info "Automated Migration"
+    *The migration is automated. You shouldn't have to do anything.*
+
+    -------------
+
+    Each supported math expression is converted to a generated `math_...` function, and its placeholder is replaced
+    by a `function` placeholder. Embedded placeholders become quoted function arguments. Expressions that cannot be
+    converted stop the migration with an error.
+
+    <div class="grid" markdown>
+
+    ```YAML title="Old Syntax"
+    actions:
+      showValue: 'notify %math.calc:100*(15-point.reputation.amount)%'
+    ```
+
+    ```YAML title="New Syntax"
+    functions:
+      math_1: 'f(a) = 100*(15-a)'
+    actions:
+      showValue: 'notify %function.math_1.{%point.reputation.amount%}%'
     ```
 
     </div>

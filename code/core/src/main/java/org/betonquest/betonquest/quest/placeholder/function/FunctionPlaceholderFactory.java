@@ -10,7 +10,6 @@ import org.betonquest.betonquest.api.quest.placeholder.PlayerPlaceholderFactory;
 import org.betonquest.betonquest.api.quest.placeholder.PlayerlessPlaceholder;
 import org.betonquest.betonquest.api.quest.placeholder.PlayerlessPlaceholderFactory;
 import org.betonquest.betonquest.api.service.function.Functions;
-import org.betonquest.betonquest.lib.instruction.argument.DefaultArgument;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,25 +47,8 @@ public class FunctionPlaceholderFactory implements PlayerlessPlaceholderFactory,
         final Argument<FunctionIdentifier> functionIdentifier = instruction.identifier(FunctionIdentifier.class).get();
         final List<Argument<String>> assignments = new ArrayList<>();
         while (instruction.hasNext()) {
-            assignments.add(readValue(instruction));
+            assignments.add(instruction.string().get());
         }
         return new NullablePlaceholderAdapter(new FunctionPlaceholder(functions, functionIdentifier, assignments));
-    }
-
-    private Argument<String> readValue(final Instruction instruction) throws QuestException {
-        final String start = instruction.nextElement();
-        if (!start.startsWith("{")) {
-            return new DefaultArgument<>(start);
-        }
-        final StringBuilder builder = new StringBuilder();
-        builder.append(start.substring(1)).append('.');
-        while (true) {
-            final String current = instruction.nextElement();
-            if (current.endsWith("}")) {
-                builder.append(current, 0, current.length() - 1);
-                return new DefaultArgument<>(builder.toString());
-            }
-            builder.append(current).append('.');
-        }
     }
 }

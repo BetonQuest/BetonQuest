@@ -202,7 +202,7 @@ escaping. For example, when you are in a double-quoted YAML string (`" "`).
           printShape: notify %eval.constant.red_\%OtherPackage\>constant.shape\%%
         ```
 
-    === "`math` placeholder"
+    === "`function` placeholder"
         Let's assume the same base: A package called `OtherPackage` in which there is just
         a simple constant `amount`.
         ```YAML
@@ -211,13 +211,16 @@ escaping. For example, when you are in a double-quoted YAML string (`" "`).
         ```
 
         Now, in this example, you want to work with this `amount` inside your first package in the 
-        [`math` placeholder](../Reference/Placeholders-List.md#math) and set its result as the `answer` globalpoint.
+        [`function` placeholder](../Reference/Placeholders-List.md#function) and set its result as the `answer` globalpoint.
         ```YAML
         constants:
           factor: 6
         
+        functions:
+          multiply: 'f(a,b) = a * b'
+        
         actions:
-          setAnswer: globalpoint answer %math.calc:{constant.factor}*{OtherPackage\>constant.amount}% action:set
+          setAnswer: globalpoint answer %function.multiply.{%constant.factor%}.{%OtherPackage\>constant.amount%}% action:set
         ```
 
 ### Disabling Packages

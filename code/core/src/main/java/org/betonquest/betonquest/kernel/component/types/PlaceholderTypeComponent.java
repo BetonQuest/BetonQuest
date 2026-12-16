@@ -9,7 +9,6 @@ import org.betonquest.betonquest.api.service.function.Functions;
 import org.betonquest.betonquest.api.service.instruction.Instructions;
 import org.betonquest.betonquest.api.service.npc.NpcManager;
 import org.betonquest.betonquest.api.service.objective.ObjectiveManager;
-import org.betonquest.betonquest.api.service.placeholder.PlaceholderManager;
 import org.betonquest.betonquest.data.PlayerDataStorage;
 import org.betonquest.betonquest.database.GlobalData;
 import org.betonquest.betonquest.kernel.registry.quest.PlaceholderTypeRegistry;
@@ -21,7 +20,6 @@ import org.betonquest.betonquest.quest.placeholder.function.FunctionPlaceholderF
 import org.betonquest.betonquest.quest.placeholder.item.ItemDurabilityPlaceholderFactory;
 import org.betonquest.betonquest.quest.placeholder.item.ItemPlaceholderFactory;
 import org.betonquest.betonquest.quest.placeholder.location.LocationPlaceholderFactory;
-import org.betonquest.betonquest.quest.placeholder.math.MathPlaceholderFactory;
 import org.betonquest.betonquest.quest.placeholder.name.PlayerNamePlaceholderFactory;
 import org.betonquest.betonquest.quest.placeholder.name.QuesterPlaceholderFactory;
 import org.betonquest.betonquest.quest.placeholder.npc.NpcPlaceholderFactory;
@@ -57,7 +55,7 @@ public class PlaceholderTypeComponent extends AbstractCoreComponent {
     public Set<Class<?>> requires() {
         return Set.of(Plugin.class, Localizations.class, GlobalData.class, PlayerDataStorage.class,
                 PlaceholderTypeRegistry.class, Conversations.class, ConditionManager.class,
-                ObjectiveManager.class, PlaceholderManager.class, NpcManager.class, Instructions.class,
+                ObjectiveManager.class, NpcManager.class, Instructions.class,
                 Functions.class, BetonQuestLoggerFactory.class);
     }
 
@@ -71,7 +69,6 @@ public class PlaceholderTypeComponent extends AbstractCoreComponent {
         final Conversations conversations = getDependency(Conversations.class);
         final ConditionManager conditionManager = getDependency(ConditionManager.class);
         final ObjectiveManager objectiveManager = getDependency(ObjectiveManager.class);
-        final PlaceholderManager placeholderManager = getDependency(PlaceholderManager.class);
         final NpcManager npcManager = getDependency(NpcManager.class);
         final Instructions instructions = getDependency(Instructions.class);
         final Functions functions = getDependency(Functions.class);
@@ -86,7 +83,6 @@ public class PlaceholderTypeComponent extends AbstractCoreComponent {
         placeholderTypes.registerCombined("item", new ItemPlaceholderFactory(dataStorage));
         placeholderTypes.register("itemdurability", new ItemDurabilityPlaceholderFactory());
         placeholderTypes.register("location", new LocationPlaceholderFactory());
-        placeholderTypes.registerCombined("math", new MathPlaceholderFactory(placeholderManager));
         placeholderTypes.registerCombined("npc", new NpcPlaceholderFactory(conversations, npcManager));
         placeholderTypes.register("objective", new ObjectivePropertyPlaceholderFactory(objectiveManager));
         placeholderTypes.register("point", new PointPlaceholderFactory(dataStorage));

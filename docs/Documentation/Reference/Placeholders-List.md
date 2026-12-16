@@ -81,7 +81,6 @@ __Description__: Evaluates a [function](../Advanced/Functions.md) and returns it
 This placeholder resolves a function by its identifier, evaluates it with the provided assignments, and returns the 
 result as a string.  
 Parameter values are provided in order of the function's definition. If the function has default values for parameters, they will be used if no assignment is provided.
-Parameter values that contain dots (.) need to be quoted with `{` and `}` around them.
 
 | Parameter                           | Type     | Explanation                                    |
 |-------------------------------------|----------|------------------------------------------------|
@@ -91,15 +90,9 @@ Parameter values that contain dots (.) need to be quoted with `{` and `}` around
 ```scss title="Examples"
 %function.test_positive.5%
 %function.add_numbers.{-1.1}.{1.1}%
+%function.add_numbers.{%point.reputation.amount%}.{%constant.bonus%}%
 %function.max.67.123.86.-33.44.11%
 ```
-
-!!! warning "Current Limitations"
-
-    To insert a placeholder value as a function parameter, you must use the `eval` placeholder.
-    Ensure that the value is properly quoted if the resolved value contains a dot.  
-    This limitations will be resolved in a future update when quoting support is implemented for placeholders.
-    
 
 ## `GlobalPoint`
 
@@ -202,44 +195,6 @@ the placeholder will resolve.
 %location.ulfLong.5% # -> 325.54268;121.32186;814.45824;myWorldName;12.0;6.0
 ```
 
-## `Math`
-
-__Context__: @snippet:placeholder-meta:independent@  
-__Syntax__: `math.calc:<calculation>`  
-__Description__: Represents the result of the specified mathematical operation.
-
-Performs a calculation based on other placeholders (for example point or objective placeholders)
-and resolves to the result of the specified calculation. The placeholder always starts with `math.calc:`, followed by the
-calculation which should be calculated. Supported operations are `+`, `-`, `*`, `/`, `^` and `%`. You can use `( )` and
-`[ ]` braces and also calculate absolute values with `| |`. But be careful, don't use absolute values in the command
-action as it splits the commands at every `|` and don't nest them without parenthesis (`|4*|3-5||` won't work, but
-`|4*(|3-5|)|` does). Additionally, you can use the round operator `~` to round everything left of it to the number of
-decimal digits given on the right. So `4+0.35~1` will produce `4.4` and `4.2~0` will produce `4`.
-
-To use placeholders in the calculation you have two options: First just write the placeholder, but  without `%` around them;
-In cases where this doesn't work, e.g. if the placeholder contains mathematical operators, you can surround it with curly
-braces `{ }`. Inside the curly braces you have to escape with `\`, so to have a `\` in your placeholder you need to write
-`\\`, to have a `}` inside your placeholder you need to write `\}`.
-
-When the calculation fails `0` will be returned and the reason logged.
-
-!!! Warning
-    The modulo operator needs to be escaped with a backslash `\` to prevent it from being interpreted as a placeholder delimiter.
-    If you don't want to escape the percentage and actually want to write a backslash you can use `\\%`.
-    Don't forget to escape the backslash itself with another backslash if you are inside a double-quoted string `"`.
-
-    When using a cross package reference, remember to escape the `>` of a nested placeholder too.
-    More on this in the [nested package paths](../Basics/Packages-&-Templates.md#nested-package-paths)
-    article.
-
-```scss title="Examples"
-%math.calc:100*(15-point.reputation.amount)%
-%math.calc:objective.kill_zombies.left/objective.kill_zombies.total*100~2%
-%math.calc:-{ph.myplugin_stragee+placeholder}%
-%math.calc:64\%32%
-%math.calc:3*OtherPackage\>globalpoint.factor.amount%
-```
-
 ## `Npc`
 
 __Context__: @snippet:placeholder-meta:independent@  
@@ -331,8 +286,7 @@ __Description__: Represents a random number in the specified range.
 
 Without `decimal`, the placeholder returns a whole number.
 Use `decimal` for an unrounded decimal, or `decimal:<places>` to round to that many decimal places (`decimal:0` returns
-a whole number). Enclose decimal number literals in `{}` because dots separate arguments. You can use `{}` instead of
-`%%` for placeholders. If the minimum is higher than the maximum, the minimum is returned.
+a whole number). If the minimum is higher than the maximum, the minimum is returned.
 
 | Parameter           | Type            | Explanation                                                         |
 |---------------------|-----------------|---------------------------------------------------------------------|
@@ -344,7 +298,7 @@ a whole number). Enclose decimal number literals in `{}` because dots separate a
 %randomnumber.0.10%
 %randomnumber.-70.70%
 %randomnumber.{3.3}.112.decimal:2%
-%randomnumber.0.{location.y}.decimal%
+%randomnumber.0.{%location.y%}.decimal%
 ```
 
 ## `Section`

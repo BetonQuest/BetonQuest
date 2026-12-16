@@ -24,6 +24,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `round` subroutine now accepts an optional `precision` parameter to control decimal places
 - exception messages and log messages to a unified, consistent format, so error messages in logs and script errors are easier to read
 - `randomnumber` placeholder syntax and automatic migration to the new format
+- placeholders now support quoting with `{}` and inline placeholders like `{%point.reputation.amount%}` in `function` and `randomnumber`; existing `randomnumber` placeholders are migrated automatically
 ### Deprecated
 ### Removed
 - `burning` condition was replaced with `state FIRE`
@@ -31,6 +32,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `sneak` condition was replaced with `state SNEAKING`
 - `run` action and replaced it with implicit actions; a migrator converts existing `run` actions to implicit subsections
 - `check` condition was replaced with implicit conditions; a migrator converts existing `check` conditions to implicit subsections
+- `math` placeholder was replaced with the `function` placeholder; a migrator converts existing `math.calc` placeholders to functions
 ### Fixed
 - `function` condition did not resolve identifiers properly
 ### Security
