@@ -7,7 +7,7 @@ import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.quest.condition.PlayerCondition;
 
-import java.util.Set;
+import java.util.Collection;
 
 /**
  * Checks if the player has done specified quest before.
@@ -38,7 +38,7 @@ public class QuestsCondition implements PlayerCondition {
     @Override
     public boolean check(final Profile profile) throws QuestException {
         final String questName = this.questName.getValue(profile);
-        final Set<Quest> completedQuests = quests.getQuester(profile.getProfileUUID()).getCompletedQuests();
+        final Collection<Quest> completedQuests = quests.getQuester(profile.getProfileUUID()).getCompletedQuests();
         for (final Quest quest : completedQuests) {
             if (quest.getName().replace(' ', '_').equalsIgnoreCase(questName)) {
                 return true;

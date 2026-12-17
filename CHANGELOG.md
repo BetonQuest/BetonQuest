@@ -26,6 +26,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `randomnumber` placeholder syntax and automatic migration to the new format
 - placeholders now support quoting with `{}` and inline placeholders like `{%point.reputation.amount%}` in `function` and `randomnumber`; existing `randomnumber` placeholders are migrated automatically
 - placeholder quoting to allow spaces inside quotes
+- the minimum required version of `Quests` by pikamug is now `5.3.0`
 ### Deprecated
 ### Removed
 - `burning` condition was replaced with `state FIRE`
