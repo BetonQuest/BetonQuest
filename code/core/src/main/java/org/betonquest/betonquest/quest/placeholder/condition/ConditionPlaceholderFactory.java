@@ -6,14 +6,17 @@ import org.betonquest.betonquest.api.identifier.ConditionIdentifier;
 import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.instruction.FlagArgument;
 import org.betonquest.betonquest.api.instruction.Instruction;
+import org.betonquest.betonquest.api.quest.placeholder.NullablePlaceholderAdapter;
 import org.betonquest.betonquest.api.quest.placeholder.PlayerPlaceholder;
 import org.betonquest.betonquest.api.quest.placeholder.PlayerPlaceholderFactory;
+import org.betonquest.betonquest.api.quest.placeholder.PlayerlessPlaceholder;
+import org.betonquest.betonquest.api.quest.placeholder.PlayerlessPlaceholderFactory;
 import org.betonquest.betonquest.api.service.condition.ConditionManager;
 
 /**
  * Factory to create {@link ConditionPlaceholder}s from {@link Instruction}s.
  */
-public class ConditionPlaceholderFactory implements PlayerPlaceholderFactory {
+public class ConditionPlaceholderFactory implements PlayerPlaceholderFactory, PlayerlessPlaceholderFactory {
 
     /**
      * The {@link Localizations} instance.
@@ -36,10 +39,19 @@ public class ConditionPlaceholderFactory implements PlayerPlaceholderFactory {
         this.localizations = localizations;
     }
 
-    @Override
-    public PlayerPlaceholder parsePlayer(final Instruction instruction) throws QuestException {
+    private NullablePlaceholderAdapter parse(final Instruction instruction) throws QuestException {
         final Argument<ConditionIdentifier> conditionId = instruction.identifier(ConditionIdentifier.class).get();
         final FlagArgument<Boolean> papiMode = instruction.bool().getFlag("papiMode", true);
-        return new ConditionPlaceholder(localizations, conditionId, conditionManager, papiMode);
+        return new NullablePlaceholderAdapter(new ConditionPlaceholder(localizations, conditionId, conditionManager, papiMode));
+    }
+
+    @Override
+    public PlayerPlaceholder parsePlayer(final Instruction instruction) throws QuestException {
+        return parse(instruction);
+    }
+
+    @Override
+    public PlayerlessPlaceholder parsePlayerless(final Instruction instruction) throws QuestException {
+        return parse(instruction);
     }
 }
