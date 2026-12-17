@@ -14,8 +14,10 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Queue;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Future;
@@ -65,7 +67,7 @@ public class BukkitSchedulerMock implements BukkitScheduler, Closeable {
      * List of all {@link Future} {@link BukkitTask}s that have been executed async with the
      * {@link ThreadPoolExecutor#execute(Runnable)} method.
      */
-    private final List<Future<?>> asyncTasks;
+    private final Queue<Future<?>> asyncTasks;
 
     /**
      * The current tick that should be executed.
@@ -84,7 +86,7 @@ public class BukkitSchedulerMock implements BukkitScheduler, Closeable {
         pool = new ThreadPoolExecutor(0, Integer.MAX_VALUE, 60L, TimeUnit.SECONDS, new SynchronousQueue<>());
         scheduledTasks = new TaskList();
         asyncExceptions = new LinkedList<>();
-        asyncTasks = new ArrayList<>();
+        asyncTasks = new ConcurrentLinkedQueue<>();
     }
 
     private static Runnable wrapTask(final ScheduledTaskMock task) {
