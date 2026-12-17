@@ -139,6 +139,23 @@ class PlaceholderInstructionTest {
                 "Instruction parts should retain spaces inside quotes");
     }
 
+    @Test
+    void identifiers_should_preserve_separators_inside_curly_quotes() throws QuestException {
+        final String rawInstruction = "%function.determineQuestStatus.{%condition.hasKillCreepersObjective%}.{<#ACCBFF>%objective.killCreepers.amount%/%objective.killCreepers.total% creepers}%";
+        final PlaceholderIdentifier identifier = parsePlaceholderIdentifier(rawInstruction);
+
+        assertEquals(rawInstruction.substring(1, rawInstruction.length() - 1), identifier.get(),
+                "Identifier should retain separators inside quotes");
+        assertEquals(questPackage, identifier.getPackage(), "Identifier should remain in the source package");
+    }
+
+    @Test
+    void identifiers_should_not_escape_already_escaped_separators_inside_curly_quotes() throws QuestException {
+        final PlaceholderIdentifier identifier = parsePlaceholderIdentifier("%function.{escaped\\>separator}%");
+
+        assertEquals("function.{escaped>separator}", identifier.get(), "Escaped separator should be restored once");
+    }
+
     @ParameterizedTest
     @MethodSource("invalidPlaceholdersWithSpaces")
     void identifiers_should_reject_spaces_outside_balanced_curly_quotes(final String rawInstruction) {
