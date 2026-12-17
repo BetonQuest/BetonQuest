@@ -21,11 +21,11 @@ public class LocationPlaceholderFactory implements PlayerPlaceholderFactory {
 
     @Override
     public PlayerPlaceholder parsePlayer(final Instruction instruction) throws QuestException {
-        final LocationFormationMode mode;
+        final Argument<LocationFormationMode> mode;
         if (instruction.hasNext()) {
-            mode = LocationFormationMode.getMode(instruction.nextElement());
+            mode = instruction.parse(LocationFormationMode::getMode).get();
         } else {
-            mode = LocationFormationMode.ULF_LONG;
+            mode = new DefaultArgument<>(LocationFormationMode.ULF_LONG);
         }
 
         final Argument<Number> decimalPlaces;
