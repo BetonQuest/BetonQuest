@@ -2,6 +2,7 @@ package org.betonquest.betonquest.quest.placeholder.objective;
 
 import org.betonquest.betonquest.api.QuestException;
 import org.betonquest.betonquest.api.identifier.ObjectiveIdentifier;
+import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.quest.objective.Objective;
 import org.betonquest.betonquest.api.quest.objective.service.ObjectiveService;
@@ -21,12 +22,12 @@ public class ObjectivePropertyPlaceholder implements PlayerPlaceholder {
     /**
      * The objective ID.
      */
-    private final ObjectiveIdentifier objectiveID;
+    private final Argument<ObjectiveIdentifier> objectiveID;
 
     /**
      * The property name.
      */
-    private final String propertyName;
+    private final Argument<String> propertyName;
 
     /**
      * Create a new objective property placeholder.
@@ -35,7 +36,8 @@ public class ObjectivePropertyPlaceholder implements PlayerPlaceholder {
      * @param objectiveID      The objective ID.
      * @param propertyName     The property name.
      */
-    public ObjectivePropertyPlaceholder(final ObjectiveManager objectiveManager, final ObjectiveIdentifier objectiveID, final String propertyName) {
+    public ObjectivePropertyPlaceholder(final ObjectiveManager objectiveManager, final Argument<ObjectiveIdentifier> objectiveID,
+                                        final Argument<String> propertyName) {
         this.objectiveManager = objectiveManager;
         this.objectiveID = objectiveID;
         this.propertyName = propertyName;
@@ -43,10 +45,10 @@ public class ObjectivePropertyPlaceholder implements PlayerPlaceholder {
 
     @Override
     public String getValue(final Profile profile) throws QuestException {
-        final Objective objective = objectiveManager.getObjective(objectiveID);
+        final Objective objective = objectiveManager.getObjective(objectiveID.getValue(profile));
         final ObjectiveService service = objective.getService();
         if (service.containsProfile(profile)) {
-            return service.getProperties().getProperty(propertyName, profile);
+            return service.getProperties().getProperty(propertyName.getValue(profile), profile);
         }
         return "";
     }
