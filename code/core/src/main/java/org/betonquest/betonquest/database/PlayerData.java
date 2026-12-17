@@ -175,6 +175,16 @@ public class PlayerData implements PersistentDataHolder {
         log.debug("Loading player data from database for %s...".formatted(profile));
         final Arguments args = new Arguments(profileID);
 
+        connector.querySQL(QueryType.SELECT_PLAYER, args, resultSet -> {
+            if (resultSet.next()) {
+                profileLanguage = resultSet.getString("language");
+                log.debug("Loaded player language '%s' for %s.".formatted(profileLanguage, profile));
+                loadActiveConversation(resultSet);
+                log.debug("Loaded active conversation for %s.".formatted(profile));
+            } else {
+                setupProfile();
+            }
+        }, "Could not load player data");
         connector.querySQL(QueryType.SELECT_OBJECTIVES, args, resultSet -> {
             while (resultSet.next()) {
                 objectives.put(resultSet.getString("objective"), resultSet.getString("instructions"));
@@ -205,16 +215,6 @@ public class PlayerData implements PersistentDataHolder {
             }
             log.debug("Loaded '%s' backpack items for %s.".formatted(backpack.size(), profile));
         }, "Could not load backpack");
-        connector.querySQL(QueryType.SELECT_PLAYER, args, resultSet -> {
-            if (resultSet.next()) {
-                profileLanguage = resultSet.getString("language");
-                log.debug("Loaded player language '%s' for %s.".formatted(profileLanguage, profile));
-                loadActiveConversation(resultSet);
-                log.debug("Loaded active conversation for %s.".formatted(profile));
-            } else {
-                setupProfile();
-            }
-        }, "Could not load player data");
 
         log.debug("Loading player data of %s completed.".formatted(profile));
     }
