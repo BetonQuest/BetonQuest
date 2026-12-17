@@ -63,6 +63,7 @@ This guide explains how to migrate from the latest BetonQuest 2.X version to Bet
 - [3.4.0-DEV-43 - Migrate `randomnumber` placeholder](#340-dev-43-migrate-randomnumber-placeholder) :sun:
 - [3.4.0-DEV-51 - Quote `randomnumber` placeholder bounds](#340-dev-51-quote-randomnumber-placeholder-bounds) :sun:
 - [3.4.0-DEV-51 - Replace legacy math placeholder](#340-dev-51-replace-legacy-math-placeholder) :sun:
+- [3.4.0-DEV-58 - Quote `constant` and `translate` placeholder paths](#340-dev-58-quote-constant-and-translate-placeholder-paths) :sun:
 
 ### 3.0.0-DEV-58 - Delete messages.yml :thunder_cloud_rain:
 
@@ -1354,6 +1355,35 @@ The legacy `%math.calc:...%` placeholder has been removed and replaced by functi
       math_1: 'f(a) = 100*(15-a)'
     actions:
       showValue: 'notify %function.math_1.{%point.reputation.amount%}%'
+    ```
+
+    </div>
+
+### 3.4.0-DEV-58 - Quote `constant` and `translate` placeholder paths :sun:
+
+The `constant` and `translate` placeholders now quote their entire path with `{}`. This keeps dots in a path together
+instead of interpreting them as separate placeholder arguments.
+
+??? info "Automated Migration"
+    *The migration is automated. You shouldn't have to do anything.*
+
+    -------------
+
+    Unquoted paths in `constant` and `translate` placeholders are automatically wrapped in `{}`. Paths that are
+    already quoted are left unchanged.
+
+    <div class="grid" markdown>
+
+    ```YAML title="Old Syntax"
+    actions:
+      showConstant: 'notify %constant.messages.greeting%'
+      showTranslation: 'notify %translate.messages.greeting%'
+    ```
+
+    ```YAML title="New Syntax"
+    actions:
+      showConstant: 'notify %constant.{messages.greeting}%'
+      showTranslation: 'notify %translate.{messages.greeting}%'
     ```
 
     </div>

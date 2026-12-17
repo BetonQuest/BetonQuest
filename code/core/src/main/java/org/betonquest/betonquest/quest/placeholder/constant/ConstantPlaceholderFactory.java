@@ -1,6 +1,7 @@
 package org.betonquest.betonquest.quest.placeholder.constant;
 
 import org.betonquest.betonquest.api.QuestException;
+import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.instruction.Instruction;
 import org.betonquest.betonquest.api.quest.placeholder.NullablePlaceholderAdapter;
 import org.betonquest.betonquest.api.quest.placeholder.PlayerPlaceholder;
@@ -35,14 +36,10 @@ public class ConstantPlaceholderFactory implements PlayerPlaceholderFactory, Pla
         if (section == null) {
             throw new QuestException("Section 'constants' does not exist in the QuestPackage");
         }
-        final String constantTarget = String.join(".", instruction.getValueParts());
-        if (section.isConfigurationSection(constantTarget)) {
-            throw new QuestException("Path '%s' is not a constant but a configuration section".formatted(constantTarget));
-        }
-        final String constant = section.getString(constantTarget);
-        if (constant == null) {
-            throw new QuestException("Constant '%s' does not exist in the 'constants' section".formatted(constantTarget));
-        }
-        return new NullablePlaceholderAdapter(new ConstantPlaceholder(instruction.chainForArgument(constant).string().get()));
+        final Argument<String> constant = instruction.string()
+                .invalidate(section::isConfigurationSection, "Path '%s' is not a constant but a configuration section")
+                .validate(section::contains, "Constant '%s' does not exist in the 'constants' section")
+                .map(section::getString).get();
+        return new NullablePlaceholderAdapter(new ConstantPlaceholder(constant));
     }
 }

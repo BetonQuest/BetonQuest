@@ -40,6 +40,9 @@ They are defined in the *constants* section like this:
 constants:
   village_location: 100;200;300;world
   village_name: Concrete
+  town:
+    village:
+      name: MyVillage
 ```
 
 To use a `constant` placeholder, you must use `%constant.constantName%`:
@@ -47,6 +50,7 @@ To use a `constant` placeholder, you must use `%constant.constantName%`:
 ```scss title="Examples"
 %constant.village_location%
 %constant.village_name%
+%constant.{town.village.name}%
 ```
 
 If you want to parse a placeholder from a different package,
@@ -415,12 +419,18 @@ constants:
   village_name:
     de-DE: Steindorf
     en-US: Stone Village
+  town:
+    village:
+      name:
+        de-DE: Dorf
+        en-US: Village
 ```
 
 To use a `translate` placeholder, you must use `%translate.translatableName%`:
 
 ```scss title="Examples"
 %translate.village_name%
+%translate.{town.village.name}%
 ```
 
 ## `Version`
