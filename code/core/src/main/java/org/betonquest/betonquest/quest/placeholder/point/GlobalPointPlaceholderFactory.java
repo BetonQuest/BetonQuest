@@ -2,6 +2,7 @@ package org.betonquest.betonquest.quest.placeholder.point;
 
 import org.apache.commons.lang3.tuple.Triple;
 import org.betonquest.betonquest.api.QuestException;
+import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.instruction.Instruction;
 import org.betonquest.betonquest.api.quest.placeholder.PlayerlessPlaceholder;
 import org.betonquest.betonquest.api.quest.placeholder.PlayerlessPlaceholderFactory;
@@ -23,7 +24,7 @@ public class GlobalPointPlaceholderFactory extends AbstractPointPlaceholderFacto
 
     @Override
     public PlayerlessPlaceholder parsePlayerless(final Instruction instruction) throws QuestException {
-        final Triple<String, Integer, PointCalculationType> values = parseInstruction(instruction);
+        final Triple<Argument<String>, Integer, PointCalculationType> values = parseInstruction(instruction);
         return new GlobalPointPlaceholder(dataHolder, values.getLeft(), values.getMiddle(), values.getRight());
     }
 }

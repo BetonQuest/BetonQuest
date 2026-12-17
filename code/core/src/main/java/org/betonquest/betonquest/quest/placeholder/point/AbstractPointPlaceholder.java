@@ -1,5 +1,7 @@
 package org.betonquest.betonquest.quest.placeholder.point;
 
+import org.betonquest.betonquest.api.instruction.Argument;
+
 /**
  * An abstract class for creating Point placeholders.
  *
@@ -16,7 +18,7 @@ public abstract class AbstractPointPlaceholder<T> {
     /**
      * The category of the point.
      */
-    protected final String category;
+    protected final Argument<String> category;
 
     /**
      * The number to calculate the point to.
@@ -36,7 +38,7 @@ public abstract class AbstractPointPlaceholder<T> {
      * @param amount   the number to calculate the point to
      * @param type     the type of how the points should be calculated
      */
-    public AbstractPointPlaceholder(final T data, final String category, final int amount, final PointCalculationType type) {
+    public AbstractPointPlaceholder(final T data, final Argument<String> category, final int amount, final PointCalculationType type) {
         this.data = data;
         this.category = category;
         this.amount = amount;
