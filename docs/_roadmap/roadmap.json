@@ -105,6 +105,14 @@
             "y": -50
           },
           "clip": false
+        },
+        "south-west": {
+          "asset": "frame",
+          "offset": {
+            "x": 40,
+            "y": -130
+          },
+          "clip": false
         }
       }
     },

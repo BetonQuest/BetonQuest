@@ -34,6 +34,41 @@ class PlaceholderInstructionTest {
     @Mock
     protected QuestPackage questPackage;
 
+    private static Stream<Arguments> quotedInstructions() {
+        return Stream.of(
+                Arguments.of("%section.conditions.{my.deeply.nested.section}.select:random%",
+                        List.of("section", "conditions", "my.deeply.nested.section", "select:random")),
+                Arguments.of("%function.{demo.functions.test}.{%point.reputation.amount%}.{-1.1}%",
+                        List.of("function", "demo.functions.test", "%point.reputation.amount%", "-1.1")),
+                Arguments.of("%randomnumber.{some value}%",
+                        List.of("randomnumber", "some value")),
+                Arguments.of("%randomnumber.{outer {inner value}}%",
+                        List.of("randomnumber", "outer inner value")),
+                Arguments.of("%randomnumber.0.{%constant.{nested.value}%}.decimal:2%",
+                        List.of("randomnumber", "0", "%constant.{nested.value}%", "decimal:2")),
+                Arguments.of("%eval.player.\\%objective.placeholderStore.displayType\\%%",
+                        List.of("eval", "player", "\\%objective", "placeholderStore", "displayType\\%")),
+                Arguments.of("%sync.player.\\%objective.placeholderStore.displayType\\%%",
+                        List.of("sync", "player", "\\%objective", "placeholderStore", "displayType\\%"))
+        );
+    }
+
+    private static Stream<Arguments> invalidPlaceholdersWithSpaces() {
+        return Stream.of(
+                Arguments.of("%random number%"),
+                Arguments.of("%random.{quoted value} outside%"),
+                Arguments.of("%random.{unclosed value%"),
+                Arguments.of("%random.{closed value}}%")
+        );
+    }
+
+    private static Stream<Arguments> placeholdersWithQuotedSpaces() {
+        return Stream.of(
+                Arguments.of("%randomnumber.{some value}%", List.of("randomnumber", "some value")),
+                Arguments.of("%randomnumber.{outer {inner value}}%", List.of("randomnumber", "outer inner value"))
+        );
+    }
+
     private PlaceholderInstruction createNoIDInstruction(final String instruction) throws QuestException {
         return new PlaceholderInstruction(mock(PlaceholderManager.class), mock(QuestPackageManager.class),
                 questPackage, new NoID(questPackage), mock(ArgumentParsers.class), instruction);
@@ -82,26 +117,33 @@ class PlaceholderInstructionTest {
         assertEquals("part2", instruction.nextElement(), "Should return the next part");
     }
 
-    private static Stream<Arguments> quotedInstructions() {
-        return Stream.of(
-                Arguments.of("%section.conditions.{my.deeply.nested.section}.select:random%",
-                        List.of("section", "conditions", "my.deeply.nested.section", "select:random")),
-                Arguments.of("%function.{demo.functions.test}.{%point.reputation.amount%}.{-1.1}%",
-                        List.of("function", "demo.functions.test", "%point.reputation.amount%", "-1.1")),
-                Arguments.of("%randomnumber.0.{%constant.{nested.value}%}.decimal:2%",
-                        List.of("randomnumber", "0", "%constant.{nested.value}%", "decimal:2")),
-                Arguments.of("%eval.player.\\%objective.placeholderStore.displayType\\%%",
-                        List.of("eval", "player", "\\%objective", "placeholderStore", "displayType\\%")),
-                Arguments.of("%sync.player.\\%objective.placeholderStore.displayType\\%%",
-                        List.of("sync", "player", "\\%objective", "placeholderStore", "displayType\\%"))
-        );
-    }
-
     @ParameterizedTest
     @MethodSource("quotedInstructions")
     void parts_should_respect_curly_bracket_quoting(final String rawInstruction, final List<String> expectedParts) throws QuestException {
         final PlaceholderInstruction instruction = createNoIDInstruction(rawInstruction);
         assertEquals(expectedParts, instruction.getParts(), "Parts should be split by dots outside of quotes");
+    }
+
+    private PlaceholderIdentifier parsePlaceholderIdentifier(final String input) throws QuestException {
+        return new PlaceholderIdentifierFactory(mock(QuestPackageManager.class)).parseIdentifier(questPackage, input);
+    }
+
+    @ParameterizedTest
+    @MethodSource("placeholdersWithQuotedSpaces")
+    void identifiers_should_allow_spaces_inside_balanced_curly_quotes(final String rawInstruction, final List<String> expectedParts) throws QuestException {
+        final PlaceholderIdentifier identifier = parsePlaceholderIdentifier(rawInstruction);
+
+        assertEquals(rawInstruction.substring(1, rawInstruction.length() - 1), identifier.get(),
+                "Identifier should retain its quoted content");
+        assertEquals(expectedParts, createNoIDInstruction(rawInstruction).getParts(),
+                "Instruction parts should retain spaces inside quotes");
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidPlaceholdersWithSpaces")
+    void identifiers_should_reject_spaces_outside_balanced_curly_quotes(final String rawInstruction) {
+        assertThrows(QuestException.class, () -> parsePlaceholderIdentifier(rawInstruction),
+                "Spaces outside balanced quotes should be rejected");
     }
 
     @Test

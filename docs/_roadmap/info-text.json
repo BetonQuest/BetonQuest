@@ -74,13 +74,6 @@
             "- Better database migration and maintenance",
             "- Required for multiple exciting features in the future"
           ]
-        },
-        "HIDDEN": {
-          "title": "Placeholder Escaping",
-          "features": [
-            "- Placeholders can be escaped to allow for currently disallowed characters",
-            "- A function placeholder can be used to get the value of a function"
-          ]
         }
       }
     },
@@ -117,28 +110,33 @@
           "features": [
             "- Element Polishing: actions, objectives, and conditions",
             "- New elements",
-            "- New particle system"
+            "- New particle system",
+            "- Placeholder escaping"
           ]
         },
         "north-west": {
-          "title": "Objectives!",
+          "title": "Say Goodbye",
           "features": [
-            "- Polish all existing objectives",
-            "- New: lectern"
+            "- Burning, fly and sneak condition replaced by state",
+            "- Run action replaced by implicit action section",
+            "- Check condition replaced by implicit condition section",
+            "- Math placeholder replaced by function placeholder"
           ]
         },
         "west": {
-          "title": "Conditions!",
+          "title": "New Stuff!",
           "features": [
-            "- Polish all existing conditions",
-            "- New: state"
+            "- New actions: particle, projectile, boostelytra",
+            "- New condition: state",
+            "- New objective: lectern"
           ]
         },
         "south-west": {
-          "title": "Actions!",
+          "title": "Placeholder Escaping",
           "features": [
-            "- Polish all existing actions",
-            "- New: particle, projectile, boostelytra"
+            "- Placeholders now supported their own quoting syntax",
+            "- A new function placeholder can be used to get the value of a function",
+            "- Placeholders may contain spaces in quotes now"
           ]
         },
         "east": {

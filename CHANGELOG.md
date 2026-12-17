@@ -25,6 +25,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - exception messages and log messages to a unified, consistent format, so error messages in logs and script errors are easier to read
 - `randomnumber` placeholder syntax and automatic migration to the new format
 - placeholders now support quoting with `{}` and inline placeholders like `{%point.reputation.amount%}` in `function` and `randomnumber`; existing `randomnumber` placeholders are migrated automatically
+- placeholder quoting to allow spaces inside quotes
 ### Deprecated
 ### Removed
 - `burning` condition was replaced with `state FIRE`
