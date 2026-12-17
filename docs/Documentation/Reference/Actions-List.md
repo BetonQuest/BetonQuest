@@ -842,7 +842,7 @@ In this example, english users would see `ABC` and german ones would see `DEF`.
     `actionName: notify Peter:Heya %player%!` :arrow_right: `actionName: notify Peter{++\++}:Heya %player%!`<br>
     `actionName: {=='==}notify Peter:Heya %player%!{=='==}` :arrow_right: `actionName: {=='==}notify Peter{++\++}:Heya %player%!{=='==}`<br>
     `actionName: {=="==}notify Peter:Heya %player%!{=="==}` :arrow_right: `actionName: {=="==}notify Peter{++\\++}:Heya %player%!{=="==}`<br>
-    `otherAction: notify You own %math.calc:5% fish!` :arrow_right: `otherAction: You own %math.calc{++\++}:5% fish!`<br>
+    `otherAction: notify You need %point.fish.left:5% fish!` :arrow_right: `otherAction: You need %point.fish.left{++\++}:5% fish!`<br>
     `newLine: {=="==}notify Some multiline \n message{=="==}` :arrow_right: `newLine: {=="==}notify Some multiline {++\++}\n message{=="==}`
 
 | Parameter                  | Syntax                | Default Value          | Explanation                                                                                                                      |

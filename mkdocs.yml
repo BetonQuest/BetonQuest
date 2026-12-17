@@ -75,6 +75,8 @@ nav:
               - 'Delayed Quest Steps': Tutorials/Features/Schedules/Delayed-Quest-Steps.md
               - 'Limited Time Events': Tutorials/Features/Schedules/Limited-Time-Events.md
       - 'Quick Guides':
+          - 'Scripting & Logic':
+              - 'Mathematics': Tutorials/Quick-Guides/Scripting-and-Logic/Mathematics.md
           - 'Quest Progress & State':
               - 'Displaying Progress': Tutorials/Quick-Guides/Quest-Progress-and-State/Displaying-Progress.md
               - 'Objectives in any Order': Tutorials/Quick-Guides/Quest-Progress-and-State/Objectives-in-any-order.md

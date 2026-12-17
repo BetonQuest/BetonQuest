@@ -53,6 +53,42 @@ For example, `%item.cod.amount%` means:
 You do not need to remember every placeholder. The [placeholders list](../../../Documentation/Reference/Placeholders-List.md)
 contains all available placeholders.
 
+### Placeholder arguments with dots
+
+Placeholder arguments are normally separated by dots. If an argument contains dots itself, wrap it in `{}` to keep it as
+one argument. This is useful for identifiers in nested sections:
+
+```scss
+%section.conditions.{my.deeply.nested.section}.select:random.limit:3%
+```
+
+Here, `{my.deeply.nested.section}` is one argument, even though it contains dots.
+
+You can also wrap another placeholder in `{}` to pass its resolved value as one argument. The inner placeholder does not
+need its `%` characters escaped:
+
+```scss
+%function.add_numbers.{%point.reputation.amount%}.{1.5}%
+```
+
+Here, the value of `%point.reputation.amount%` and the number `1.5` are each passed as one argument. This syntax also
+supports deeper nesting: a placeholder inside an argument can itself contain another quoted placeholder. The innermost
+placeholder is resolved first, and its result is passed to the next placeholder:
+
+```scss
+%function.add_numbers.{%function.add_numbers.{%point.reputation.amount%}.{1}%}.{2}%
+```
+
+This is easier to read than using `eval` to build a complete placeholder dynamically:
+
+```scss
+%eval.player.\%objective.placeholderStore.displayType\%%
+%player.{%objective.placeholderStore.displayType%}%
+```
+
+`eval` still helps when you need to construct and evaluate a whole placeholder dynamically. It requires escaping the
+inner `%` characters, as shown above.
+
 ## 2. Using simple placeholders in conversations
 
 You already used `%player%` in the previous tutorials. Let's add a few more placeholders to the blacksmith conversation.

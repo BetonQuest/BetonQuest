@@ -80,10 +80,12 @@ not be updated if the placeholder changes.
 Also, when the placeholder contains an invalid value for the given objective (e.g. a negative value) a default value of `1` is used.
 
 ```YAML title="Examples"
+functions:
+  siegeSize: 'f(reputation) = (100 - reputation) * 2'
 objectives:
-  killMonsters: 'mobkill ZOMBIE %math.calc:(100-{point.reputation.amount})*2% actions:endSiege'
-  breakObsidian: 'block OBSIDIAN %randomnumber.whole.-60~-40% actions:dailyReward'
-  eatSteak: 'consume steak amount:%randomnumber.whole.2~6% actions:health_boost'
+  killMonsters: 'mobkill ZOMBIE %function.siegeSize.{%point.reputation.amount%}% actions:endSiege'
+  breakObsidian: 'block OBSIDIAN %randomnumber.-60.-40% actions:dailyReward'
+  eatSteak: 'consume steak amount:%randomnumber.2.6% actions:health_boost'
 ```
 
 [Explore all Objectives](../Reference/Objectives-List.md){ .md-button }

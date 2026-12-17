@@ -10,8 +10,14 @@ import org.betonquest.betonquest.api.service.placeholder.PlaceholderManager;
 import org.betonquest.betonquest.id.placeholder.PlaceholderIdentifierFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -74,6 +80,34 @@ class PlaceholderInstructionTest {
         assertEquals("part1", instruction.nextElement(), "Should return the next part");
         assertTrue(instruction.hasNext(), "Should have more parts");
         assertEquals("part2", instruction.nextElement(), "Should return the next part");
+    }
+
+    private static Stream<Arguments> quotedInstructions() {
+        return Stream.of(
+                Arguments.of("%section.conditions.{my.deeply.nested.section}.select:random%",
+                        List.of("section", "conditions", "my.deeply.nested.section", "select:random")),
+                Arguments.of("%function.{demo.functions.test}.{%point.reputation.amount%}.{-1.1}%",
+                        List.of("function", "demo.functions.test", "%point.reputation.amount%", "-1.1")),
+                Arguments.of("%randomnumber.0.{%constant.{nested.value}%}.decimal:2%",
+                        List.of("randomnumber", "0", "%constant.{nested.value}%", "decimal:2")),
+                Arguments.of("%eval.player.\\%objective.placeholderStore.displayType\\%%",
+                        List.of("eval", "player", "\\%objective", "placeholderStore", "displayType\\%")),
+                Arguments.of("%sync.player.\\%objective.placeholderStore.displayType\\%%",
+                        List.of("sync", "player", "\\%objective", "placeholderStore", "displayType\\%"))
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("quotedInstructions")
+    void parts_should_respect_curly_bracket_quoting(final String rawInstruction, final List<String> expectedParts) throws QuestException {
+        final PlaceholderInstruction instruction = createNoIDInstruction(rawInstruction);
+        assertEquals(expectedParts, instruction.getParts(), "Parts should be split by dots outside of quotes");
+    }
+
+    @Test
+    void invalid_quoting_should_throw_exception() {
+        assertThrows(QuestException.class, () -> createNoIDInstruction("%randomnumber.0.{unclosed%"),
+                "Unbalanced quotes should not be tokenized");
     }
 
     @Test

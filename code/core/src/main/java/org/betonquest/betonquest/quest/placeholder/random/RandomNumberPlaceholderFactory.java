@@ -39,8 +39,8 @@ public class RandomNumberPlaceholderFactory implements PlayerPlaceholderFactory,
     }
 
     private NullablePlaceholderAdapter parseInstruction(final Instruction instruction) throws QuestException {
-        final Argument<Number> low = parseNewArgument(instruction.nextElement(), instruction);
-        final Argument<Number> high = parseNewArgument(instruction.nextElement(), instruction);
+        final Argument<Number> low = instruction.number().get();
+        final Argument<Number> high = instruction.number().get();
         final FlagArgument<Number> decimal = instruction.number().getFlag("decimal", -1);
         final FlagState decimalState = decimal.getState();
         final Number decimalValue = decimal.getValue(null).orElse(0);
@@ -53,42 +53,11 @@ public class RandomNumberPlaceholderFactory implements PlayerPlaceholderFactory,
         return new NullablePlaceholderAdapter(new RandomNumberPlaceholder(ThreadLocalRandom.current(), low, high, fractional, getFormat(decimalPlaces)));
     }
 
-    private Argument<Number> parseNewArgument(final String start, final Instruction instruction) throws QuestException {
-        if (start.startsWith("{")) {
-            return parseToArgument(start, instruction);
-        }
-        return instruction.chainForArgument(start).number().get();
-    }
-
     @Nullable
     private DecimalFormat getFormat(final int amount) {
         if (amount > 0) {
             return new DecimalFormat("#." + "#".repeat(amount), DecimalFormatSymbols.getInstance(Locale.ROOT));
         }
         return null;
-    }
-
-    private Argument<Number> parseToArgument(final String start, final Instruction instruction) throws QuestException {
-        final StringBuilder builder = new StringBuilder();
-        builder.append(start.substring(1)).append('.');
-        while (true) {
-            final String current = instruction.nextElement();
-            if (current.endsWith("}")) {
-                builder.append(current, 0, current.indexOf('}'));
-                final String argument = builder.toString();
-                final String argumentInstruction = isNumber(argument) ? argument : "%" + argument + "%";
-                return instruction.chainForArgument(argumentInstruction).number().get();
-            }
-            builder.append(current).append('.');
-        }
-    }
-
-    private boolean isNumber(final String value) {
-        try {
-            Double.parseDouble(value);
-            return true;
-        } catch (final NumberFormatException e) {
-            return false;
-        }
     }
 }

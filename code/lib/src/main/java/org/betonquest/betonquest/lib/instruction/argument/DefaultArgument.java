@@ -6,16 +6,17 @@ import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.instruction.ValueParser;
 import org.betonquest.betonquest.api.profile.Profile;
 import org.betonquest.betonquest.api.service.placeholder.PlaceholderManager;
+import org.betonquest.betonquest.lib.instruction.tokenizer.Token;
+import org.betonquest.betonquest.lib.instruction.tokenizer.TokenizerException;
+import org.betonquest.betonquest.lib.instruction.tokenizer.placeholder.PlaceholderExtractor;
+import org.betonquest.betonquest.lib.instruction.tokenizer.placeholder.PlaceholderExtractorSettings;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
-import java.util.regex.MatchResult;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 /**
  * Represent an argument that can be resolved to the given type.
@@ -23,12 +24,6 @@ import java.util.stream.Collectors;
  * @param <T> the type of the argument
  */
 public class DefaultArgument<T> implements Argument<T> {
-
-    /**
-     * The pattern to match placeholders in a string marked with percent signs.<br>
-     * The percentage can be escaped with a backslash, and the backslash can be escaped with another backslash.
-     */
-    private static final Pattern PLACEHOLDER_PATTERN = Pattern.compile("(?<!\\\\)(?:\\\\\\\\)*(%((?:[^%\\\\]|\\\\.)*?)%)(?<!\\\\)(?:\\\\\\\\)*");
 
     /**
      * Supplier of the argument value.
@@ -58,9 +53,11 @@ public class DefaultArgument<T> implements Argument<T> {
      */
     public DefaultArgument(final PlaceholderManager placeholderManager, @Nullable final QuestPackage pack, final String input,
                            final ValueParser<T> valueParser, final boolean earlyValidation, final boolean cache) throws QuestException {
-        final Map<String, Argument<String>> foundPlaceholders = getPlaceholders(placeholderManager, pack, input);
-        if (!foundPlaceholders.isEmpty()) {
-            value = profile -> valueParser.apply(replaceEscapedPercent(getString(input, foundPlaceholders, profile)));
+        final List<String> placeholders = findPlaceholders(input);
+        if (!placeholders.isEmpty()) {
+            final Token[] tokens = getDefaultTokens(input);
+            final Map<String, Argument<String>> foundPlaceholders = getPlaceholders(placeholderManager, pack, placeholders);
+            value = profile -> valueParser.apply(replaceEscapedPercent(getString(tokens, foundPlaceholders, profile)));
             return;
         }
         final String escapedInput = replaceEscapedPercent(input);
@@ -113,11 +110,38 @@ public class DefaultArgument<T> implements Argument<T> {
         this(placeholderManager, pack, input, valueParser, true, false);
     }
 
+    private List<String> findPlaceholders(final String input) {
+        final List<String> placeholders = new ArrayList<>();
+        final Token[] tokens;
+        try {
+            tokens = new PlaceholderExtractor(PlaceholderExtractorSettings.ONLY_PLACEHOLDERS).tokens(input);
+        } catch (final TokenizerException ignored) {
+            return placeholders;
+        }
+        for (final Token token : tokens) {
+            final String placeholder = token.value();
+            if (placeholder != null) {
+                placeholders.add(placeholder);
+            }
+        }
+        return placeholders;
+    }
+
+    private Token[] getDefaultTokens(final String input) throws QuestException {
+        try {
+            return new PlaceholderExtractor(PlaceholderExtractorSettings.DEFAULT).tokens(input);
+        } catch (final TokenizerException exception) {
+            throw new QuestException("Could not tokenize argument '%s': %s".formatted(input, exception.getMessage()), exception);
+        }
+    }
+
     private Map<String, Argument<String>> getPlaceholders(final PlaceholderManager placeholderManager, @Nullable final QuestPackage pack,
-                                                          final String input)
-            throws QuestException {
+                                                          final List<String> placeholders) throws QuestException {
         final Map<String, Argument<String>> foundPlaceholders = new HashMap<>();
-        for (final String placeholder : resolvePlaceholders(input)) {
+        for (final String placeholder : placeholders) {
+            if (foundPlaceholders.containsKey(placeholder)) {
+                continue;
+            }
             try {
                 final Argument<String> placeholderArgument = placeholderManager.create(pack, replaceEscapedPercent(placeholder));
                 foundPlaceholders.put(placeholder, placeholderArgument);
@@ -128,25 +152,21 @@ public class DefaultArgument<T> implements Argument<T> {
         return foundPlaceholders;
     }
 
-    private Set<String> resolvePlaceholders(final String input) {
-        return PLACEHOLDER_PATTERN.matcher(input).results()
-                .map(MatchResult::group)
-                .collect(Collectors.toSet());
-    }
-
-    private String getString(final String input, final Map<String, Argument<String>> foundPlaceholders,
+    private String getString(final Token[] tokens, final Map<String, Argument<String>> foundPlaceholders,
                              @Nullable final Profile profile) throws QuestException {
-        final Matcher matcher = PLACEHOLDER_PATTERN.matcher(input);
         final StringBuilder resolvedString = new StringBuilder();
-        while (matcher.find()) {
-            final String placeholder = matcher.group();
-            final Argument<String> resolved = foundPlaceholders.get(placeholder);
-            if (resolved == null) {
-                throw new QuestException("Could not resolve placeholder '%s'".formatted(placeholder));
+        for (final Token token : tokens) {
+            final String tokenValue = token.value();
+            if (tokenValue == null) {
+                continue;
             }
-            matcher.appendReplacement(resolvedString, Matcher.quoteReplacement(resolved.getValue(profile)));
+            final Argument<String> resolved = foundPlaceholders.get(tokenValue);
+            if (resolved == null) {
+                resolvedString.append(tokenValue);
+            } else {
+                resolvedString.append(resolved.getValue(profile));
+            }
         }
-        matcher.appendTail(resolvedString);
         return resolvedString.toString();
     }
 

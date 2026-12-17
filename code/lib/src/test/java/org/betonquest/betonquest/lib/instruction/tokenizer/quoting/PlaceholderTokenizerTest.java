@@ -63,6 +63,10 @@ class PlaceholderTokenizerTest {
                 Arguments.of("test.{a{b{c}d}e}", tokens(t("test"), children(t("a"), children(t("b"), t("c"), t("d")), t("e")))),
                 Arguments.of("test.with\\.dot", tokens(t("test"), t("with.dot"))),
                 Arguments.of("some.\\{in brackets\\}", tokens(t("some"), t("{in brackets}"))),
+                Arguments.of("eval.player.\\%objective.store.type\\%",
+                        tokens(t("eval"), t("player"), t("\\%objective"), t("store"), t("type\\%"))),
+                Arguments.of("randomnumber.{%location.y%}.{3.3}.decimal:2",
+                        tokens(t("randomnumber"), t("%location.y%"), t("3.3"), t("decimal:2"))),
                 Arguments.of("function.{demo.functions.test}.{%point.reputation.amount%}.{%eval.function.{%constant.myconstant%}%}",
                         tokens(t("function"), t("demo.functions.test"), t("%point.reputation.amount%"), t("%eval.function.{%constant.myconstant%}%")))
         );
