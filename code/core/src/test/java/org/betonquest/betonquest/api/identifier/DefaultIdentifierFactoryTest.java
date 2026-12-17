@@ -6,6 +6,7 @@ import org.betonquest.betonquest.api.config.quest.QuestPackageManager;
 import org.betonquest.betonquest.api.identifier.factory.DefaultIdentifierFactory;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -103,6 +104,16 @@ class DefaultIdentifierFactoryTest {
                     Arguments.of(manager, pack2, "-NonExisting>testAction",
                             "Test identifier '-NonExisting>testAction' could not be parsed: Relative path '-NonExisting' resolved to 'Test2-NonExisting', but this package does not exist")
             );
+        }
+
+        @Test
+        void rejects_spaces_by_default() {
+            final QuestPackageManager manager = mock(QuestPackageManager.class);
+
+            final QuestException questException = assertThrows(QuestException.class,
+                    () -> getFactory(manager).parseIdentifier(null, "test Action"));
+
+            assertEquals("Spaces are invalid for Test identifier 'test Action'", questException.getMessage(), "Expected specific exception message");
         }
 
         @ParameterizedTest

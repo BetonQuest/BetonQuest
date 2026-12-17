@@ -99,6 +99,16 @@ public abstract class DefaultIdentifierFactory<I extends Identifier> implements 
     }
 
     /**
+     * Checks whether the input contains spaces that are invalid for this identifier type.
+     *
+     * @param input the identifier input to check
+     * @return whether the input contains invalid spaces
+     */
+    protected boolean containsInvalidSpaces(final String input) {
+        return input.contains(" ");
+    }
+
+    /**
      * Directly parse an input string into a package and identifier.
      *
      * @param sourcePackage the package the identifier is in, or null if not specified
@@ -107,7 +117,7 @@ public abstract class DefaultIdentifierFactory<I extends Identifier> implements 
      * @throws QuestException if the input could not be parsed
      */
     protected Map.Entry<QuestPackage, String> parse(@Nullable final QuestPackage sourcePackage, final String input) throws QuestException {
-        if (input.contains(" ")) {
+        if (containsInvalidSpaces(input)) {
             throw new QuestException("Spaces are invalid for %s identifier '%s'".formatted(readableTypeName, input));
         }
         final RawIdentifier rawIdentifier = splitIdentifier(input);

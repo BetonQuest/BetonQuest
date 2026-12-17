@@ -152,5 +152,13 @@
       "x": 0,
       "y": 79
     }
+  },
+  "frame": {
+    "url": "https://de.minecraft.wiki/images/Rahmen.png",
+    "path": "_media/content/Roadmap/deco/frame.png",
+    "size": {
+      "height": 300,
+      "width": 300
+    }
   }
 }
