@@ -30,8 +30,7 @@ public interface Localizations {
      * @param message      name of the message to retrieve
      * @param replacements array of placeholders to replace
      * @return message with replaced placeholders in the profile's language or the default language or in English
-     * @throws IllegalArgumentException if the message could not be found in the configuration
-     * @throws QuestException           if the message could not be parsed
+     * @throws QuestException if the message could not be parsed or was not found in the configuration
      * @since 3.0.0
      */
     Component getMessage(@Nullable Profile profile, String message, VariableReplacement... replacements) throws QuestException;
