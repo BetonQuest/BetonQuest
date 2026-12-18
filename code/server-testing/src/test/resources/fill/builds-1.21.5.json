@@ -1,0 +1,15 @@
+[
+  {
+    "id": 3,
+    "channel": "ALPHA",
+    "downloads": {
+      "server:default": {
+        "name": "paper-1.21.5-3.jar",
+        "checksums": {
+          "sha256": "096ed7dd11593db1eb969068a39433c0707046cb83c8308374be29226d13fe79"
+        },
+        "url": "https://fill-data.papermc.io/v1/objects/paper-1.21.5-3.jar"
+      }
+    }
+  }
+]
