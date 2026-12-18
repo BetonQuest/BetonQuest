@@ -97,7 +97,7 @@ public interface QuestMigration {
      * Replaces placeholders with names that start with the given prefix in all values of the quest config.
      * <p>
      * The operation receives the complete placeholder, including its surrounding percent characters.
-     * The prefix is matched against the placeholder name without those characters.
+     * The prefix is matched against the placeholder name without those characters or an optional package prefix.
      *
      * @param config            the multi-configuration to modify
      * @param placeholderPrefix the prefix of placeholder names to replace
@@ -179,7 +179,7 @@ public interface QuestMigration {
                 continue;
             }
             replacement.append(value, previousEnd, start);
-            if (placeholder.length() > 1 && placeholder.substring(1, placeholder.length() - 1).startsWith(placeholderPrefix)) {
+            if (placeholder.length() > 1 && startsWithPlaceholderPrefix(placeholder, placeholderPrefix)) {
                 replacement.append(operation.apply(placeholder));
                 changed = true;
             } else {
@@ -188,6 +188,19 @@ public interface QuestMigration {
             previousEnd = start + placeholder.length();
         }
         return changed ? replacement.append(value.substring(previousEnd)).toString() : value;
+    }
+
+    private boolean startsWithPlaceholderPrefix(final String placeholder, final String placeholderPrefix) {
+        int nameStart = 1;
+        for (int index = 1; index < placeholder.length() - 1; index++) {
+            if (placeholder.charAt(index) == '\\') {
+                index++;
+            } else if (placeholder.charAt(index) == '>') {
+                nameStart = index + 1;
+                break;
+            }
+        }
+        return placeholder.startsWith(placeholderPrefix, nameStart);
     }
 
     /**

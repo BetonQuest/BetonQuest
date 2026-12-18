@@ -57,7 +57,8 @@ public class MathToFunction implements QuestMigration {
         final Map<String, String> definitions = new LinkedHashMap<>();
         final List<String> errors = new ArrayList<>();
         replacePlaceholders(config, MATH_PREFIX, placeholder -> {
-            final String mathPlaceholder = placeholder.substring(1, placeholder.length() - 1);
+            final String content = placeholder.substring(1, placeholder.length() - 1);
+            final String mathPlaceholder = content.substring(getTypeStart(content));
             if (!isMathPlaceholder(mathPlaceholder)) {
                 return placeholder;
             }
@@ -104,12 +105,25 @@ public class MathToFunction implements QuestMigration {
     }
 
     private boolean isMathPlaceholder(final String placeholder) {
-        return placeholder.startsWith(MATH_PREFIX + ":") || placeholder.startsWith(MATH_PREFIX + "\\:");
+        final String placeholderName = placeholder.substring(getTypeStart(placeholder));
+        return placeholderName.startsWith(MATH_PREFIX + ":") || placeholderName.startsWith(MATH_PREFIX + "\\:");
     }
 
     private String extractExpression(final String placeholder) {
-        final int separatorLength = placeholder.startsWith(MATH_PREFIX + "\\:") ? 2 : 1;
-        return placeholder.substring(MATH_PREFIX.length() + separatorLength);
+        final String placeholderName = placeholder.substring(getTypeStart(placeholder));
+        final int separatorLength = placeholderName.startsWith(MATH_PREFIX + "\\:") ? 2 : 1;
+        return placeholderName.substring(MATH_PREFIX.length() + separatorLength);
+    }
+
+    private int getTypeStart(final String content) {
+        for (int index = 0; index < content.length(); index++) {
+            if (content.charAt(index) == '\\') {
+                index++;
+            } else if (content.charAt(index) == '>') {
+                return index + 1;
+            }
+        }
+        return 0;
     }
 
     private String nextFreeIdentifier(final MultiConfiguration config, final Map<String, String> definitions) {

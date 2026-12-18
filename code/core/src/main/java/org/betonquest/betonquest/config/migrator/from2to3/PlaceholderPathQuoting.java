@@ -24,17 +24,13 @@ public final class PlaceholderPathQuoting implements QuestMigration {
 
     @Override
     public void migrate(final Quest quest) {
-        replacePlaceholders(quest.getQuestConfig(), "", this::quotePath);
+        replacePlaceholders(quest.getQuestConfig(), placeholderName + ".", this::quotePath);
     }
 
     private String quotePath(final String placeholder) {
         final String content = placeholder.substring(1, placeholder.length() - 1);
         final int typeStart = getTypeStart(content);
-        final String typePrefix = placeholderName + ".";
-        if (!content.startsWith(typePrefix, typeStart)) {
-            return placeholder;
-        }
-        final int pathStart = typeStart + typePrefix.length();
+        final int pathStart = typeStart + placeholderName.length() + 1;
         final String path = content.substring(pathStart);
         if (isQuoted(path)) {
             return placeholder;

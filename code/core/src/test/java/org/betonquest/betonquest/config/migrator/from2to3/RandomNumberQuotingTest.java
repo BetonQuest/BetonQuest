@@ -20,6 +20,7 @@ class RandomNumberQuotingTest extends QuestFixture {
                   decimal: 'notify %randomnumber.{3.3}.112.decimal:2%'
                   nested: 'notify %randomnumber.0.{location.y}.decimal%'
                   both: 'notify %randomnumber.{location.x}.{point.reputation.amount}% and %randomnumber.-70.70%'
+                  package: 'notify %OtherPackage>randomnumber.{location.x}.{point.reputation.amount}%'
                   migrated: 'notify %randomnumber.0.{%location.y%}.decimal%'
                   other: 'notify %point.{location.y}.amount%'
                   list:
@@ -34,6 +35,7 @@ class RandomNumberQuotingTest extends QuestFixture {
                   decimal: 'notify %randomnumber.{3.3}.112.decimal:2%'
                   nested: 'notify %randomnumber.0.{%location.y%}.decimal%'
                   both: 'notify %randomnumber.{%location.x%}.{%point.reputation.amount%}% and %randomnumber.-70.70%'
+                  package: 'notify %OtherPackage>randomnumber.{%location.x%}.{%point.reputation.amount%}%'
                   migrated: 'notify %randomnumber.0.{%location.y%}.decimal%'
                   other: 'notify %point.{location.y}.amount%'
                   list:

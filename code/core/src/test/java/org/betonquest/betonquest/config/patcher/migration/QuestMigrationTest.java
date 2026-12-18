@@ -119,6 +119,7 @@ class QuestMigrationTest extends QuestFixture {
         original.loadFromString("""
                 actions:
                   run: "execute %point.old% and %point.old%"
+                  package: "execute %OtherPackage>point.old%"
                   nested:
                     run: "execute %point.old%"
                 conditions:
@@ -142,6 +143,7 @@ class QuestMigrationTest extends QuestFixture {
         expected.loadFromString("""
                 actions:
                   run: "execute %point.new% and %point.new%"
+                  package: "execute %OtherPackage>point.new%"
                   nested:
                     run: "execute %point.new%"
                 conditions:
