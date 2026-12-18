@@ -144,7 +144,7 @@ public final class BundledCompatibility {
         register("Magic", () -> new MagicIntegrator(), MagicIntegrator.REQUIRED_VERSION);
         register("Denizen", () -> new DenizenIntegrator(), DenizenIntegrator.REQUIRED_VERSION);
         register("Fabled", () -> new FabledIntegrator(), FabledIntegrator.REQUIRED_VERSION);
-        register("Quests", () -> new QuestsIntegrator(), QuestsIntegrator.classPolicy());
+        register("Quests", () -> new QuestsIntegrator(), QuestsIntegrator.getPolicies());
         register("Shopkeepers", () -> new ShopkeepersIntegrator(), ShopkeepersIntegrator.REQUIRED_VERSION);
         register("PlaceholderAPI", () -> new PlaceholderAPIIntegrator(plugin.getDescription()), PlaceholderAPIIntegrator.REQUIRED_VERSION);
         register("packetevents", () -> new PacketEventsIntegrator(), PacketEventsIntegrator.REQUIRED_VERSION);

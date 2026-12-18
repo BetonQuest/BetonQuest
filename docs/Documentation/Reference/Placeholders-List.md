@@ -11,7 +11,7 @@ See also: [PlaceHolderAPI](Integrations-List/Administration/PlaceholderAPI.md).
 
 ## `Condition`
 
-__Context__: @snippet:placeholder-meta:online-offline@  
+__Context__: @snippet:placeholder-meta:online-offline-independent@  
 __Syntax__: `condition.<id>.[papiMode]`  
 __Description__: Represents the specified condition as a boolean value.
 
@@ -20,6 +20,7 @@ You can expose BetonQuest's conditions to 3rd party plugins by using the `condit
 The placeholder will return `true` or `false` by default. If you add `papiMode` to the instruction it will return `yes` or `no`.    
 You can translate the papiMode's result by changing the values of `condition_placeholder_met` `condition_placeholder_not_met` in 
 the *messages.yml* config.
+Whether a profile is required is dependent on the condition.
 
 ```scss title="Examples"
 %condition.myCondition%
@@ -39,6 +40,9 @@ They are defined in the *constants* section like this:
 constants:
   village_location: 100;200;300;world
   village_name: Concrete
+  town:
+    village:
+      name: MyVillage
 ```
 
 To use a `constant` placeholder, you must use `%constant.constantName%`:
@@ -46,6 +50,7 @@ To use a `constant` placeholder, you must use `%constant.constantName%`:
 ```scss title="Examples"
 %constant.village_location%
 %constant.village_name%
+%constant.{town.village.name}%
 ```
 
 If you want to parse a placeholder from a different package,
@@ -414,12 +419,18 @@ constants:
   village_name:
     de-DE: Steindorf
     en-US: Stone Village
+  town:
+    village:
+      name:
+        de-DE: Dorf
+        en-US: Village
 ```
 
 To use a `translate` placeholder, you must use `%translate.translatableName%`:
 
 ```scss title="Examples"
 %translate.village_name%
+%translate.{town.village.name}%
 ```
 
 ## `Version`

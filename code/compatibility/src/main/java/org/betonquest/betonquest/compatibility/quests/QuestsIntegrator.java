@@ -11,6 +11,8 @@ import org.betonquest.betonquest.api.integration.policy.Policy;
 import org.betonquest.betonquest.api.logger.BetonQuestLoggerFactory;
 import org.betonquest.betonquest.api.profile.ProfileProvider;
 import org.betonquest.betonquest.lib.integration.policy.Policies;
+import org.betonquest.betonquest.lib.version.DefaultVersionType;
+import org.betonquest.betonquest.lib.version.VersionParser;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 
@@ -28,14 +30,17 @@ public class QuestsIntegrator implements Integration {
     }
 
     /**
-     * Checks for the existence of the 'Quests' class from PikaMug,
-     * because there is a different plugin with the same name.
+     * Checks for the valid version range of the 'Quests' plugin.
      *
-     * @return whether the correct 'Quests' plugin is installed or not
+     * @return whether the correct version is installed or not
      */
-    public static Policy classPolicy() {
-        return Policies.requireClass("me.pikamug.quests.Quests",
-                "The PikaMug Quests plugin is not installed, but a different one with the same name!");
+    public static Policy[] getPolicies() {
+        return new Policy[]{
+                Policies.requireClass("me.pikamug.quests.Quests",
+                        "The PikaMug Quests plugin is not installed, but a different one with the same name!"),
+                Policies.minimalPluginVersion("Quests",
+                        VersionParser.parse(DefaultVersionType.SIMPLE_SEMANTIC_VERSION, "5.3.0"))
+        };
     }
 
     @Override

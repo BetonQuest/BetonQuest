@@ -7,13 +7,14 @@ import org.betonquest.betonquest.api.identifier.ConditionIdentifier;
 import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.instruction.FlagArgument;
 import org.betonquest.betonquest.api.profile.Profile;
-import org.betonquest.betonquest.api.quest.placeholder.PlayerPlaceholder;
+import org.betonquest.betonquest.api.quest.placeholder.NullablePlaceholder;
 import org.betonquest.betonquest.api.service.condition.ConditionManager;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Get the "fulfillment" status of a quest condition.
  */
-public class ConditionPlaceholder implements PlayerPlaceholder {
+public class ConditionPlaceholder implements NullablePlaceholder {
 
     /**
      * The {@link Localizations} instance.
@@ -52,7 +53,7 @@ public class ConditionPlaceholder implements PlayerPlaceholder {
     }
 
     @Override
-    public String getValue(final Profile profile) throws QuestException {
+    public String getValue(@Nullable final Profile profile) throws QuestException {
         final boolean papiMode = this.papiMode.getValue(profile).orElse(false);
         if (conditionManager.test(profile, conditionId.getValue(profile))) {
             return papiMode ? LegacyComponentSerializer.legacySection().serialize(localizations.getMessage(profile, "condition_placeholder_met")) : "true";

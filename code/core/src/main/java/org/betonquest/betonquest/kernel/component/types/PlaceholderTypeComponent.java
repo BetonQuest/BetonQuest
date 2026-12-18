@@ -74,7 +74,7 @@ public class PlaceholderTypeComponent extends AbstractCoreComponent {
         final Functions functions = getDependency(Functions.class);
         final BetonQuestLoggerFactory loggerFactory = getDependency(BetonQuestLoggerFactory.class);
 
-        placeholderTypes.register("condition", new ConditionPlaceholderFactory(conditionManager, localizations));
+        placeholderTypes.registerCombined("condition", new ConditionPlaceholderFactory(conditionManager, localizations));
         placeholderTypes.registerCombined("constant", new ConstantPlaceholderFactory());
         placeholderTypes.registerCombined("eval", new EvalPlaceholderFactory());
         placeholderTypes.registerCombined("function", new FunctionPlaceholderFactory(functions));
