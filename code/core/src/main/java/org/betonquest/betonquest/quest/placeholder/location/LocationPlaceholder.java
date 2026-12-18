@@ -28,7 +28,7 @@ public class LocationPlaceholder implements OnlinePlaceholder {
     /**
      * The mode of the location response required. Provides multiple output formats.
      */
-    private final LocationFormationMode mode;
+    private final Argument<LocationFormationMode> mode;
 
     /**
      * The decimals of precision required, defaults to 0.
@@ -41,13 +41,13 @@ public class LocationPlaceholder implements OnlinePlaceholder {
      * @param mode          The mode of the location response required.
      * @param decimalPlaces The decimals of precision required, defaults to 0.
      */
-    public LocationPlaceholder(final LocationFormationMode mode, final Argument<Number> decimalPlaces) {
+    public LocationPlaceholder(final Argument<LocationFormationMode> mode, final Argument<Number> decimalPlaces) {
         this.mode = mode;
         this.decimalPlaces = decimalPlaces;
     }
 
     @Override
     public String getValue(final OnlineProfile onlineProfile) throws QuestException {
-        return mode.getFormattedLocation(onlineProfile.getPlayer().getLocation(), decimalPlaces.getValue(onlineProfile).intValue());
+        return mode.getValue(onlineProfile).getFormattedLocation(onlineProfile.getPlayer().getLocation(), decimalPlaces.getValue(onlineProfile).intValue());
     }
 }

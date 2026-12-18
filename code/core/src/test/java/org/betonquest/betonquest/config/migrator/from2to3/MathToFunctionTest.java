@@ -79,6 +79,21 @@ class MathToFunctionTest extends QuestFixture {
     }
 
     @Test
+    void migrate_package_qualified_math_placeholder() throws InvalidConfigurationException, IOException {
+        original.loadFromString("""
+                actions:
+                  package: 'notify %OtherPackage>math.calc:3+2%'
+                """);
+        final Quest quest = setupQuest("actions.yml");
+
+        new MathToFunction().migrate(quest);
+        quest.saveAll();
+
+        assertEquals("notify %function.math_1.0%", loadFile("actions.yml").getString("actions.package"), "Package qualified math placeholder should be replaced with a function call");
+        assertEquals("f(a) = 3+2", loadFile("generated_functions.yml").getString("functions.math_1"), "Generated function should contain the migrated expression");
+    }
+
+    @Test
     void new_functions_are_stored_separately_from_package_functions() throws InvalidConfigurationException, IOException {
         original.loadFromString("""
                 actions:

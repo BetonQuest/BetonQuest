@@ -31,6 +31,7 @@ import org.betonquest.betonquest.config.migrator.from2to3.NpcEventsRename;
 import org.betonquest.betonquest.config.migrator.from2to3.NpcRename;
 import org.betonquest.betonquest.config.migrator.from2to3.PackageSeparator;
 import org.betonquest.betonquest.config.migrator.from2to3.PickRandomPercentage;
+import org.betonquest.betonquest.config.migrator.from2to3.PlaceholderPathQuoting;
 import org.betonquest.betonquest.config.migrator.from2to3.RandomNumberQuoting;
 import org.betonquest.betonquest.config.migrator.from2to3.RandomNumberReformat;
 import org.betonquest.betonquest.config.migrator.from2to3.RemoveLegacyPointModification;
@@ -148,6 +149,8 @@ public class QuestMigrator {
         migrations.put(questVersion("3.4.0", 5), new RandomNumberReformat());
         migrations.put(questVersion("3.4.0", 6), new RandomNumberQuoting());
         migrations.put(questVersion("3.4.0", 7), new MathToFunction());
+        migrations.put(questVersion("3.4.0", 8), new PlaceholderPathQuoting("constant"));
+        migrations.put(questVersion("3.4.0", 9), new PlaceholderPathQuoting("translate"));
         this.fallbackVersion = questVersion(pluginDescription.getVersion(), 0);
     }
 

@@ -1,5 +1,7 @@
 package org.betonquest.betonquest.quest.placeholder.point;
 
+import org.betonquest.betonquest.api.QuestException;
+import org.betonquest.betonquest.api.instruction.Argument;
 import org.betonquest.betonquest.api.quest.placeholder.PlayerlessPlaceholder;
 import org.betonquest.betonquest.database.GlobalData;
 
@@ -17,12 +19,12 @@ public class GlobalPointPlaceholder extends AbstractPointPlaceholder<GlobalData>
      * @param amount     the number to calculate the point to
      * @param type       the type of how the points should be calculated
      */
-    public GlobalPointPlaceholder(final GlobalData globalData, final String category, final int amount, final PointCalculationType type) {
+    public GlobalPointPlaceholder(final GlobalData globalData, final Argument<String> category, final int amount, final PointCalculationType type) {
         super(globalData, category, amount, type);
     }
 
     @Override
-    public String getValue() {
-        return getValueFor(data.points().get(category).orElse(0));
+    public String getValue() throws QuestException {
+        return getValueFor(data.points().get(category.getValue(null)).orElse(0));
     }
 }
