@@ -42,6 +42,7 @@ import org.betonquest.betonquest.api.service.particle.Particles;
 import org.betonquest.betonquest.api.service.placeholder.PlaceholderManager;
 import org.betonquest.betonquest.api.service.placeholder.PlaceholderRegistry;
 import org.betonquest.betonquest.api.service.placeholder.Placeholders;
+import org.betonquest.betonquest.api.service.schedule.ScheduleManager;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Contract;
@@ -151,6 +152,17 @@ public interface BetonQuestApi {
      */
     @Contract(pure = true)
     Actions actions();
+
+    /**
+     * Offers functionality to access and register schedules.
+     * <br> <br>
+     * The schedule manager exposes loaded schedules by identifier and allows registering custom schedule types.
+     *
+     * @return the schedule manager
+     * @since 3.4.0
+     */
+    @Contract(pure = true)
+    ScheduleManager schedules();
 
     /**
      * Offers functionality to access conditions in BetonQuest.

@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * A schedule using <a href="https://crontab.guru/">cron syntax</a> for defining time instructions.
  */
-public class CronSchedule extends Schedule {
+public class CronSchedule extends AbstractSchedule {
 
     /**
      * The unix cron syntax shall be used by default.

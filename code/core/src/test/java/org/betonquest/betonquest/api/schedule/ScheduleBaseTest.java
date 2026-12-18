@@ -27,7 +27,7 @@ public class ScheduleBaseTest extends AbstractScheduleTest {
             public Schedule createNewInstance(final ScheduleIdentifier scheduleID, final SectionInstruction instruction)
                     throws QuestException {
                 final ScheduleData scheduleData = parseScheduleData(instruction);
-                return new Schedule(scheduleID, scheduleData.actions(), scheduleData.catchup()) {
+                return new AbstractSchedule(scheduleID, scheduleData.actions(), scheduleData.catchup()) {
                 };
             }
         }.createNewInstance(scheduleID, getMockedInstruction());

@@ -18,7 +18,6 @@ import org.betonquest.betonquest.kernel.component.ConversationColorsComponent;
 import org.betonquest.betonquest.kernel.component.ConversationsComponent;
 import org.betonquest.betonquest.kernel.component.DataLoaderComponent;
 import org.betonquest.betonquest.kernel.component.DatabaseComponent;
-import org.betonquest.betonquest.kernel.component.ExecutionCacheComponent;
 import org.betonquest.betonquest.kernel.component.FastStatsMetricsComponent;
 import org.betonquest.betonquest.kernel.component.FontRegistryComponent;
 import org.betonquest.betonquest.kernel.component.FunctionsComponent;
@@ -155,7 +154,6 @@ public final class BetonQuestComponents {
                 new UpdaterComponent(),
                 new PlayerHiderComponent(),
                 new ConversationColorsComponent(),
-                new ExecutionCacheComponent(),
                 new DataLoaderComponent()
         );
     }
