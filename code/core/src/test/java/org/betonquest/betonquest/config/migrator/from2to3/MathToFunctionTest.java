@@ -89,8 +89,8 @@ class MathToFunctionTest extends QuestFixture {
         new MathToFunction().migrate(quest);
         quest.saveAll();
 
-        assertEquals("notify %function.math_1.0%", loadFile("actions.yml").getString("actions.package"));
-        assertEquals("f(a) = 3+2", loadFile("generated_functions.yml").getString("functions.math_1"));
+        assertEquals("notify %function.math_1.0%", loadFile("actions.yml").getString("actions.package"), "Package qualified math placeholder should be replaced with a function call");
+        assertEquals("f(a) = 3+2", loadFile("generated_functions.yml").getString("functions.math_1"), "Generated function should contain the migrated expression");
     }
 
     @Test

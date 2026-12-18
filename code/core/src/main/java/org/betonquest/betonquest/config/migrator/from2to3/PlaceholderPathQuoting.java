@@ -29,7 +29,7 @@ public final class PlaceholderPathQuoting implements QuestMigration {
 
     private String quotePath(final String placeholder) {
         final String content = placeholder.substring(1, placeholder.length() - 1);
-        final int typeStart = getTypeStart(content);
+        final int typeStart = getPlaceholderTypeStart(content);
         final int pathStart = typeStart + placeholderName.length() + 1;
         final String path = content.substring(pathStart);
         if (isQuoted(path)) {
@@ -38,35 +38,30 @@ public final class PlaceholderPathQuoting implements QuestMigration {
         return placeholder.substring(0, pathStart + 1) + "{" + path + "}%";
     }
 
-    private int getTypeStart(final String content) {
-        for (int index = 0; index < content.length(); index++) {
-            if (content.charAt(index) == '\\') {
-                index++;
-            } else if (content.charAt(index) == '>') {
-                return index + 1;
-            }
-        }
-        return 0;
-    }
-
     private boolean isQuoted(final String path) {
         if (path.length() < 2 || path.charAt(0) != '{' || path.charAt(path.length() - 1) != '}') {
             return false;
         }
+        return quotingDepth(path) == 0;
+    }
+
+    private int quotingDepth(final String path) {
         int depth = 0;
         for (int index = 0; index < path.length(); index++) {
             final char character = path.charAt(index);
-            if (character == '\\') {
-                index++;
-            } else if (character == '{') {
-                depth++;
-            } else if (character == '}') {
-                depth--;
-                if (depth == 0 && index < path.length() - 1) {
-                    return false;
+            switch (character) {
+                case '\\' -> index++;
+                case '{' -> depth++;
+                case '}' -> {
+                    depth--;
+                    if (depth == 0 && index < path.length() - 1) {
+                        return depth;
+                    }
+                }
+                default -> {
                 }
             }
         }
-        return depth == 0;
+        return depth;
     }
 }

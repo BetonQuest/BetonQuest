@@ -34,23 +34,12 @@ public class RandomNumberQuoting implements QuestMigration {
 
     private String migratePlaceholder(final String placeholder) {
         final String content = placeholder.substring(1, placeholder.length() - 1);
-        final int prefixEnd = getTypeStart(content) + PLACEHOLDER_NAME.length();
+        final int prefixEnd = getPlaceholderTypeStart(content) + PLACEHOLDER_NAME.length();
         final List<String> arguments = splitArguments(content.substring(prefixEnd));
         for (int index = 0; index < Math.min(BOUNDARY_COUNT, arguments.size()); index++) {
             arguments.set(index, quoteBoundary(arguments.get(index)));
         }
         return placeholder.substring(0, prefixEnd + 1) + String.join(".", arguments) + "%";
-    }
-
-    private int getTypeStart(final String content) {
-        for (int index = 0; index < content.length(); index++) {
-            if (content.charAt(index) == '\\') {
-                index++;
-            } else if (content.charAt(index) == '>') {
-                return index + 1;
-            }
-        }
-        return 0;
     }
 
     private String quoteBoundary(final String argument) {

@@ -191,16 +191,30 @@ public interface QuestMigration {
     }
 
     private boolean startsWithPlaceholderPrefix(final String placeholder, final String placeholderPrefix) {
-        int nameStart = 1;
-        for (int index = 1; index < placeholder.length() - 1; index++) {
-            if (placeholder.charAt(index) == '\\') {
-                index++;
-            } else if (placeholder.charAt(index) == '>') {
-                nameStart = index + 1;
-                break;
+        final String content = placeholder.substring(1, placeholder.length() - 1);
+        return placeholder.startsWith(placeholderPrefix, 1 + getPlaceholderTypeStart(content));
+    }
+
+    /**
+     * Gets the start of the placeholder type after an optional package prefix.
+     * <p>
+     * Escaped package separators are ignored.
+     *
+     * @param content the placeholder content without surrounding percent characters
+     * @return the index of the placeholder type within the content
+     */
+    default int getPlaceholderTypeStart(final String content) {
+        for (int index = 0; index < content.length(); index++) {
+            switch (content.charAt(index)) {
+                case '\\' -> index++;
+                case '>' -> {
+                    return index + 1;
+                }
+                default -> {
+                }
             }
         }
-        return placeholder.startsWith(placeholderPrefix, nameStart);
+        return 0;
     }
 
     /**

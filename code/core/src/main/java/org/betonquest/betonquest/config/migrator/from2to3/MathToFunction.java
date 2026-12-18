@@ -58,7 +58,7 @@ public class MathToFunction implements QuestMigration {
         final List<String> errors = new ArrayList<>();
         replacePlaceholders(config, MATH_PREFIX, placeholder -> {
             final String content = placeholder.substring(1, placeholder.length() - 1);
-            final String mathPlaceholder = content.substring(getTypeStart(content));
+            final String mathPlaceholder = content.substring(getPlaceholderTypeStart(content));
             if (!isMathPlaceholder(mathPlaceholder)) {
                 return placeholder;
             }
@@ -105,25 +105,14 @@ public class MathToFunction implements QuestMigration {
     }
 
     private boolean isMathPlaceholder(final String placeholder) {
-        final String placeholderName = placeholder.substring(getTypeStart(placeholder));
+        final String placeholderName = placeholder.substring(getPlaceholderTypeStart(placeholder));
         return placeholderName.startsWith(MATH_PREFIX + ":") || placeholderName.startsWith(MATH_PREFIX + "\\:");
     }
 
     private String extractExpression(final String placeholder) {
-        final String placeholderName = placeholder.substring(getTypeStart(placeholder));
+        final String placeholderName = placeholder.substring(getPlaceholderTypeStart(placeholder));
         final int separatorLength = placeholderName.startsWith(MATH_PREFIX + "\\:") ? 2 : 1;
         return placeholderName.substring(MATH_PREFIX.length() + separatorLength);
-    }
-
-    private int getTypeStart(final String content) {
-        for (int index = 0; index < content.length(); index++) {
-            if (content.charAt(index) == '\\') {
-                index++;
-            } else if (content.charAt(index) == '>') {
-                return index + 1;
-            }
-        }
-        return 0;
     }
 
     private String nextFreeIdentifier(final MultiConfiguration config, final Map<String, String> definitions) {

@@ -15,7 +15,7 @@ import java.util.stream.Stream;
  */
 class PlaceholderPathQuotingTest extends QuestFixture {
 
-    private static Stream<Arguments> placeholder_types() {
+    private static Stream<Arguments> placeholderTypes() {
         return Stream.of(
                 Arguments.of("constant", "translate"),
                 Arguments.of("translate", "constant")
@@ -23,7 +23,7 @@ class PlaceholderPathQuotingTest extends QuestFixture {
     }
 
     @ParameterizedTest
-    @MethodSource("placeholder_types")
+    @MethodSource("placeholderTypes")
     void quote_placeholder_paths(final String placeholderName, final String otherPlaceholderName) throws IOException, InvalidConfigurationException {
         original.loadFromString(placeholderTypeConfig(placeholderName, otherPlaceholderName));
         final Quest quest = setupQuest("actions.yml");
