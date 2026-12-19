@@ -1,5 +1,6 @@
 package org.betonquest.betonquest.kernel.component.types;
 
+import org.betonquest.betonquest.api.config.ConfigAccessor;
 import org.betonquest.betonquest.api.config.Localizations;
 import org.betonquest.betonquest.api.dependency.DependencyProvider;
 import org.betonquest.betonquest.api.logger.BetonQuestLoggerFactory;
@@ -9,6 +10,7 @@ import org.betonquest.betonquest.api.service.function.Functions;
 import org.betonquest.betonquest.api.service.instruction.Instructions;
 import org.betonquest.betonquest.api.service.npc.NpcManager;
 import org.betonquest.betonquest.api.service.objective.ObjectiveManager;
+import org.betonquest.betonquest.api.text.TextParserRegistry;
 import org.betonquest.betonquest.data.PlayerDataStorage;
 import org.betonquest.betonquest.database.GlobalData;
 import org.betonquest.betonquest.kernel.registry.quest.PlaceholderTypeRegistry;
@@ -17,6 +19,7 @@ import org.betonquest.betonquest.quest.placeholder.condition.ConditionPlaceholde
 import org.betonquest.betonquest.quest.placeholder.constant.ConstantPlaceholderFactory;
 import org.betonquest.betonquest.quest.placeholder.eval.EvalPlaceholderFactory;
 import org.betonquest.betonquest.quest.placeholder.function.FunctionPlaceholderFactory;
+import org.betonquest.betonquest.quest.placeholder.held.HeldItemPlaceholderFactory;
 import org.betonquest.betonquest.quest.placeholder.item.ItemDurabilityPlaceholderFactory;
 import org.betonquest.betonquest.quest.placeholder.item.ItemPlaceholderFactory;
 import org.betonquest.betonquest.quest.placeholder.location.LocationPlaceholderFactory;
@@ -73,6 +76,8 @@ public class PlaceholderTypeComponent extends AbstractCoreComponent {
         final Instructions instructions = getDependency(Instructions.class);
         final Functions functions = getDependency(Functions.class);
         final BetonQuestLoggerFactory loggerFactory = getDependency(BetonQuestLoggerFactory.class);
+        final TextParserRegistry textParserRegistry = getDependency(TextParserRegistry.class);
+        final ConfigAccessor configAccessor = getDependency(ConfigAccessor.class);
 
         placeholderTypes.registerCombined("condition", new ConditionPlaceholderFactory(conditionManager, localizations));
         placeholderTypes.registerCombined("constant", new ConstantPlaceholderFactory());
@@ -80,6 +85,7 @@ public class PlaceholderTypeComponent extends AbstractCoreComponent {
         placeholderTypes.registerCombined("function", new FunctionPlaceholderFactory(functions));
         placeholderTypes.register("globalpoint", new GlobalPointPlaceholderFactory(globalData));
         placeholderTypes.register("globaltag", new GlobalTagPlaceholderFactory(globalData, localizations));
+        placeholderTypes.register("held", new HeldItemPlaceholderFactory(textParserRegistry, configAccessor));
         placeholderTypes.registerCombined("item", new ItemPlaceholderFactory(dataStorage));
         placeholderTypes.register("itemdurability", new ItemDurabilityPlaceholderFactory());
         placeholderTypes.register("location", new LocationPlaceholderFactory());

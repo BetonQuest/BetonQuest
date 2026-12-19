@@ -2,6 +2,7 @@ package org.betonquest.betonquest.text.parser;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import org.betonquest.betonquest.api.QuestException;
 import org.betonquest.betonquest.api.text.TextParser;
 import org.bukkit.ChatColor;
 
@@ -31,5 +32,10 @@ public class LegacyParser implements TextParser {
     @Override
     public Component parse(final String text) {
         return serializer.deserialize(ChatColor.translateAlternateColorCodes('&', text.replaceAll("(?<!\\\\)\\\\n", "\n")));
+    }
+
+    @Override
+    public String serialize(final Component component) throws QuestException {
+        return serializer.serialize(component);
     }
 }

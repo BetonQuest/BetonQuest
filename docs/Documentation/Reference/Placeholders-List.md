@@ -130,6 +130,78 @@ in the messages.yml config.
 %globaltag.test.papiMode%
 ```
 
+## `Held`
+
+__Context__: @snippet:placeholder-meta:online@  
+__Syntax__: `held.<property>.[slot].[meta].[parser].[def]`
+
+__Description__: Represents a property of the item in the specified inventory slot.
+
+| Parameter             | Type                     | Explanation                                                                                                                  |
+|-----------------------|--------------------------|------------------------------------------------------------------------------------------------------------------------------|
+| property <br>[String] | Required                 | The item property to read.                                                                                                   |
+| slot <br>[String]     | Optional <br>[HAND]      | The inventory slot index or equipment slot to read the item from.                                                            |
+| meta <br>[Map]        | Optional <br>[None]      | Semicolon-separated settings; use `name:value` for values and a bare name for flags. Available settings are listed below.   |
+| parser <br>[String]   | Optional <br>[text_parser] | Use `parser:<parser-name>` for text-valued properties; defaults to the `text_parser` config value or `legacyminimessage` if unset. |
+| def <br>[String]      | Optional <br>[""]        | The value to return if the selected property is unavailable.                                                                 |
+
+Meta settings are separated by semicolons. Settings that need a value use the format `name:value`, while flags are written without a colon. The table lists every meta setting supported by at least one held property.
+
+??? example "Available Properties"
+
+    | Property           | Meta options       | Explanation                                                                            |
+    |--------------------|--------------------|----------------------------------------------------------------------------------------|
+    | `amount`           | —                  | Returns the stack size.                                                                |
+    | `banner`           | —                  | Lists patterns as comma-separated `color:type` pairs.                                  |
+    | `book-author`      | —                  | Returns the book's author using the selected text parser.                              |
+    | `book-generation`  | —                  | Returns the generation: `original`, `copy-of-original`, `copy-of-copy`, or `tattered`. |
+    | `book-pages`       | count/page         | Returns a selected page or the page count.                                             |
+    | `book-title`       | —                  | Returns the book's title using the selected text parser.                               |
+    | `color`            | —                  | Returns leather armor color as a dye name or RGB hex value.                            |
+    | `durability`       | —                  | Returns remaining durability, or `0` for non-durable items.                            |
+    | `enchants`         | —                  | Lists enchantments as comma-separated `name:level` pairs.                              |
+    | `firework-effects` | —                  | Lists effects as `type:colors:fade-colors:trail:flicker`.                              |
+    | `firework-power`   | —                  | Returns the rocket's power.                                                            |
+    | `flags`            | —                  | Lists item flags separated by commas.                                                  |
+    | `head-owner-name`  | —                  | Returns the name of the player head's owner.                                           |
+    | `head-owner-uuid`  | —                  | Returns the UUID of the player head's owner.                                           |
+    | `head-texture`     | —                  | Returns the player's encoded head texture.                                             |
+    | `lore`             | lines              | Returns selected lore lines separated by commas.                                       |
+    | `max-durability`   | —                  | Returns maximum durability, or `0` if the item has none.                               |
+    | `max-stack`        | —                  | Returns the item's maximum stack size.                                                 |
+    | `model`            | —                  | Returns custom model data, or empty if unset.                                          |
+    | `name`             | —                  | Returns the display name using the selected text parser.                               |
+    | `pdc`              | key                | Returns the selected persistent data value as `TYPE:value`.                            |
+    | `potion-effects`   | —                  | Lists custom effects as `type:level:seconds` triples.                                  |
+    | `potion-extended`  | —                  | Returns whether the potion type has extended duration.                                 |
+    | `potion-type`      | —                  | Returns the potion's base type.                                                        |
+    | `potion-upgraded`  | —                  | Returns whether the potion type is upgraded.                                           |
+    | `type`             | —                  | Returns the item's Bukkit material name.                                               |
+    | `unbreakable`      | —                  | Returns whether the item is unbreakable.                                               |
+
+??? example "Meta Settings"
+
+    | Name   | Format                                         | Meaning                      |
+    |--------|------------------------------------------------|------------------------------|
+    | count  | `count`                                        | Number of pages.             |
+    | key    | `key:<namespaced-key>`                         | Key to value in pdc.         |
+    | lines  | `lines:<index|range>[,<index|range>...]`       | Line indices or ranges.      |
+    | page   | `page:<index>`                                 | Zero-based page number.      |
+
+```scss title="Examples"
+%held.name%
+%held.name.parser:legacyminimessage%
+%held.name.slot:OFF_HAND%
+%held.lore.meta:lines:0-2,4.parser:legacyminimessage%
+%held.book-title%
+%held.book-pages.meta:page:2.parser:legacyminimessage%
+%held.book-pages.meta:count%
+%held.banner%
+%held.firework-power%
+%held.head-owner-name%
+%held.pdc.meta:key:myplugin:custom_value%
+```
+
 ## `Item`
 
 __Context__: @snippet:placeholder-meta:independent@  
