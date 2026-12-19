@@ -18,6 +18,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `BetonQuestApi::particles` to retrieve the `ParticleAnimationProvider` instance
 - `QuestPackageCache` interface representing a package-specific YAML cache
 - `QuestPackage::getCache` method to access the cache of a quest package
+- `TextParser::serialize(Component)` method serializes a component into a string using a specific parser
 #### Changed
 #### Deprecated
 #### Removed
