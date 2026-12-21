@@ -6,11 +6,11 @@ import org.betonquest.betonquest.api.identifier.ScheduleIdentifier;
 import org.betonquest.betonquest.api.instruction.section.SectionInstruction;
 import org.betonquest.betonquest.api.logger.BetonQuestLogger;
 import org.betonquest.betonquest.api.schedule.Schedule;
-import org.betonquest.betonquest.api.schedule.Scheduler;
+import org.betonquest.betonquest.api.schedule.ScheduleRegistry;
+import org.betonquest.betonquest.api.schedule.ScheduleType;
 import org.betonquest.betonquest.api.service.instruction.Instructions;
 import org.betonquest.betonquest.kernel.processor.PostLoadTask;
 import org.betonquest.betonquest.kernel.processor.SectionProcessor;
-import org.betonquest.betonquest.kernel.registry.feature.ScheduleRegistry;
 
 import java.util.Map;
 
@@ -26,17 +26,25 @@ public class ActionScheduling extends SectionProcessor<ScheduleIdentifier, Sched
     private final ScheduleRegistry scheduleTypes;
 
     /**
+     * Service for the current time of each loaded world.
+     */
+    private final GameTimeServiceImpl gameTimeService;
+
+    /**
      * Creates a new instance of the action scheduling class.
      *
      * @param log               the logger that will be used for logging
      * @param instructionApi    the instruction api to use
      * @param scheduleRegistry  map containing the schedule types, provided by {@link org.betonquest.betonquest.BetonQuest}
      * @param identifierFactory the identifier factory to create {@link ScheduleIdentifier}s for this type
+     * @param gameTimeService service used to poll world time and time changes
      */
     public ActionScheduling(final BetonQuestLogger log, final Instructions instructionApi,
-                            final ScheduleRegistry scheduleRegistry, final IdentifierFactory<ScheduleIdentifier> identifierFactory) {
+                            final ScheduleRegistry scheduleRegistry, final IdentifierFactory<ScheduleIdentifier> identifierFactory,
+                            final GameTimeServiceImpl gameTimeService) {
         super(log, instructionApi, identifierFactory, "Schedule", "schedules");
         this.scheduleTypes = scheduleRegistry;
+        this.gameTimeService = gameTimeService;
     }
 
     @Override
@@ -44,8 +52,16 @@ public class ActionScheduling extends SectionProcessor<ScheduleIdentifier, Sched
         final ScheduleIdentifier scheduleID = getIdentifier(instruction.getPackage(), sectionName);
         log.debug(instruction.getPackage(), "Parse schedule '%s'...".formatted(scheduleID));
         final ScheduleType<?, ?> scheduleType = instruction.read().value("type").parse(scheduleTypes::getFactory).get().getValue(null);
-        final Schedule scheduleInstance = scheduleType.createAndScheduleNewInstance(scheduleID, instruction);
+        final Schedule scheduleInstance = createAndScheduleNewInstance(scheduleID, instruction, scheduleType);
         return Map.entry(scheduleID, scheduleInstance);
+    }
+
+    private <S extends Schedule, T> S createAndScheduleNewInstance(final ScheduleIdentifier scheduleID,
+                                                                   final SectionInstruction instruction,
+                                                                   final ScheduleType<S, T> scheduleType) throws QuestException {
+        final S schedule = scheduleType.scheduleFactory().createNewInstance(scheduleID, instruction);
+        scheduleType.scheduler().addSchedule(schedule);
+        return schedule;
     }
 
     /**
@@ -55,11 +71,12 @@ public class ActionScheduling extends SectionProcessor<ScheduleIdentifier, Sched
     @Override
     public void startAll() {
         log.debug("Starting schedulers...");
-        for (final ScheduleType<?, ?> type : scheduleTypes.values()) {
+        gameTimeService.start();
+        for (final ScheduleType<?, ?> type : scheduleTypes.getRegisteredTypes()) {
             try {
-                type.scheduler.start();
+                type.scheduler().start();
             } catch (final Exception e) {
-                log.error("Error while enabling '%s': %s".formatted(type.scheduler, e.getMessage()), e);
+                log.error("Error while enabling '%s': %s".formatted(type.scheduler(), e.getMessage()), e);
             }
         }
     }
@@ -68,38 +85,14 @@ public class ActionScheduling extends SectionProcessor<ScheduleIdentifier, Sched
     @Override
     public void clear() {
         log.debug("Stopping schedulers...");
-        for (final ScheduleType<?, ?> type : scheduleTypes.values()) {
+        for (final ScheduleType<?, ?> type : scheduleTypes.getRegisteredTypes()) {
             try {
-                type.scheduler.stop();
+                type.scheduler().stop();
             } catch (final Exception e) {
-                log.error("Error while stopping '%s': %s".formatted(type.scheduler, e.getMessage()), e);
+                log.error("Error while stopping '%s': %s".formatted(type.scheduler(), e.getMessage()), e);
             }
         }
+        gameTimeService.stop();
         super.clear();
-    }
-
-    /**
-     * Helper class that holds all implementations needed for a specific schedule type.
-     *
-     * @param scheduleFactory factory of the schedule
-     * @param scheduler       instance of the scheduler
-     * @param <S>             type of the schedule
-     * @param <T>             type of time used by the scheduler
-     */
-    public record ScheduleType<S extends Schedule, T>(ScheduleFactory<S> scheduleFactory, Scheduler<S, T> scheduler) {
-
-        /* default */
-        S newScheduleInstance(final ScheduleIdentifier scheduleID, final SectionInstruction instruction)
-                throws QuestException {
-            return scheduleFactory.createNewInstance(scheduleID, instruction);
-        }
-
-        /* default */
-        Schedule createAndScheduleNewInstance(final ScheduleIdentifier scheduleID, final SectionInstruction instruction)
-                throws QuestException {
-            final S schedule = newScheduleInstance(scheduleID, instruction);
-            scheduler.addSchedule(schedule);
-            return schedule;
-        }
     }
 }

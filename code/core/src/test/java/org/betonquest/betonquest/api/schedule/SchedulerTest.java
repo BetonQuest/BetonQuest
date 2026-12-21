@@ -34,7 +34,7 @@ class SchedulerTest {
 
     @Test
     void add_schedule() {
-        final Scheduler<Schedule, FictiveTime> scheduler = new MockedScheduler(logger, actionManager);
+        final AbstractScheduler<Schedule, FictiveTime> scheduler = new MockedScheduler(logger, actionManager);
         final ScheduleIdentifier scheduleID = mock(ScheduleIdentifier.class);
         final Schedule schedule = mock(Schedule.class);
         when(schedule.getId()).thenReturn(scheduleID);
@@ -45,7 +45,7 @@ class SchedulerTest {
 
     @Test
     void start() {
-        final Scheduler<Schedule, FictiveTime> scheduler = new MockedScheduler(logger, actionManager);
+        final AbstractScheduler<Schedule, FictiveTime> scheduler = new MockedScheduler(logger, actionManager);
         assertFalse(scheduler.isRunning(), "isRunning should be false before start is called");
         scheduler.start();
         assertTrue(scheduler.isRunning(), "isRunning should be true after start is called");
@@ -54,7 +54,7 @@ class SchedulerTest {
     @Test
     @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void stop() {
-        final Scheduler<Schedule, FictiveTime> scheduler = new MockedScheduler(logger, actionManager);
+        final AbstractScheduler<Schedule, FictiveTime> scheduler = new MockedScheduler(logger, actionManager);
         final ScheduleIdentifier scheduleID = mock(ScheduleIdentifier.class);
         final Schedule schedule = mock(Schedule.class);
         scheduler.schedules.put(scheduleID, schedule);
@@ -68,7 +68,7 @@ class SchedulerTest {
     @Test
     void execute_actions() {
         final ActionManager actionManager = mock(ActionManager.class);
-        final Scheduler<Schedule, FictiveTime> scheduler = new MockedScheduler(logger, actionManager);
+        final AbstractScheduler<Schedule, FictiveTime> scheduler = new MockedScheduler(logger, actionManager);
         final Schedule schedule = mock(Schedule.class);
         when(schedule.getId()).thenReturn(mock(ScheduleIdentifier.class));
         final ActionIdentifier actionA = mock(ActionIdentifier.class);
@@ -82,7 +82,7 @@ class SchedulerTest {
     /**
      * Class extending a scheduler without any changes.
      */
-    private static final class MockedScheduler extends Scheduler<Schedule, FictiveTime> {
+    private static final class MockedScheduler extends AbstractScheduler<Schedule, FictiveTime> {
 
         /**
          * Default constructor.

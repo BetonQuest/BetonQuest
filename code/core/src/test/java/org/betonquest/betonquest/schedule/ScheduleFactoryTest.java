@@ -13,9 +13,8 @@ import org.betonquest.betonquest.api.instruction.argument.parser.DefaultArgument
 import org.betonquest.betonquest.api.instruction.section.SectionInstruction;
 import org.betonquest.betonquest.api.logger.BetonQuestLogger;
 import org.betonquest.betonquest.api.logger.BetonQuestLoggerFactory;
+import org.betonquest.betonquest.api.schedule.AbstractSchedule;
 import org.betonquest.betonquest.api.schedule.CatchupStrategy;
-import org.betonquest.betonquest.api.schedule.Schedule;
-import org.betonquest.betonquest.api.schedule.Scheduler;
 import org.betonquest.betonquest.api.service.identifier.Identifiers;
 import org.betonquest.betonquest.api.service.item.ItemManager;
 import org.betonquest.betonquest.api.service.placeholder.PlaceholderManager;
@@ -25,7 +24,6 @@ import org.betonquest.betonquest.id.item.ItemIdentifierFactory;
 import org.betonquest.betonquest.kernel.registry.quest.IdentifierTypeRegistry;
 import org.betonquest.betonquest.lib.instruction.section.DefaultSectionInstruction;
 import org.betonquest.betonquest.logger.util.BetonQuestLoggerExtension;
-import org.betonquest.betonquest.schedule.ActionScheduling.ScheduleType;
 import org.betonquest.betonquest.schedule.impl.BaseScheduleFactory;
 import org.betonquest.betonquest.text.ParsedSectionTextCreator;
 import org.bukkit.Server;
@@ -43,10 +41,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Tests for {@link ActionScheduling.ScheduleType}.
+ * Tests for schedule factories.
  */
 @ExtendWith({MockitoExtension.class, BetonQuestLoggerExtension.class})
-class ScheduleTypeTest {
+class ScheduleFactoryTest {
 
     /**
      * {@link PlaceholderManager} to create and resolve placeholders.
@@ -109,50 +107,32 @@ class ScheduleTypeTest {
         lenient().when(section.contains("catchup")).thenReturn(true);
     }
 
-    @SuppressWarnings("unchecked")
-    private <T extends Schedule> Scheduler<T, FictiveTime> mockScheduler() {
-        return mock(Scheduler.class);
-    }
-
     private SectionInstruction getMockedInstruction(final ConfigurationSection section, final BetonQuestLoggerFactory loggerFactory) {
         return new DefaultSectionInstruction(argumentParsers, placeholders, packManager, questPackage, section, loggerFactory);
     }
 
     @Test
     void create(final BetonQuestLoggerFactory loggerFactory) {
-        final Scheduler<MockedSchedule, FictiveTime> scheduler = mockScheduler();
-        final ScheduleType<MockedSchedule, FictiveTime> type = new ScheduleType<>(new MockedScheduleFactory(), scheduler);
-        assertDoesNotThrow(() -> type.newScheduleInstance(scheduleID, getMockedInstruction(section, loggerFactory)), "");
+        assertDoesNotThrow(() -> new MockedScheduleFactory().createNewInstance(scheduleID, getMockedInstruction(section, loggerFactory)), "");
     }
 
     @Test
     void create_throwing_unchecked(final BetonQuestLoggerFactory loggerFactory) {
-        final Scheduler<ThrowingUncheckedSchedule, FictiveTime> scheduler = mockScheduler();
-        final ScheduleType<ThrowingUncheckedSchedule, FictiveTime> type =
-                new ScheduleType<>(new ThrowingUncheckedScheduleFactory(), scheduler);
-        assertThrows(IllegalArgumentException.class, () -> type.newScheduleInstance(scheduleID, getMockedInstruction(section, loggerFactory)));
+        assertThrows(IllegalArgumentException.class,
+                () -> new ThrowingUncheckedScheduleFactory().createNewInstance(scheduleID, getMockedInstruction(section, loggerFactory)));
     }
 
     @Test
     void create_invalid_instruction(final BetonQuestLoggerFactory loggerFactory) {
         when(section.getString("time")).thenReturn(null);
-        final Scheduler<MockedSchedule, FictiveTime> scheduler = mockScheduler();
-        final ScheduleType<MockedSchedule, FictiveTime> type = new ScheduleType<>(new MockedScheduleFactory(), scheduler);
-        assertThrows(QuestException.class, () -> type.newScheduleInstance(scheduleID, getMockedInstruction(section, loggerFactory)));
-    }
-
-    @Test
-    void add_schedule(final BetonQuestLoggerFactory loggerFactory) {
-        final Scheduler<MockedSchedule, FictiveTime> scheduler = mockScheduler();
-        final ScheduleType<MockedSchedule, FictiveTime> type = new ScheduleType<>(new MockedScheduleFactory(), scheduler);
-        assertDoesNotThrow(() -> type.createAndScheduleNewInstance(scheduleID, getMockedInstruction(section, loggerFactory)));
-        verify(scheduler).addSchedule(any());
+        assertThrows(QuestException.class,
+                () -> new MockedScheduleFactory().createNewInstance(scheduleID, getMockedInstruction(section, loggerFactory)));
     }
 
     /**
      * Class extending a schedule without any changes.
      */
-    private static final class MockedSchedule extends Schedule {
+    private static final class MockedSchedule extends AbstractSchedule {
 
         /**
          * Creates new instance of the schedule.
@@ -169,7 +149,7 @@ class ScheduleTypeTest {
     /**
      * Class extending a schedule that throws an unchecked action in its constructor.
      */
-    private static final class ThrowingUncheckedSchedule extends Schedule {
+    private static final class ThrowingUncheckedSchedule extends AbstractSchedule {
 
         /**
          * Creates new instance of the schedule.
@@ -214,12 +194,5 @@ class ScheduleTypeTest {
             final ScheduleData scheduleData = parseScheduleData(instruction);
             return new ThrowingUncheckedSchedule(scheduleID, scheduleData.actions(), scheduleData.catchup());
         }
-    }
-
-    /**
-     * Fictive time class used for testing.
-     */
-    public record FictiveTime() {
-
     }
 }

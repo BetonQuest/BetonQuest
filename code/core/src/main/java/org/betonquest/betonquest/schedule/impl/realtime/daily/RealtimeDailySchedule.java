@@ -2,8 +2,8 @@ package org.betonquest.betonquest.schedule.impl.realtime.daily;
 
 import org.betonquest.betonquest.api.identifier.ActionIdentifier;
 import org.betonquest.betonquest.api.identifier.ScheduleIdentifier;
+import org.betonquest.betonquest.api.schedule.AbstractSchedule;
 import org.betonquest.betonquest.api.schedule.CatchupStrategy;
-import org.betonquest.betonquest.api.schedule.Schedule;
 
 import java.time.Instant;
 import java.time.LocalTime;
@@ -16,7 +16,7 @@ import java.util.List;
  * Time is just {@code HH:mm} format (e.g., 14:45)
  * and defines the time of day when the actions from this schedule will be run.
  */
-public class RealtimeDailySchedule extends Schedule {
+public class RealtimeDailySchedule extends AbstractSchedule {
 
     /**
      * Parsed time of day when the actions should run.

@@ -18,7 +18,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `BetonQuestApi::particles` to retrieve the `ParticleAnimationProvider` instance
 - `QuestPackageCache` interface representing a package-specific YAML cache
 - `QuestPackage::getCache` method to access the cache of a quest package
+- `Schedule`, `Scheduler`, `ScheduleFactory`, `ScheduleType`, and `ScheduleRegistry` interfaces for schedule extensions
+- `ScheduleManager` to register schedule types, access loaded schedules by identifier, and persist per-schedule state
+- `GameTimeService`, `GameTimeSource`, and `GameTimeChangeListener` interfaces for world and plugin-provided time
+- `BetonQuestApi::schedules` to retrieve the schedule manager
 #### Changed
+- `CatchupStrategy` is now part of the API module
 #### Deprecated
 #### Removed
 ### Library
