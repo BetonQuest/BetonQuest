@@ -40,6 +40,6 @@ public class ConstantPlaceholderFactory implements PlayerPlaceholderFactory, Pla
                 .invalidate(section::isConfigurationSection, "Path '%s' is not a constant but a configuration section")
                 .validate(section::contains, "Constant '%s' does not exist in the 'constants' section")
                 .map(section::getString).get();
-        return new NullablePlaceholderAdapter(new ConstantPlaceholder(constant));
+        return new NullablePlaceholderAdapter(new ConstantPlaceholder(instruction.chainForArgument(constant.getValue(null)).string().get()));
     }
 }
