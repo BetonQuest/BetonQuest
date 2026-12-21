@@ -128,14 +128,14 @@
           "features": [
             "- New actions: particle, projectile, boostelytra",
             "- New condition: state",
-            "- New objective: lectern, portal"
+            "- New objectives: lectern, portal",
+            "- New placeholders: function, held"
           ]
         },
         "south-west": {
           "title": "Placeholder Escaping",
           "features": [
             "- Placeholders now supported their own quoting syntax",
-            "- A new function placeholder can be used to get the value of a function",
             "- Placeholders may contain spaces in quotes now"
           ]
         },

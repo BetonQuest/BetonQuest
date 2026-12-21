@@ -5,7 +5,7 @@ import org.betonquest.betonquest.api.QuestException;
 import org.jetbrains.annotations.Contract;
 
 /**
- * A parser can convert a plain string into formatted components and back.
+ * A parser can convert a string into formatted components and back.
  *
  * @since 3.0.0
  */
@@ -23,7 +23,7 @@ public interface TextParser {
     Component parse(String text) throws QuestException;
 
     /**
-     * Serialize a component into a plain string.
+     * Serialize a component into a string.
      *
      * @param component the component to serialize
      * @return the serialized string

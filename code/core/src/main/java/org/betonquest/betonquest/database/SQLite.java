@@ -295,7 +295,8 @@ public class SQLite extends Database {
                 final FontRegistry fontRegistry = new DefaultFontRegistry(defaultkey);
                 final BookPageWrapper bookPageWrapper = new BookPageWrapper(fontRegistry, 114, 14);
 
-                final TextParser textParser = new LegacyParser(LegacyComponentSerializer.legacySection());
+                final TextParser textParser = new LegacyParser(LegacyComponentSerializer.legacySection(),
+                        message -> message.replace("_", " "));
 
                 @SuppressWarnings({"DataFlowIssue", "NullAway"}) final ArgumentParsers argumentParsers = new DefaultArgumentParsers(
                         (profile, itemIdentifier) -> null,
