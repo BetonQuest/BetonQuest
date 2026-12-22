@@ -59,6 +59,7 @@ public class ActionTestAction extends AbstractTestAction {
      * @param testMessages      the messages to log when the test succeeds or fails
      * @param resetAction       the optional action to execute after the test
      */
+    @SuppressWarnings("PMD.ExcessiveParameterList")
     public ActionTestAction(final BetonQuestLogger log, final Identifier testIdentifier, final ActionManager actionManager,
                             final ConditionManager conditionManager, final Argument<ActionIdentifier> actionToTest,
                             final Argument<ConditionIdentifier> conditionToTest, final FlagArgument<Boolean> testIndependently,
