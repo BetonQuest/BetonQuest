@@ -11,6 +11,7 @@ import org.betonquest.betonquest.mc_1_20_6.particle.datafunction.ColorProvider;
 import org.betonquest.betonquest.mc_1_20_6.particle.datafunction.FloatProvider;
 import org.betonquest.betonquest.mc_1_20_6.particle.datafunction.IntegerProvider;
 import org.betonquest.betonquest.mc_1_20_6.particle.datafunction.VibrationProvider;
+import org.betonquest.betonquest.mc_1_20_6.quest.placeholder.experience.ExperiencePlaceholderFactory;
 import org.betonquest.betonquest.mc_1_20_6.quest.placeholder.held.reader.UpdatedPotionReader;
 import org.betonquest.betonquest.quest.placeholder.held.ItemPropertyReaders;
 
@@ -47,6 +48,8 @@ public class BundledMC_1_20_6 implements Integration {
 
         final ItemPropertyReaders propertyReaders = betonQuest.getComponentLoader().get(ItemPropertyReaders.class);
         propertyReaders.registerReader("potion", new UpdatedPotionReader());
+
+        api.placeholders().registry().register("experience", new ExperiencePlaceholderFactory());
     }
 
     @Override
