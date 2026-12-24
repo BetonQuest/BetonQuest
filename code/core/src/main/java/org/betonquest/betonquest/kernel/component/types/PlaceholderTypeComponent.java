@@ -16,6 +16,7 @@ import org.betonquest.betonquest.lib.dependency.component.AbstractCoreComponent;
 import org.betonquest.betonquest.quest.placeholder.condition.ConditionPlaceholderFactory;
 import org.betonquest.betonquest.quest.placeholder.constant.ConstantPlaceholderFactory;
 import org.betonquest.betonquest.quest.placeholder.eval.EvalPlaceholderFactory;
+import org.betonquest.betonquest.quest.placeholder.experience.ExperiencePlaceholderFactory;
 import org.betonquest.betonquest.quest.placeholder.function.FunctionPlaceholderFactory;
 import org.betonquest.betonquest.quest.placeholder.item.ItemDurabilityPlaceholderFactory;
 import org.betonquest.betonquest.quest.placeholder.item.ItemPlaceholderFactory;
@@ -96,5 +97,6 @@ public class PlaceholderTypeComponent extends AbstractCoreComponent {
         placeholderTypes.registerCombined("translate", new TranslatePlaceholderFactory(instructions));
         placeholderTypes.registerCombined("version", new VersionPlaceholderFactory(plugin));
         placeholderTypes.registerCombined("world", new WorldPlaceholderFactory());
+        placeholderTypes.register("experience", new ExperiencePlaceholderFactory());
     }
 }

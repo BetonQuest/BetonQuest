@@ -57,6 +57,21 @@ If you want to parse a placeholder from a different package,
 follow the same syntax as you would [working across packages](https://betonquest.org/3.0-DEV/Documentation/Scripting/Packages-%26-Templates/#defining-features).
 The proper syntax is `%questPackage>constant.constantName%`.
 
+## `Experience`
+
+__Context__: @snippet:placeholder-meta:online@  
+__Syntax__: `experience.{level}`  
+__Description__: Represents the player's total experience points or level.
+
+| Parameter          | Type                   | Explanation                                             |
+|--------------------|------------------------|---------------------------------------------------------|
+| level <br>[Boolean] | Flag <br>[false, true] | Returns the player's current level instead of total XP. |
+
+```scss title="Examples"
+%experience%
+%experience.{level}%
+```
+
 ## `Eval`
 
 __Context__: @snippet:placeholder-meta:independent@  
