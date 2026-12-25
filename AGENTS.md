@@ -9,21 +9,27 @@
 - `code/lib`: Shared utilities and internal abstractions. Default implementations for api interfaces.
 - `code/compatibility`: Multiple integrations with other plugins.
 - `code/mc_*`: Version-specific implementations for different Minecraft versions.
-- `code/build`: The parent module to build the project.
+- `code/build`: Plugin assembly and entry module; produces the final `BetonQuest.jar`.
+- `code/testing`: Optional test-support elements, bundled only with the `Bundled-Tests` profile.
 
 ### 2.1. Module Dependencies
 - `code/lib` depends on `code/api`.
 - `code/core` depends on `code/lib`.
 - `code/compatibility` depends on `code/core`.
-- `code/mc_*` depends on `code/core`.
-- `code/build` depends on all other code modules.
+- `code/mc_*` depends on `code/core`; `code/mc_1_21_4` additionally depends on `code/mc_1_20_6`.
+- `code/testing` depends on `code/core`.
+- `code/build` depends on `code/core`, `code/mc_*`, and `code/compatibility`.
+
+Never make a lower module depend on a higher one. Version- or platform-specific code belongs in its own module, not in
+`code/api` or `code/lib`.
 
 ## 3. Entry Points
 
 ### 3.1. Implementation
-- `BetonQuest.java` (`code/core`): The main entry point for the plugin.
+- `BetonQuestPlugin.java` (`code/build`): Actual plugin main class from `plugin.yml`; extends `BetonQuest`.
+- `BetonQuest.java` (`code/core`): Plugin lifecycle and component bootstrap.
 - `QuestManager.java` (`code/core`): Responsible for loading and managing quest packages.
-- `BetonQuestComponents.java` (`code/core`): Provides access to a component list of the plugin.
+- `BetonQuestComponents.java` (`code/core`): Registers the default core components.
 - `IntegrationManager.java` (`code/core`): Manages integration with other plugins.
 
 ### 3.2. API
@@ -40,30 +46,53 @@
 - `docs/Participate/Process/Docs/Style-Definitions.md`: The style guide for documentation.
 - `docs/Participate/Process`: How to contribute to the project.
 - `docs/Participate/Process/AI-Usage.md`: Guidelines for AI usage.
+- `.junie/rules/`: Always apply those rules when necessary.
+- `.junie/skills/`: Use the matching skills when required.
 - `mkdocs.yml`: The configuration file for MkDocs.
 - `.github/`: GitHub Actions workflows and configuration.
 - `CHANGELOG.md`: A user-facing log of changes to the project.
 - `API-CHANGELOG.md`: A developer-facing log of changes to the public API.
 
-### 4. Testing & Quality
-- **Frameworks:** JUnit 5 (Unit Tests), Mockito (Mocking).
-- **Conventions:** Test methods are named using `snake_case`. Integration tests are suffixed with `IT`.
+## 4. Working on the Codebase
+
+Before editing, do this in order:
+1. Read this file, the relevant `.junie/rules/`, and the relevant `docs/Participate/Process` pages: `AI-Usage.md`,
+   `Submitting-Changes.md`, `Code/Checking-Requirements.md`, and for docs `Docs/Guidelines.md` and
+   `Docs/Style-Definitions.md`.
+2. Locate the code and trace its callers, registrations, compatibility modules, tests, and docs. Do not change a method
+   without knowing who calls it.
+3. Find at least one existing upstream implementation of the same pattern and follow it.
+4. Choose the smallest change that solves the root cause. State any assumption you cannot verify.
+
+## 5. Testing & Quality
+- **Frameworks:** JUnit Jupiter (JUnit 6 via parent POM), Mockito.
+- **Conventions:** Test methods are named using `snake_case`. Integration tests are suffixed with `IT`. Tests should be
+  independent and precise rather than exhaustive.
+- **Null safety:** NullAway is enforced. Assume non-null by default and annotate nullable parameters, return values, and
+  fields with `@Nullable` from `org.jetbrains.annotations`.
 - **Utilities:**
-    - `BetonQuestLoggerExtension`: Used for testing log outputs.
+    - `BetonQuestLoggerExtension`: Injects mocks for `BetonQuestApi`, `BetonQuestLogger`, and `BetonQuestLoggerFactory`.
     - `BukkitSchedulerMock`: Simulates server ticks and asynchronous tasks.
     - `@VisibleForTesting` (JetBrains): Marks package-private elements that are accessible for testing purposes only.
 - **Verification:** Make sure the project passes all checks before committing.
-    - Code changes can be verified locally using the maven verify goal.
-    - Documentation changes can be verified using the mkdocs build command.
+    - Code changes can be verified locally using `./mvnw verify` (Windows: `.\mvnw.cmd verify`).
+    - Use `-P Test-None` to skip tests or `-P Test-All` to run all tests. Targeted builds need `-pl <module> -am`.
+    - Documentation changes can be verified using `pip install ./docs` and `mkdocs build --strict`.
+    - Run `./mvnw editorconfig:format` to fix formatting violations automatically.
 
-## 5. Don'ts
-- **DO NOT** add comments to code. Either use Javadocs where applicable or just don't.
-- **DO NOT** add dependencies to the project.
-- **DO NOT** use the singleton pattern, similar static access methods, and other antipatterns.
-- **DO NOT** use features from newer Java versions than the target version.
+## 6. Don'ts
+- **DO NOT** use features from newer Java versions than Java 17.
+- **DO NOT** add dependencies or change dependency versions in POM files unless explicitly requested.
+- **DO NOT** add inline code comments; use Javadoc where applicable (required PMD markers like `/* default */` are
+  allowed).
+- **DO NOT** introduce new singletons or static global access; use constructor injection and the component system
+  instead.
 - **DO NOT** use reflection if avoidable by better structure or modularization.
+- **DO NOT** create or manage threads manually (e.g., `new Thread(...)`, `ExecutorService`, or `CompletableFuture` for
+  scheduling); use the Paper/Bukkit scheduler API (`Bukkit.getScheduler()` with `runTask`, `runTaskLater`,
+  `runTaskTimer`, and their async variants) instead if not clearly stated otherwise.
 
-## 6. Glossary
+## 7. Glossary
 - **Quest Package:** The primary organizational unit. A folder containing a `package.yml` in `QuestPackages/`. It
   encapsulates all related script files and elements. *Reference:* `docs/Documentation/Basics/Packages-&-Templates.md`
 - **Identifier:** A unique name for an element. Format: `package>identifier` for global access or `identifier` for local
@@ -88,5 +117,5 @@
 - **Placeholder:** A variable that can be used in an instruction. Note: Historically called "Variables" in older
   versions. *Reference:* `docs/Documentation/Reference/Placeholders-List.md`
 
-## 7. Disclosure
+## 8. Disclosure
 - Always disclose AI usage in pull requests.
