@@ -41,6 +41,7 @@ import org.betonquest.betonquest.quest.objective.npc.NpcInteractObjectiveFactory
 import org.betonquest.betonquest.quest.objective.npc.NpcRangeObjectiveFactory;
 import org.betonquest.betonquest.quest.objective.password.PasswordObjectiveFactory;
 import org.betonquest.betonquest.quest.objective.pickup.PickupObjectiveFactory;
+import org.betonquest.betonquest.quest.objective.portal.PortalObjectiveFactory;
 import org.betonquest.betonquest.quest.objective.resourcepack.ResourcepackObjectiveFactory;
 import org.betonquest.betonquest.quest.objective.ride.RideObjectiveFactory;
 import org.betonquest.betonquest.quest.objective.shear.ShearObjectiveFactory;
@@ -114,6 +115,7 @@ public class ObjectiveTypeComponent extends AbstractCoreComponent {
         objectiveTypes.register("password", new PasswordObjectiveFactory(actionManager));
         objectiveTypes.register("pickup", new PickupObjectiveFactory());
         objectiveTypes.register("point", new PointObjectiveFactory(dataStorage));
+        objectiveTypes.register("portal", new PortalObjectiveFactory());
         objectiveTypes.register("ride", new RideObjectiveFactory());
         objectiveTypes.register("shear", new ShearObjectiveFactory());
         objectiveTypes.register("smelt", new SmeltingObjectiveFactory());
