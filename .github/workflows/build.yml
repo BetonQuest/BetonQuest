@@ -21,12 +21,44 @@ jobs:
       VERSION_IS_NEW: ${{ steps.version.outputs.VERSION_IS_NEW }}
       SKIP_MODULES: ${{ steps.modules.outputs.SKIP_MODULES }}
       API_CHANGE: ${{ steps.changes.outputs.API_CHANGE }}
+      TESTING_CHANGE: ${{ steps.testing_changes.outputs.TESTING_CHANGE }}
 
     steps:
       - name: Checkout source code
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: Determine testing changes
+        id: testing_changes
+        shell: bash --noprofile --norc -euo pipefail {0}
+        run: |
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            BASE_SHA="$PR_BASE_SHA"
+            TARGET_SHA="$PR_HEAD_SHA"
+          else
+            BASE_SHA="$BEFORE_SHA"
+            TARGET_SHA="$HEAD_SHA"
+          fi
+
+          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]] || ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            BASE_SHA="$(git merge-base origin/main "$TARGET_SHA")"
+          elif [[ "$EVENT_NAME" == "pull_request" ]]; then
+            BASE_SHA="$(git merge-base "$BASE_SHA" "$TARGET_SHA")"
+          fi
+
+          if git diff --quiet "$BASE_SHA" "$TARGET_SHA" -- code/testing; then
+            echo "No changes in testing module."
+            echo "TESTING_CHANGE=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Changes in testing module detected."
+            echo "TESTING_CHANGE=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_SHA: ${{ github.sha }}
       - uses: BetonQuest/Workflows/.github/actions/version@main
         id: version
         with:
@@ -199,10 +231,40 @@ jobs:
             target/docs/
             !target/docs/DocsChanges.patch
 
+  build-testing:
+    name: Build Testing
+    if: needs.prepare.outputs.TESTING_CHANGE == 'true'
+    needs: [ prepare ]
+    runs-on: ubuntu-latest
+
+    env:
+      VERSION: ${{ needs.prepare.outputs.VERSION }}
+      VERSION_TYPE: ${{ needs.prepare.outputs.VERSION_TYPE }}
+      VERSION_MAVEN: ${{ needs.prepare.outputs.VERSION_MAVEN }}
+      VERSION_IS_NEW: ${{ needs.prepare.outputs.VERSION_IS_NEW }}
+      SKIP_MODULES: ${{ needs.prepare.outputs.SKIP_MODULES }}
+      API_CHANGE: ${{ needs.prepare.outputs.API_CHANGE }}
+      TESTING_CHANGE: ${{ needs.prepare.outputs.TESTING_CHANGE }}
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+      - uses: BetonQuest/Workflows/.github/actions/setup-java-maven@main
+        with:
+          JAVA_CACHE: 'maven'
+          MAVEN_BUILD_DIR: 'target/code'
+          MAVEN_WRAPPER_DIR: '~/.m2/wrapper'
+          JAVA_OVERRIDE: 25
+      - name: Build testing with Maven. Phase 'verify'
+        shell: bash --noprofile --norc -euo pipefail {0}
+        run: |
+          if [ $VERSION_TYPE == 'release' ]; then CHANGELIST=-Dchangelist=; fi
+          ./mvnw ${CHANGELIST-} -P Test-All -B --projects ':testing' verify
+
   deploy-code:
     name: Deploy Code
-    if: "needs.prepare.outputs.VERSION_TYPE == 'release' || needs.prepare.outputs.VERSION_TYPE == 'development'"
-    needs: [ prepare, build-code, build-docs ]
+    if: "always() && !cancelled() && !failure() && ( needs.prepare.outputs.VERSION_TYPE == 'release' || needs.prepare.outputs.VERSION_TYPE == 'development' )"
+    needs: [ prepare, build-code, build-docs, build-testing ]
     runs-on: ubuntu-latest
 
     env:
@@ -258,7 +320,7 @@ jobs:
       group: gh-pages-deploy
       queue: max
     if: "always() && !cancelled() && !failure() && ( needs.prepare.outputs.VERSION_TYPE == 'release' || needs.prepare.outputs.VERSION_TYPE == 'development' )"
-    needs: [ prepare, build-code, build-docs ]
+    needs: [ prepare, build-code, build-docs, build-testing ]
     runs-on: ubuntu-latest
 
     env:
@@ -309,8 +371,8 @@ jobs:
 
   create-release:
     name: Create GitHub Release
-    if: "needs.prepare.outputs.VERSION_TYPE == 'release'"
-    needs: [ prepare, build-code, build-docs, deploy-code, deploy-docs ]
+    if: "always() && !cancelled() && !failure() && needs.prepare.outputs.VERSION_TYPE == 'release'"
+    needs: [ prepare, build-code, build-docs, build-testing, deploy-code, deploy-docs ]
     runs-on: ubuntu-latest
 
     env:
@@ -356,7 +418,7 @@ jobs:
   publish-prepare:
     name: Publish Prepare
     if: "always() && !cancelled() && ( needs.prepare.outputs.VERSION_TYPE == 'release' || needs.prepare.outputs.VERSION_TYPE == 'development' && needs.prepare.outputs.VERSION_IS_NEW == 'true' )"
-    needs: [ prepare, build-code, build-docs, deploy-code, deploy-docs, create-release ]
+    needs: [ prepare, build-code, build-docs, build-testing, deploy-code, deploy-docs, create-release ]
     runs-on: ubuntu-latest
 
     env:
@@ -430,7 +492,7 @@ jobs:
   discord-publish:
     name: Discord Publish
     if: "always() && !cancelled() && ( needs.prepare.outputs.VERSION_TYPE == 'release' || needs.prepare.outputs.VERSION_TYPE == 'development' && ( needs.prepare.outputs.VERSION_IS_NEW == 'true' || failure() ) )"
-    needs: [ prepare, build-code, build-docs, deploy-code, deploy-docs, create-release, publish-prepare ]
+    needs: [ prepare, build-code, build-docs, build-testing, deploy-code, deploy-docs, create-release, publish-prepare ]
     runs-on: ubuntu-latest
 
     env:
@@ -450,7 +512,7 @@ jobs:
         if: always() && !cancelled()
         shell: bash --noprofile --norc -euo pipefail {0}
         run: |
-          if [[ "$PREPARE" == "failure" || "$BUILD_CODE" == "failure" || "$BUILD_DOCS" == "failure" || "$DEPLOY_CODE" == "failure" || "$DEPLOY_DOCS" == "failure" || "$CREATE_RELEASE" == "failure" || "$PUBLISH_PREPARE" == "failure" ]]; then
+          if [[ "$PREPARE" == "failure" || "$BUILD_CODE" == "failure" || "$BUILD_DOCS" == "failure" || "$BUILD_TESTING" == "failure" || "$DEPLOY_CODE" == "failure" || "$DEPLOY_DOCS" == "failure" || "$CREATE_RELEASE" == "failure" || "$PUBLISH_PREPARE" == "failure" ]]; then
             echo "JOB_STATUS=failure" >> "$GITHUB_ENV"
           else
             echo "JOB_STATUS=success" >> "$GITHUB_ENV"
@@ -459,6 +521,7 @@ jobs:
           PREPARE: ${{ needs.prepare.result }}
           BUILD_CODE: ${{ needs.build-code.result }}
           BUILD_DOCS: ${{ needs.build-docs.result }}
+          BUILD_TESTING: ${{ needs.build-testing.result }}
           DEPLOY_CODE: ${{ needs.deploy-code.result }}
           DEPLOY_DOCS: ${{ needs.deploy-docs.result }}
           CREATE_RELEASE: ${{ needs.create-release.result }}
@@ -478,7 +541,7 @@ jobs:
   hangar-publish:
     name: Hangar Publish
     if: "always() && !cancelled() && !failure() && ( needs.prepare.outputs.VERSION_TYPE == 'release' || needs.prepare.outputs.VERSION_TYPE == 'development' && needs.prepare.outputs.VERSION_IS_NEW == 'true' )"
-    needs: [ prepare, build-code, build-docs, deploy-code, deploy-docs, create-release, publish-prepare ]
+    needs: [ prepare, build-code, build-docs, build-testing, deploy-code, deploy-docs, create-release, publish-prepare ]
     runs-on: ubuntu-latest
 
     env:
@@ -520,7 +583,7 @@ jobs:
   modrinth-publish:
     name: Modrinth Publish
     if: "always() && !cancelled() && !failure() && ( needs.prepare.outputs.VERSION_TYPE == 'release' || needs.prepare.outputs.VERSION_TYPE == 'development' && needs.prepare.outputs.VERSION_IS_NEW == 'true' )"
-    needs: [ prepare, build-code, build-docs, deploy-code, deploy-docs, create-release, publish-prepare ]
+    needs: [ prepare, build-code, build-docs, build-testing, deploy-code, deploy-docs, create-release, publish-prepare ]
     runs-on: ubuntu-latest
 
     env:
