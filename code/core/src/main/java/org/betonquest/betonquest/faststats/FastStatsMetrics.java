@@ -7,6 +7,7 @@ import dev.faststats.bukkit.FastStatsBukkit;
 import dev.faststats.data.Metric;
 import org.bukkit.plugin.Plugin;
 
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -62,7 +63,24 @@ public class FastStatsMetrics {
                 .anonymize("^[\\w-.]+@([\\w-]+\\.)+[\\w-]{2,4}$", "[[E-MAIL]]")
                 .anonymize("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "[[UUID]]")
                 .ignoreError(OutOfMemoryError.class)
-                .ignoreError(StackOverflowError.class);
+                .ignoreError(StackOverflowError.class)
+                .addExclusionRule((thread, error) -> isExternalError(error));
+    }
+
+    private boolean isExternalError(final Throwable error) {
+        for (final StackTraceElement element : error.getStackTrace()) {
+            if (element.getClassName().startsWith("org.betonquest")) {
+                return false;
+            }
+            final String classLoaderName = element.getClassLoaderName();
+            if (classLoaderName == null) {
+                continue;
+            }
+            if (classLoaderName.toLowerCase(Locale.ROOT).endsWith(".jar")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
