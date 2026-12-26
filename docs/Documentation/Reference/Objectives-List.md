@@ -762,6 +762,25 @@ objectives:
 | _amount_ | 100            | Shows the amount of points to reach.                     |
 | _left_   | 8              | Shows the amount of points that still need to be gained. |
 
+## `Portal`
+
+__Context__: @snippet:objective-meta:online@  
+__Syntax__: `portal [from] [to]`  
+__Description__: The player has to exit a portal with optionally specified source and destination worlds.
+
+Both world filters are optional and can be used independently. If a filter is not set, any world matches that side of the trip.
+
+| Parameter       | Type               | Explanation                                      |
+|-----------------|--------------------|--------------------------------------------------|
+| from<br>[World] | Optional<br>[None] | The world the player must enter the portal from. |
+| to<br>[World]   | Optional<br>[None] | The world the player must arrive in.             |
+
+```YAML title="Examples"
+objectives:
+  netherPortal: "portal from:world to:world_nether"
+  leaveNether: "portal from:world_nether"
+```
+
 ## `ResourcePack`
 
 __Context__: @snippet:objective-meta:online@  

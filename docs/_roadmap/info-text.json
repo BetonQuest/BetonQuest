@@ -128,7 +128,7 @@
           "features": [
             "- New actions: particle, projectile, boostelytra",
             "- New condition: state",
-            "- New objective: lectern"
+            "- New objective: lectern, portal"
           ]
         },
         "south-west": {
