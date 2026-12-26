@@ -28,7 +28,7 @@ import static org.mockito.Mockito.*;
 class DefaultEventListenerGroupTest {
 
     @Mock
-    private static Plugin plugin;
+    private Plugin plugin;
 
     @Mock
     private BetonQuestLogger logger;

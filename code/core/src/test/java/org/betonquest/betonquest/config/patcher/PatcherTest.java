@@ -8,7 +8,6 @@ import org.betonquest.betonquest.lib.config.patcher.DefaultPatchTransformerRegis
 import org.betonquest.betonquest.lib.config.patcher.Patcher;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,7 +31,7 @@ import static org.mockito.Mockito.*;
 @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
 class PatcherTest {
 
-    private static DefaultPatchTransformerRegistry registry;
+    private DefaultPatchTransformerRegistry registry;
 
     private FileConfigAccessor config;
 
@@ -45,13 +44,9 @@ class PatcherTest {
     @Mock
     private BetonQuestLogger logger;
 
-    @BeforeAll
-    static void setUp() {
-        registry = new DefaultPatchTransformerRegistry();
-    }
-
     @BeforeEach
     void setupConfig(@TempDir final Path tempDir) throws IOException, InvalidConfigurationException {
+        registry = new DefaultPatchTransformerRegistry();
         config = createConfigAccessorFromResources(tempDir, "config.yml", "src/test/resources/config/config.yml");
         resource = createConfigAccessorFromResources(tempDir, "resource.yml", "src/test/resources/config/resource.yml");
         patch = createConfigAccessorFromResources(tempDir, "config.patch.yml", "src/test/resources/config/config.patch.yml");

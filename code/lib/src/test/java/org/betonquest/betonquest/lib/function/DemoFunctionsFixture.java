@@ -13,6 +13,7 @@ import org.betonquest.betonquest.lib.function.assignment.StringSourceAssignment;
 import org.betonquest.betonquest.lib.function.token.DefaultTokens;
 import org.betonquest.betonquest.lib.function.token.FunctionToken;
 import org.betonquest.betonquest.lib.function.token.FunctionTokenType;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.provider.Arguments;
 
 import java.util.ArrayList;
@@ -25,8 +26,8 @@ import java.util.stream.Stream;
 
 import static org.mockito.Mockito.*;
 
-@SuppressWarnings({"PMD.ShortMethodName", "PMD.InstantiableUtilityClass",
-        "PMD.AvoidLiteralsInIfCondition", "PMD.MutableStaticState", "PMD.CyclomaticComplexity", "PMD.CognitiveComplexity"})
+@SuppressWarnings({"PMD.ShortMethodName",
+        "PMD.AvoidLiteralsInIfCondition", "PMD.CyclomaticComplexity", "PMD.CognitiveComplexity"})
 class DemoFunctionsFixture {
 
     private static final MathFunction MAX = new MathFunction() {
@@ -55,18 +56,11 @@ class DemoFunctionsFixture {
 
     private static final Set<Arguments> VALID_FUNCTIONS = new HashSet<>();
 
-    protected static FunctionProvider functionProvider;
-
     static {
-        try {
-            functionProvider = mock(FunctionProvider.class);
-            when(functionProvider.getSubRoutine(eq("max"))).thenReturn(MAX);
-            when(functionProvider.getFunction(eq("max"))).thenReturn(MAX);
-            generate();
-        } catch (final QuestException e) {
-            throw new ExceptionInInitializerError(e);
-        }
+        generate();
     }
+
+    protected FunctionProvider functionProvider;
 
     private static FunctionToken fob() {
         return DefaultTokens.FUNCTION_OPEN_BRACKET;
@@ -308,5 +302,12 @@ class DemoFunctionsFixture {
                 List.of(q("f"), dob(), q("x"), dcb(), s(), op("="), s(), id("{func}")));
         invalidFunc("f", List.of(q("f")));
         invalidFunc("f(x)=y", List.of(q("f"), dob(), q("x"), dcb(), op("="), q("y")));
+    }
+
+    @BeforeEach
+    void setupFunctionProvider() throws QuestException {
+        functionProvider = mock(FunctionProvider.class);
+        when(functionProvider.getSubRoutine(eq("max"))).thenReturn(MAX);
+        when(functionProvider.getFunction(eq("max"))).thenReturn(MAX);
     }
 }

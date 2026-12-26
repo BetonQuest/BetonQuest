@@ -1,5 +1,6 @@
 package org.betonquest.betonquest.lib.config.util;
 
+import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
 import org.bukkit.configuration.Configuration;
@@ -25,9 +26,9 @@ import static org.mockito.Mockito.*;
 public abstract class AbstractConfigBaseTest<T extends ConfigurationSection> {
 
     /**
-     * The mocked {@link World} instance for testing.
+     * The mocked valid {@link World} instance for testing.
      */
-    protected static final World WORLD = mock(World.class, "ValidWorld");
+    protected final World world;
 
     /**
      * The mocked invalid {@link World} instance for testing.
@@ -46,6 +47,13 @@ public abstract class AbstractConfigBaseTest<T extends ConfigurationSection> {
      */
     public AbstractConfigBaseTest(final T config) {
         this.config = config;
+        final Location location = config.getLocation("location");
+        if (location == null) {
+            world = mock(World.class, "ValidWorld");
+        } else {
+            final World locationWorld = location.getWorld();
+            world = locationWorld == null ? mock(World.class, "ValidWorld") : locationWorld;
+        }
     }
 
     /**
@@ -82,7 +90,7 @@ public abstract class AbstractConfigBaseTest<T extends ConfigurationSection> {
                 .setupVector()
                 .setupColor()
                 .setupSection()
-                .setupLocation(WORLD)
+                .setupLocation()
                 .setupItem()
                 .setupOfflinePlayer(UUID.fromString("eba17d33-959d-42a7-a4d9-e9aebef5969e"))
                 .build();
@@ -120,7 +128,7 @@ public abstract class AbstractConfigBaseTest<T extends ConfigurationSection> {
                 .setupIntegerList()
                 .setupCharacterList()
                 .setupVector()
-                .setupLocation(WORLD)
+                .setupLocation()
                 .setupBoolean()
                 .setupList()
                 .setupBooleanList()
@@ -161,7 +169,7 @@ public abstract class AbstractConfigBaseTest<T extends ConfigurationSection> {
                 .setupIntegerList()
                 .setupCharacterList()
                 .setupVector()
-                .setupLocation(WORLD)
+                .setupLocation()
                 .build();
     }
 

@@ -3,7 +3,7 @@ package org.betonquest.betonquest.logger.format;
 import org.betonquest.betonquest.api.logger.LogSource;
 import org.betonquest.betonquest.logger.BetonQuestLogRecord;
 import org.bukkit.plugin.Plugin;
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.logging.Level;
@@ -31,15 +31,15 @@ class ChatFormatterTest {
     /**
      * The mocked plugin instance.
      */
-    private static Plugin plugin;
+    private Plugin plugin;
 
     /**
      * The mocked plugin instance from an extension.
      */
-    private static Plugin pluginExtension;
+    private Plugin pluginExtension;
 
-    @BeforeAll
-    static void setup() {
+    @BeforeEach
+    void setup() {
         plugin = mock(Plugin.class);
         pluginExtension = mock(Plugin.class);
         when(plugin.getName()).thenReturn("BetonQuest");

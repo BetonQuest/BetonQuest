@@ -28,7 +28,7 @@ import static org.mockito.Mockito.*;
 class DefaultProxyListenerTest {
 
     @Mock
-    private static Plugin plugin;
+    private Plugin plugin;
 
     private static Listener empty() {
         return new Listener() {
