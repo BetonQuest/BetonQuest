@@ -9,8 +9,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.plugin.EventExecutor;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredListener;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -53,24 +52,20 @@ class DefaultProxyListenerTest {
     @Nested
     class Listeners {
 
-        private static MockedStatic<PlayerJumpEvent> mockedStatic;
+        private MockedStatic<PlayerJumpEvent> mockedStatic;
 
         private DefaultProxyListener<PlayerJumpEvent> proxyListener;
 
-        @BeforeAll
-        static void setupBeforeAll() {
-            mockedStatic = mockStatic(PlayerJumpEvent.class);
-        }
-
-        @AfterAll
-        static void teardown() {
-            mockedStatic.close();
-        }
-
         @BeforeEach
         void setup() throws QuestException {
+            mockedStatic = mockStatic(PlayerJumpEvent.class);
             mockedStatic.when(PlayerJumpEvent::getHandlerList).thenReturn(spy(new HandlerList()));
             proxyListener = spy(new DefaultProxyListener<>(PlayerJumpEvent.class, empty(plugin)));
+        }
+
+        @AfterEach
+        void teardown() {
+            mockedStatic.close();
         }
 
         @Test
