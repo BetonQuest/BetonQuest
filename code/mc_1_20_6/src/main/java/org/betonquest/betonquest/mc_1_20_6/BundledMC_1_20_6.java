@@ -11,6 +11,8 @@ import org.betonquest.betonquest.mc_1_20_6.particle.datafunction.ColorProvider;
 import org.betonquest.betonquest.mc_1_20_6.particle.datafunction.FloatProvider;
 import org.betonquest.betonquest.mc_1_20_6.particle.datafunction.IntegerProvider;
 import org.betonquest.betonquest.mc_1_20_6.particle.datafunction.VibrationProvider;
+import org.betonquest.betonquest.mc_1_20_6.quest.placeholder.held.reader.UpdatedPotionReader;
+import org.betonquest.betonquest.quest.placeholder.held.ItemPropertyReaders;
 
 /**
  * Allows to register features with Minecraft 1.20.6.
@@ -42,6 +44,9 @@ public class BundledMC_1_20_6 implements Integration {
         particleProcessor.addDataFunctionProvider(new ColorProvider());
         particleProcessor.addDataFunctionProvider(new FloatProvider());
         particleProcessor.addDataFunctionProvider(new IntegerProvider());
+
+        final ItemPropertyReaders propertyReaders = betonQuest.getComponentLoader().get(ItemPropertyReaders.class);
+        propertyReaders.registerReader("potion", new UpdatedPotionReader());
     }
 
     @Override

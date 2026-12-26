@@ -38,4 +38,9 @@ public class DecidingTextParser implements TextParser {
         final TextParser parser = registry.get(result.parserId());
         return parser.parse(result.text());
     }
+
+    @Override
+    public String serialize(final Component component) throws QuestException {
+        throw new QuestException("DecidingTextParser cannot serialize components");
+    }
 }

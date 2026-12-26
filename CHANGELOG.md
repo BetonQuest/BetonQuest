@@ -19,6 +19,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `function` placeholder to get a function value
 - Package-specific cache stored in `.cache/packages/<package>.yml` accessible via `QuestPackage`
 - `portal` objective to track player portal exits
+- `held` placeholder to read properties from an item in a player's inventory
 ### Changed
 - `particle` action of EffectLib integration is now called `el_particle`
 - Schedule last execution times are now cached in each package's cache file under `schedules` instead of a single global file

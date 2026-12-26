@@ -2,6 +2,7 @@ package org.betonquest.betonquest.text.parser;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import org.betonquest.betonquest.api.QuestException;
 import org.betonquest.betonquest.api.text.TextParser;
 
 /**
@@ -26,5 +27,10 @@ public class MiniMessageParser implements TextParser {
     @Override
     public Component parse(final String text) {
         return miniMessage.deserialize(text);
+    }
+
+    @Override
+    public String serialize(final Component component) throws QuestException {
+        return miniMessage.serialize(component);
     }
 }
