@@ -4333,6 +4333,29 @@
     
 
 <li class="md-nav__item">
+  <a class="md-nav__link" href="#held">
+    <span class="md-ellipsis">
+
+      
+      
+        <span class="md-typeset">
+          <code>Held</code>
+        </span>
+
+      
+      
+    </span>
+  </a>
+
+  
+  
+</li>
+    
+    
+    
+    
+
+<li class="md-nav__item">
   <a class="md-nav__link" href="#item">
     <span class="md-ellipsis">
 
@@ -9225,6 +9248,29 @@
     
 
 <li class="md-nav__item">
+  <a class="md-nav__link" href="#held">
+    <span class="md-ellipsis">
+
+      
+      
+        <span class="md-typeset">
+          <code>Held</code>
+        </span>
+
+      
+      
+    </span>
+  </a>
+
+  
+  
+</li>
+    
+    
+    
+    
+
+<li class="md-nav__item">
   <a class="md-nav__link" href="#item">
     <span class="md-ellipsis">
 
@@ -9782,6 +9828,184 @@ You can translate the papiMode's result by changing the values of <code>conditio
 in the messages.yml config.</p>
 <div class="highlight"><span class="filename">Examples</span><pre><span></span><code><span class="err">%</span><span class="nt">globaltag</span><span class="nc">.test</span><span class="err">%</span>
 <span class="err">%</span><span class="nt">globaltag</span><span class="nc">.test.papiMode</span><span class="err">%</span>
+</code></pre></div>
+<h2 id="held"><code>Held</code><a class="headerlink" href="#held" title="Permanent link">🔗</a></h2>
+<p><strong>Context</strong>: <span class="twemoji account account-online" title="&lt;b&gt;Online&lt;/b&gt;&lt;br&gt; This placeholder can only be resolved on a player that is online."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m21.1 12.5 1.4 1.41-6.53 6.59L12.5 17l1.4-1.41 2.07 2.08zM10 17l3 3H3v-2c0-2.21 3.58-4 8-4l1.89.11zm1-13a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4"></path></svg></span><br>
+<strong>Syntax</strong>: <code>held.&lt;property&gt;.[slot].[cfg].[select].[parser].[def]</code><br>
+<strong>Description</strong>: Reads a property from the item in the selected inventory or equipment slot.</p>
+<p>If the selected slot is empty or contains air, or if the property reader returns no value for the item, the placeholder returns the <code>def</code> value, which is an empty string by default.
+Selection indices start at <code>0</code>, target the players inventory and ranges are inclusive. The <code>select</code> parameter only affects properties that support selecting indexed values.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>property <br>[<abbr title="Any concatenation of characters.">String</abbr>]</td>
+<td><abbr title="A required value must be defined at the correct position and without its name. It must not be absent or undefined.">Required</abbr></td>
+<td>The item property to read.</td>
+</tr>
+<tr>
+<td>slot <br>[EquipmentSlot/<abbr title="Any number representation that may also have decimal places.">Number</abbr>]</td>
+<td><abbr title="An optional value can be either absent with a default value or explicitly defined with a value.">Optional</abbr> <br>[HAND]</td>
+<td>An equipment slot name or numeric inventory slot index from which to read the item.</td>
+</tr>
+<tr>
+<td>cfg <br>[<abbr title="Any concatenation of characters.">String</abbr>]</td>
+<td><abbr title="An optional value can be either absent with a default value or explicitly defined with a value.">Optional</abbr> <br>[None]</td>
+<td>Additional values passed to the property reader; the interpretation depends on the property.</td>
+</tr>
+<tr>
+<td>select <br>[<abbr title="Any concatenation of characters.">String</abbr>]</td>
+<td><abbr title="An optional value can be either absent with a default value or explicitly defined with a value.">Optional</abbr> <br>[All]</td>
+<td>Selects zero-based indices and inclusive ranges separated by commas, where supported by the property.</td>
+</tr>
+<tr>
+<td>parser <br>[<abbr title="Any concatenation of characters.">String</abbr>]</td>
+<td><abbr title="An optional value can be either absent with a default value or explicitly defined with a value.">Optional</abbr> <br>[From config]</td>
+<td>The text parser used by text-valued properties; defaults to the <code>text_parser</code> config value (<code>legacyminimessage</code> by default).</td>
+</tr>
+<tr>
+<td>def <br>[<abbr title="Any concatenation of characters.">String</abbr>]</td>
+<td><abbr title="An optional value can be either absent with a default value or explicitly defined with a value.">Optional</abbr> <br>[Empty]</td>
+<td>The value to return if the slot is empty/air or the property reader returns no value.</td>
+</tr>
+</tbody>
+</table>
+<details class="example">
+<summary>Available Properties</summary>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Config values (default in <strong>bold</strong>)</th>
+<th>Description</th>
+<th>Example outputs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>amount</code></td>
+<td>—</td>
+<td>Current itemstack amount.</td>
+<td><code>21</code>, <code>42</code></td>
+</tr>
+<tr>
+<td><code>banner</code></td>
+<td>—</td>
+<td>All banner patterns as comma-separated <code>color:type</code> list. (selectable)</td>
+<td><code>RED:STRIPE_DOWN,BLUE:CIRCLE</code></td>
+</tr>
+<tr>
+<td><code>book</code></td>
+<td><code>author</code>, <code>generation</code>, <code>pages</code>, <code>pages-count</code>, <strong><code>title</code></strong></td>
+<td>The property of a book. (pages are selectable)</td>
+<td><code>My Book</code></td>
+</tr>
+<tr>
+<td><code>color</code></td>
+<td>—</td>
+<td>Dye color or RGB hex value.</td>
+<td><code>RED</code>, <code>#43af3b</code></td>
+</tr>
+<tr>
+<td><code>durability</code></td>
+<td><strong><code>remaining</code></strong>, <code>max</code></td>
+<td>Remaining or maximum durability.</td>
+<td><code>240</code></td>
+</tr>
+<tr>
+<td><code>enchants</code></td>
+<td><code>sorted</code></td>
+<td>All enchantments as comma-separated <code>key:level</code> list. Can be pre-sorted. (selectable)</td>
+<td><code>minecraft:sharpness:5</code></td>
+</tr>
+<tr>
+<td><code>firework</code></td>
+<td><strong><code>effects</code></strong>, <code>power</code></td>
+<td>All effects or rocket power. (effects are selectable)</td>
+<td><code>BALL:RED:BLUE:true:false</code></td>
+</tr>
+<tr>
+<td><code>flags</code></td>
+<td>—</td>
+<td>All item flags. (selectable)</td>
+<td><code>HIDE_ATTRIBUTES,HIDE_ENCHANTS</code></td>
+</tr>
+<tr>
+<td><code>head</code></td>
+<td><strong><code>name</code></strong>, <code>uuid</code>, <code>texture</code></td>
+<td>Owner name, UUID, or texture of a head.</td>
+<td><code>Notch</code></td>
+</tr>
+<tr>
+<td><code>lore</code></td>
+<td>—</td>
+<td>All lore lines, separated by commas. (Selectable)</td>
+<td><code>Line 1,Line 2</code></td>
+</tr>
+<tr>
+<td><code>max-stack</code></td>
+<td>—</td>
+<td>Maximum stack size associated with the material type.</td>
+<td><code>16</code>, <code>64</code></td>
+</tr>
+<tr>
+<td><code>model-data</code></td>
+<td><code>strings</code>, <code>flags</code>, <code>floats</code>, <code>colors</code></td>
+<td>All model data. (selectable); legacy integer without <code>cfg</code> or before 1.21.4.</td>
+<td><code>1.0,2.0</code></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>—</td>
+<td>Serialized (effective) display name, parsed with <code>parser</code>.</td>
+<td><code>Epic Sword</code></td>
+</tr>
+<tr>
+<td><code>pdc</code></td>
+<td>Namespaced key</td>
+<td>Stored <code>byte</code>, <code>short</code>, <code>integer</code>, <code>long</code>, <code>float</code>, <code>double</code>, or <code>string</code>.</td>
+<td><code>my custom value</code></td>
+</tr>
+<tr>
+<td><code>potion</code></td>
+<td><strong><code>type</code></strong>, <code>effects</code></td>
+<td>The potion effect type; effects use <code>type:amplifier:duration</code>. (selectable)</td>
+<td><code>speed:1:1200</code></td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>—</td>
+<td>Raw Bukkit material name.</td>
+<td><code>DIAMOND_SWORD</code></td>
+</tr>
+<tr>
+<td><code>unbreakable</code></td>
+<td>—</td>
+<td>Whether the item is unbreakable.</td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+</details>
+<div class="highlight"><span class="filename">Examples</span><pre><span></span><code><span class="err">%</span><span class="nt">held</span><span class="nc">.name</span><span class="err">%</span>
+<span class="err">%</span><span class="nt">held</span><span class="nc">.name.parser</span><span class="nd">:minedown</span><span class="err">%</span>
+<span class="err">%</span><span class="nt">held</span><span class="nc">.name.slot</span><span class="nd">:OFF_HAND</span><span class="err">%</span>
+<span class="err">%</span><span class="nt">held</span><span class="nc">.name.slot</span><span class="nd">:5</span><span class="nc">.def</span><span class="nd">:unknown</span><span class="err">%</span>
+<span class="err">%</span><span class="nt">held</span><span class="nc">.lore.select</span><span class="nd">:0-2</span><span class="o">,</span><span class="nt">4</span><span class="nc">.parser</span><span class="nd">:minimessage</span><span class="err">%</span>
+<span class="err">%</span><span class="nt">held</span><span class="nc">.enchants.select</span><span class="nd">:0</span><span class="o">,</span><span class="nt">2</span><span class="err">%</span>
+<span class="err">%</span><span class="nt">held</span><span class="nc">.flags.select</span><span class="nd">:1-3</span><span class="err">%</span>
+<span class="err">%</span><span class="nt">held</span><span class="nc">.book.cfg</span><span class="nd">:author</span><span class="err">%</span>
+<span class="err">%</span><span class="nt">held</span><span class="nc">.durability.cfg</span><span class="nd">:max</span><span class="err">%</span>
+<span class="err">%</span><span class="nt">held</span><span class="nc">.firework.cfg</span><span class="nd">:power</span><span class="err">%</span>
+<span class="err">%</span><span class="nt">held</span><span class="nc">.head.cfg</span><span class="nd">:uuid</span><span class="err">%</span>
+<span class="err">%</span><span class="nt">held</span><span class="nc">.potion.cfg</span><span class="nd">:effects</span><span class="nc">.select</span><span class="nd">:1</span><span class="err">%</span>
+<span class="err">%</span><span class="nt">held</span><span class="nc">.pdc.cfg</span><span class="nd">:myplugin:custom_value</span><span class="err">%</span>
 </code></pre></div>
 <h2 id="item"><code>Item</code><a class="headerlink" href="#item" title="Permanent link">🔗</a></h2>
 <p><strong>Context</strong>: <span class="twemoji account account-independent" title="&lt;b&gt;Independent&lt;/b&gt;&lt;br&gt; This placeholder can be resolved without any player."><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 4a4 4 0 0 1 4 4c0 1.95-1.4 3.58-3.25 3.93L8.07 7.25A4.004 4.004 0 0 1 12 4m.28 10 6 6L20 21.72 18.73 23l-3-3H4v-2c0-1.84 2.5-3.39 5.87-3.86L2.78 7.05l1.27-1.27zM20 18v1.18l-4.86-4.86C18 14.93 20 16.35 20 18"></path></svg></span><br>
