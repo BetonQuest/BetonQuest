@@ -1,0 +1,144 @@
+name: Paper Integration Tests
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+    inputs:
+      paper_version:
+        description: Paper version to test
+        required: true
+        default: 1.18.2
+        type: choice
+        options:
+          - all
+          - 1.18.2
+          - 1.20.6
+          - 1.21.4
+          - 1.21.8
+          - newest
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Select Paper versions
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - name: Build version matrix
+        id: matrix
+        shell: bash --noprofile --norc -euo pipefail {0}
+        env:
+          SELECTED_VERSION: ${{ inputs.paper_version || 'all' }}
+        run: |
+          versions='[
+            {"paper_version": "1.18.2", "paper_build": "388", "java_version": "21"},
+            {"paper_version": "1.20.6", "paper_build": "151", "java_version": "21"},
+            {"paper_version": "1.21.4", "paper_build": "232", "java_version": "21"},
+            {"paper_version": "1.21.8", "paper_build": "60", "java_version": "21"},
+            {"paper_version": "newest", "paper_build": "", "java_version": "25"}
+          ]'
+          if [ "$SELECTED_VERSION" != "all" ]; then
+            versions=$(jq --arg version "$SELECTED_VERSION" '[.[] | select(.paper_version == $version)]' <<< "$versions")
+          fi
+          echo "matrix=$(jq -c '{include: .}' <<< "$versions")" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build plugin
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+      - uses: BetonQuest/Workflows/.github/actions/setup-java-maven@main
+        with:
+          JAVA_CACHE: 'maven'
+          MAVEN_BUILD_DIR: 'target/code'
+          MAVEN_WRAPPER_DIR: '~/.m2/wrapper'
+      - name: Build and install plugin and server testing harness
+        shell: bash --noprofile --norc -euo pipefail {0}
+        run: |
+          ./mvnw -B --projects code/build,code/server-testing --also-make install
+      - name: Upload plugin jars
+        uses: actions/upload-artifact@v7
+        with:
+          name: paper-it-plugins
+          if-no-files-found: error
+          retention-days: 1
+          path: |
+            target/code/BetonQuest.jar
+            code/server-testing/target/code/server-testing-*-shaded.jar
+      - name: Upload installed BetonQuest artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: paper-it-maven-repository
+          if-no-files-found: error
+          retention-days: 1
+          path: ~/.m2/repository/org/betonquest/
+
+  paper-integration-tests:
+    name: Paper ${{ matrix.paper_version }} integration tests
+    needs: [ prepare, build ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+      - name: Setup server JDK ${{ matrix.java_version }}
+        id: server-java
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: ${{ matrix.java_version }}
+      - uses: BetonQuest/Workflows/.github/actions/setup-java-maven@main
+        with:
+          JAVA_CACHE: 'maven'
+          MAVEN_WRAPPER_DIR: '~/.m2/wrapper'
+      - name: Download plugin jars
+        uses: actions/download-artifact@v4
+        with:
+          name: paper-it-plugins
+          path: paper-it-plugins
+      - name: Download installed BetonQuest artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: paper-it-maven-repository
+          path: ~/.m2/repository/org/betonquest
+      - name: Cache Paper server jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/betonquest-paper
+          key: paper-${{ matrix.paper_version }}-${{ matrix.paper_build || github.run_id }}
+          restore-keys: |
+            paper-${{ matrix.paper_version }}-
+      - name: Run Paper integration tests
+        shell: bash --noprofile --norc -euo pipefail {0}
+        env:
+          PAPER_VERSION: ${{ matrix.paper_version }}
+          PAPER_BUILD: ${{ matrix.paper_build }}
+          SERVER_JAVA: ${{ steps.server-java.outputs.path }}/bin/java
+        run: |
+          ./mvnw -B -PPaper-IT --projects code/server-testing verify \
+            -Dpaper.it.minecraft-version="$PAPER_VERSION" \
+            -Dpaper.it.build="$PAPER_BUILD" \
+            -Dpaper.it.java="$SERVER_JAVA" \
+            -Dpaper.it.skip-plugin-copy=true \
+            -Dpaper.it.plugin-jar="$GITHUB_WORKSPACE/paper-it-plugins/target/code/BetonQuest.jar"
+      - name: Upload Failsafe reports and Paper logs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: paper-it-${{ matrix.paper_version }}
+          if-no-files-found: warn
+          retention-days: 7
+          path: |
+            code/server-testing/target/code/failsafe-reports/
+            code/server-testing/target/code/paper-it-*/server.log
+            code/server-testing/target/code/paper-it-*/logs/latest.log
+            code/server-testing/target/code/paper-it-*/plugins/BetonQuestServerTesting/result.json

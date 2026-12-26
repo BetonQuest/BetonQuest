@@ -39,6 +39,7 @@
     <module>code/compatibility</module>
     <module>code/build</module>
     <module>code/testing</module>
+    <module>code/server-testing</module>
   </modules>
 
   <repositories>
