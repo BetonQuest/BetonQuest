@@ -20,6 +20,8 @@ import org.betonquest.betonquest.mc_1_21_4.listener.BundleListener;
 import org.betonquest.betonquest.mc_1_21_4.notify.io.UpdatedTotemNotifyIOFactory;
 import org.betonquest.betonquest.mc_1_21_4.particle.datafunction.TrailProvider;
 import org.betonquest.betonquest.mc_1_21_4.quest.condition.biome.UpdatedBiomeConditionFactory;
+import org.betonquest.betonquest.mc_1_21_4.quest.placeholder.held.reader.UpdatedCustomModelDataReader;
+import org.betonquest.betonquest.quest.placeholder.held.ItemPropertyReaders;
 import org.bukkit.entity.Player;
 
 /**
@@ -65,6 +67,9 @@ public class BundledMC_1_21_4 implements Integration {
 
         componentLoader.get(NotifyIORegistry.class).register("totem", new UpdatedTotemNotifyIOFactory(api.placeholders().manager()));
         api.bukkit().registerEvents(new BundleListener());
+
+        final ItemPropertyReaders propertyReaders = componentLoader.get(ItemPropertyReaders.class);
+        propertyReaders.registerReader("model", new UpdatedCustomModelDataReader());
     }
 
     @Override
