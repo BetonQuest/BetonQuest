@@ -12,6 +12,7 @@ import org.betonquest.betonquest.api.logger.BetonQuestLogger;
 import org.betonquest.betonquest.api.logger.BetonQuestLoggerFactory;
 import org.betonquest.betonquest.api.profile.ProfileProvider;
 import org.betonquest.betonquest.api.reload.Reloader;
+import org.betonquest.betonquest.api.scheduler.PlatformScheduler;
 import org.betonquest.betonquest.api.service.DefaultBetonQuestApiService;
 import org.betonquest.betonquest.api.service.action.Actions;
 import org.betonquest.betonquest.api.service.compass.CompassManager;
@@ -111,6 +112,11 @@ public class BetonQuestApiComponent extends AbstractCoreComponent {
         @Override
         public void registerEvents(final Listener listener) {
             plugin.getServer().getPluginManager().registerEvents(listener, plugin);
+        }
+
+        @Override
+        public PlatformScheduler scheduler() {
+            return null;
         }
     }
 

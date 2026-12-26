@@ -1,5 +1,6 @@
 package org.betonquest.betonquest.api.bukkit;
 
+import org.betonquest.betonquest.api.scheduler.PlatformScheduler;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
@@ -27,4 +28,12 @@ public interface BukkitManager {
      * @since 3.0.0
      */
     void registerEvents(Listener listener);
+
+    /**
+     * Get the scheduler for the platform the api instance was created for.
+     *
+     * @return the scheduler for the platform the api instance was created for
+     * @since 3.4.0
+     */
+    PlatformScheduler scheduler();
 }

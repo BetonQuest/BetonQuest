@@ -6,6 +6,7 @@ description: ${plugin.description}
 website: ${project.organization.url}
 author: ${project.organization.name}
 authors: [ Wolf2323, TheosRee, Juyas, SaltyAimbOtter, seyfahni, joblo2213, bundabrg, Co0sh ]
+folia-supported: true
 softdepend:
   - Skript
   - MMOLib
