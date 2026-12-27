@@ -129,7 +129,7 @@
             "- New actions: particle, projectile, boostelytra",
             "- New condition: state",
             "- New objectives: lectern, portal",
-            "- New placeholders: function, held"
+            "- New placeholders: function, held, experience"
           ]
         },
         "south-west": {
