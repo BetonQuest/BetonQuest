@@ -81,17 +81,28 @@ public final class PaperBuildResolver {
     }
 
     private static JsonObject selectBuild(final JsonArray builds, final String requestedBuild) throws IOException {
+        JsonObject selected = null;
+        int selectedBuild = Integer.MIN_VALUE;
         for (final JsonElement element : builds) {
             final JsonObject build = element.getAsJsonObject();
-            if (isStable(build)
-                    && (requestedBuild.isBlank() || Integer.toString(build.get("id").getAsInt()).equals(requestedBuild))) {
-                return build;
+            if (!isStable(build)) {
+                continue;
+            }
+            final int buildNumber = build.get("id").getAsInt();
+            if (!requestedBuild.isBlank()) {
+                if (Integer.toString(buildNumber).equals(requestedBuild)) {
+                    return build;
+                }
+            } else if (buildNumber > selectedBuild) {
+                selected = build;
+                selectedBuild = buildNumber;
             }
         }
-        if (requestedBuild.isBlank()) {
-            throw new IOException("Paper has no stable build for the configured Minecraft version");
+        if (selected != null) {
+            return selected;
         }
-        throw new IOException("Paper build " + requestedBuild + " is not a stable build for the selected version");
+        throw new IOException("Paper has no matching stable build for the configured version and build '"
+                + requestedBuild + "'");
     }
 
     private static PaperArtifact artifact(final JsonObject build) throws IOException {
@@ -104,6 +115,21 @@ public final class PaperBuildResolver {
             throw new IOException("Paper downloads API returned invalid artifact metadata");
         }
         return new PaperArtifact(fileName, uri, checksum);
+    }
+
+    private static int compareVersions(final String left, final String right) {
+        final String[] leftParts = left.split("\\.");
+        final String[] rightParts = right.split("\\.");
+        final int length = Math.max(leftParts.length, rightParts.length);
+        for (int index = 0; index < length; index++) {
+            final int leftPart = index < leftParts.length ? Integer.parseInt(leftParts[index]) : 0;
+            final int rightPart = index < rightParts.length ? Integer.parseInt(rightParts[index]) : 0;
+            final int comparison = Integer.compare(rightPart, leftPart);
+            if (comparison != 0) {
+                return comparison;
+            }
+        }
+        return 0;
     }
 
     /**
@@ -140,6 +166,7 @@ public final class PaperBuildResolver {
         for (final Map.Entry<String, JsonElement> group : versions.getAsJsonObject().entrySet()) {
             addStableVersions(result, group.getValue());
         }
+        result.sort(PaperBuildResolver::compareVersions);
         return result;
     }
 

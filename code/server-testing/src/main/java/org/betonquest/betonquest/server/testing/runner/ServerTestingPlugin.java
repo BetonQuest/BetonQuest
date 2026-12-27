@@ -2,7 +2,6 @@ package org.betonquest.betonquest.server.testing.runner;
 
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.junit.platform.commons.PreconditionViolationException;
 import org.junit.platform.engine.TestEngine;
 import org.junit.platform.launcher.Launcher;
 import org.junit.platform.launcher.LauncherDiscoveryRequest;
@@ -12,6 +11,7 @@ import org.junit.platform.launcher.core.LauncherFactory;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -57,6 +57,7 @@ public final class ServerTestingPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskLaterAsynchronously(this, this::runServerTests, 20L);
     }
 
+    @SuppressWarnings("PMD.AvoidCatchingGenericException")
     private void runServerTests() {
         getLogger().info("Running server-side tests from " + TEST_PACKAGE);
         final JsonReportListener listener = new JsonReportListener();
@@ -67,8 +68,7 @@ public final class ServerTestingPlugin extends JavaPlugin {
         try {
             runJUnitTests(listener);
             results.addAll(listener.results());
-        } catch (final PreconditionViolationException | IllegalStateException | LinkageError
-                       | ServiceConfigurationError exception) {
+        } catch (final RuntimeException | LinkageError | ServiceConfigurationError exception) {
             getLogger().log(Level.SEVERE, "Server-side JUnit runner failed", exception);
             results.addAll(listener.results());
             results.add(ServerTestResult.failed("runner", "Server-side JUnit runner", exception));
@@ -112,13 +112,25 @@ public final class ServerTestingPlugin extends JavaPlugin {
 
     private void writeReport(final ServerRunReport report) {
         final Path directory = getDataFolder().toPath();
+        Path temporary = null;
         try {
             Files.createDirectories(directory);
-            final Path temporary = Files.createTempFile(directory, "result-", ".tmp");
+            temporary = Files.createTempFile(directory, "result-", ".tmp");
             Files.writeString(temporary, report.toJson(), StandardCharsets.UTF_8);
-            Files.move(temporary, directory.resolve(ServerRunReport.FILE_NAME), StandardCopyOption.REPLACE_EXISTING,
-                    StandardCopyOption.ATOMIC_MOVE);
+            final Path target = directory.resolve(ServerRunReport.FILE_NAME);
+            try {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (final AtomicMoveNotSupportedException exception) {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (final IOException exception) {
+            if (temporary != null) {
+                try {
+                    Files.deleteIfExists(temporary);
+                } catch (final IOException cleanupException) {
+                    exception.addSuppressed(cleanupException);
+                }
+            }
             getLogger().log(Level.SEVERE, "Could not write the server-side test report", exception);
         }
     }

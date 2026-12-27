@@ -96,7 +96,9 @@ public final class PaperServerProcess implements AutoCloseable {
             TimeUnit.NANOSECONDS.sleep(POLL_INTERVAL.toNanos());
         }
         final ServerRunReport report = ServerRunReport.fromJson(Files.readString(reportFile));
-        process.waitFor(SHUTDOWN_TIMEOUT.toNanos(), TimeUnit.NANOSECONDS);
+        if (!process.waitFor(SHUTDOWN_TIMEOUT.toNanos(), TimeUnit.NANOSECONDS)) {
+            close();
+        }
         return report;
     }
 

@@ -1,8 +1,6 @@
 name: Paper Integration Tests
 
 on:
-  schedule:
-    - cron: '0 3 * * *'
   workflow_dispatch:
     inputs:
       paper_version:
@@ -62,15 +60,13 @@ jobs:
         shell: bash --noprofile --norc -euo pipefail {0}
         run: |
           ./mvnw -B --projects code/build,code/server-testing --also-make install
-      - name: Upload plugin jars
+      - name: Upload plugin jar
         uses: actions/upload-artifact@v7
         with:
           name: paper-it-plugins
           if-no-files-found: error
           retention-days: 1
-          path: |
-            target/code/BetonQuest.jar
-            code/server-testing/target/code/server-testing-*-shaded.jar
+          path: target/code/BetonQuest.jar
       - name: Upload installed BetonQuest artifacts
         uses: actions/upload-artifact@v7
         with:

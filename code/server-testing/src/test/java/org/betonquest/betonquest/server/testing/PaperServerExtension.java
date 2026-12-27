@@ -1,12 +1,14 @@
 package org.betonquest.betonquest.server.testing;
 
 import org.betonquest.betonquest.server.testing.runner.ServerRunReport;
+import org.junit.jupiter.api.extension.AfterAllCallback;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.jupiter.api.extension.ParameterResolver;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -14,7 +16,7 @@ import java.nio.file.Path;
  * Starts a Paper server for a test class, waits for its server-side test report and stops it afterwards.
  * Test methods receive the {@link ServerRunReport} as parameter.
  */
-public final class PaperServerExtension implements BeforeAllCallback, ParameterResolver {
+public final class PaperServerExtension implements BeforeAllCallback, AfterAllCallback, ParameterResolver {
 
     /**
      * Namespace of the values stored by this extension.
@@ -40,7 +42,27 @@ public final class PaperServerExtension implements BeforeAllCallback, ParameterR
         final ExtensionContext.Store store = context.getStore(NAMESPACE);
         final PaperServerProcess process = PaperServerProcess.start(config, serverJar, workspace);
         store.put(PaperServerProcess.class, process);
-        store.put(ServerRunReport.class, process.awaitReport());
+        try {
+            store.put(ServerRunReport.class, process.awaitReport());
+        } catch (final IOException | InterruptedException | IllegalArgumentException exception) {
+            try {
+                process.close();
+            } catch (final IOException closeException) {
+                exception.addSuppressed(closeException);
+            }
+            store.remove(PaperServerProcess.class, PaperServerProcess.class);
+            throw exception;
+        }
+    }
+
+    @Override
+    @SuppressWarnings("PMD.CloseResource")
+    public void afterAll(final ExtensionContext context) throws IOException {
+        final PaperServerProcess process = context.getStore(NAMESPACE)
+                .remove(PaperServerProcess.class, PaperServerProcess.class);
+        if (process != null) {
+            process.close();
+        }
     }
 
     @Override

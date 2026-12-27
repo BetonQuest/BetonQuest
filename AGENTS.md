@@ -11,6 +11,8 @@
 - `code/mc_*`: Version-specific implementations for different Minecraft versions.
 - `code/build`: Plugin assembly and entry module; produces the final `BetonQuest.jar`.
 - `code/testing`: Optional test-support elements, bundled only with the `Bundled-Tests` profile.
+- `code/server-testing`: Manual Paper server integration test harness and server-side test suite; depends on the built
+  BetonQuest plugin artifact and is excluded from normal build and release workflows.
 
 ### 2.1. Module Dependencies
 - `code/lib` depends on `code/api`.

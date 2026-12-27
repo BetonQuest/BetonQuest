@@ -29,9 +29,14 @@ class PaperServerRunnerIT {
     }
 
     @TestFactory
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     Stream<DynamicTest> paper_server_tests(final ServerRunReport report) {
         assertTrue(report.betonQuestEnabled(), "BetonQuest was not enabled on Paper " + report.minecraftVersion());
         assertFalse(report.tests().isEmpty(), "Paper did not discover any server-side tests");
+        assertTrue(report.tests().stream()
+                        .anyMatch(result -> result.status() != ServerTestResult.Status.SKIPPED
+                                && result.status() != ServerTestResult.Status.ABORTED),
+                "Paper did not execute any server-side tests");
         return report.tests().stream()
                 .map(result -> DynamicTest.dynamicTest(result.displayName(), () -> verify(result)));
     }
