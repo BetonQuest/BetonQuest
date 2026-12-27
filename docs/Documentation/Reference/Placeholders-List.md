@@ -57,6 +57,30 @@ If you want to parse a placeholder from a different package,
 follow the same syntax as you would [working across packages](https://betonquest.org/3.0-DEV/Documentation/Scripting/Packages-%26-Templates/#defining-features).
 The proper syntax is `%questPackage>constant.constantName%`.
 
+## `Experience`
+!!! warning 
+    @snippet:versions:mc-1.20.6@  
+
+__Context__: @snippet:placeholder-meta:online@  
+__Syntax__: `experience.[mode]`  
+__Description__: Represents the player's current experience state.
+
+Mode `level` gives the player's current level, 
+`total` returns the player's raw total experience points, 
+`next` represents the total experience points required to for the next level, 
+and `progress` represents current progress towards the next level as decimal between 0 and 1.
+
+| Parameter          | Type                 | Explanation                                                     |
+|--------------------|----------------------|-----------------------------------------------------------------|
+| mode <br>[ExpMode] | Optional <br>[total] | Selects a specific property of the player's current experience. |
+
+```scss title="Examples"
+%experience%
+%experience.mode:level%
+```
+
+*[ExpMode]: total, level, next, progress
+
 ## `Eval`
 
 __Context__: @snippet:placeholder-meta:independent@  
