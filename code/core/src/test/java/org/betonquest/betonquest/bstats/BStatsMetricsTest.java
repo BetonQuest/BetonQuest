@@ -23,7 +23,7 @@ import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginDescriptionFile;
 import org.bukkit.plugin.PluginManager;
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
@@ -65,15 +65,15 @@ class BStatsMetricsTest {
     /**
      * Mocked Minecraft Bukkit server.
      */
-    private static Server server;
+    private Server server;
 
     /**
      * Logger used by the mock Bukkit server instance.
      */
-    private static Logger logger;
+    private Logger logger;
 
-    @BeforeAll
-    static void initializeBukkit() {
+    @BeforeEach
+    void initializeBukkit() {
         logger = mock(Logger.class);
         server = mock(Server.class);
         when(server.getLogger()).thenReturn(logger);

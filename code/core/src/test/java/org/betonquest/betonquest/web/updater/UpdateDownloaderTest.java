@@ -5,7 +5,7 @@ import org.betonquest.betonquest.api.version.Version;
 import org.betonquest.betonquest.lib.version.BetonQuestVersion;
 import org.betonquest.betonquest.web.DownloadSource;
 import org.bukkit.plugin.PluginDescriptionFile;
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -29,16 +29,17 @@ class UpdateDownloaderTest {
     /**
      * The plugin description file used for testing.
      */
-    private static final PluginDescriptionFile PLUGIN_DESCRIPTION_FILE = mock(PluginDescriptionFile.class);
+    private PluginDescriptionFile pluginDescriptionFile;
 
     /**
      * The version used for testing.
      */
     private static final Version VERSION = BetonQuestVersion.parse("1.2.3");
 
-    @BeforeAll
-    static void setup() {
-        when(PLUGIN_DESCRIPTION_FILE.getName()).thenReturn("BetonQuest");
+    @BeforeEach
+    void setup() {
+        pluginDescriptionFile = mock(PluginDescriptionFile.class);
+        when(pluginDescriptionFile.getName()).thenReturn("BetonQuest");
     }
 
     @Test
@@ -46,7 +47,7 @@ class UpdateDownloaderTest {
         final File file = new File(tempDir, "BetonQuest-1.2.3.jar");
         final URL url = mock(URL.class);
         final DownloadSource downloadSource = mock(DownloadSource.class);
-        final UpdateDownloader downloader = new UpdateDownloader(downloadSource, tempDir, PLUGIN_DESCRIPTION_FILE);
+        final UpdateDownloader downloader = new UpdateDownloader(downloadSource, tempDir, pluginDescriptionFile);
 
         downloader.downloadToFile(VERSION, url);
         verify(downloadSource, times(1)).get(url, file);
@@ -56,7 +57,7 @@ class UpdateDownloaderTest {
     void download_file_already_exists(@TempDir final File tempDir) throws IOException {
         final File file = new File(tempDir, "BetonQuest-1.2.3.jar");
         final DownloadSource downloadSource = mock(DownloadSource.class);
-        final UpdateDownloader downloader = new UpdateDownloader(downloadSource, tempDir, PLUGIN_DESCRIPTION_FILE);
+        final UpdateDownloader downloader = new UpdateDownloader(downloadSource, tempDir, pluginDescriptionFile);
 
         assertFalse(downloader.alreadyDownloaded(VERSION), "There shouldn't be a BetonQuest.jar file");
         Files.createFile(file.toPath());
@@ -69,7 +70,7 @@ class UpdateDownloaderTest {
         final URL url = mock(URL.class);
         final DownloadSource downloadSource = mock(DownloadSource.class);
         doThrow(new IOException("Test Exception")).when(downloadSource).get(url, file);
-        final UpdateDownloader downloader = new UpdateDownloader(downloadSource, tempDir, PLUGIN_DESCRIPTION_FILE);
+        final UpdateDownloader downloader = new UpdateDownloader(downloadSource, tempDir, pluginDescriptionFile);
 
         final QuestException exception = assertThrows(QuestException.class, () -> downloader.downloadToFile(VERSION, url), "Expected QuestException");
         assertEquals("The download was interrupted, the updater could not download the file, you can try it again, if it still does not work use a manual download: Test Exception", exception.getMessage(), "Expected exception message does not Match");
@@ -79,7 +80,7 @@ class UpdateDownloaderTest {
     void exception_on_folder_creation(@TempDir final File tempDir) {
         final File updateFolder = spy(new File(tempDir, "updater"));
         final DownloadSource downloadSource = mock(DownloadSource.class);
-        final UpdateDownloader downloader = new UpdateDownloader(downloadSource, updateFolder, PLUGIN_DESCRIPTION_FILE);
+        final UpdateDownloader downloader = new UpdateDownloader(downloadSource, updateFolder, pluginDescriptionFile);
 
         doReturn(false).when(updateFolder).mkdirs();
 
@@ -96,7 +97,7 @@ class UpdateDownloaderTest {
 
         final URL url = mock(URL.class);
         final DownloadSource downloadSource = mock(DownloadSource.class);
-        final UpdateDownloader downloader = new UpdateDownloader(downloadSource, tempDir, PLUGIN_DESCRIPTION_FILE);
+        final UpdateDownloader downloader = new UpdateDownloader(downloadSource, tempDir, pluginDescriptionFile);
 
         final Semaphore semaphore = new Semaphore(0);
         final CountDownLatch countDownLatch = new CountDownLatch(1);

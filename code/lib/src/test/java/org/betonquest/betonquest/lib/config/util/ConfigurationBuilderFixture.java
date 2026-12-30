@@ -25,13 +25,13 @@ public class ConfigurationBuilderFixture {
     /**
      * The {@link Configuration} that is being built.
      */
-    private final Configuration config;
+    private final WorldHoldingConfiguration config;
 
     /**
      * Creates a new {@link ConfigurationBuilderFixture}.
      */
     public ConfigurationBuilderFixture() {
-        config = new MemoryConfiguration();
+        config = new WorldHoldingConfiguration(mock(World.class, "ValidWorld"));
     }
 
     /**
@@ -241,11 +241,10 @@ public class ConfigurationBuilderFixture {
     /**
      * Sets up a "Location" for testing.
      *
-     * @param world The world to use
      * @return The {@link ConfigurationBuilderFixture} for chaining
      */
-    public ConfigurationBuilderFixture setupLocation(final World world) {
-        config.set("location", new Location(world, 1, 2, 3, 4, 5));
+    public ConfigurationBuilderFixture setupLocation() {
+        config.set("location", new Location(config.getWorld(), 1, 2, 3, 4, 5));
         return this;
     }
 
@@ -280,5 +279,35 @@ public class ConfigurationBuilderFixture {
      */
     public Configuration build() {
         return config;
+    }
+
+    /**
+     * A {@link MemoryConfiguration} that keeps the mocked {@link World} strongly referenced.
+     */
+    private static final class WorldHoldingConfiguration extends MemoryConfiguration {
+
+        /**
+         * The mocked {@link World} referenced by locations in this configuration.
+         */
+        private final World world;
+
+        /**
+         * Creates a new instance holding the given world.
+         *
+         * @param world the world to hold
+         */
+        private WorldHoldingConfiguration(final World world) {
+            super();
+            this.world = world;
+        }
+
+        /**
+         * Gets the held world.
+         *
+         * @return the held world
+         */
+        private World getWorld() {
+            return world;
+        }
     }
 }

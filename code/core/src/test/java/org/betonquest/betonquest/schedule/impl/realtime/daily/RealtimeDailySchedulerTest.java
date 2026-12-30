@@ -5,6 +5,7 @@ import org.betonquest.betonquest.api.logger.BetonQuestLogger;
 import org.betonquest.betonquest.api.schedule.CatchupStrategy;
 import org.betonquest.betonquest.api.service.action.ActionManager;
 import org.betonquest.betonquest.schedule.LastExecutionCache;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -30,18 +31,14 @@ import static org.mockito.Mockito.*;
 class RealtimeDailySchedulerTest {
 
     /**
-     * Mocked schedule id.
-     */
-    private static final ScheduleIdentifier SCHEDULE_ID = mock(ScheduleIdentifier.class);
-
-    static {
-        when(SCHEDULE_ID.toString()).thenReturn("test.schedule");
-    }
-
-    /**
      * The current time used in the tests.
      */
     private final Instant now = Instant.now();
+
+    /**
+     * Mocked schedule id.
+     */
+    private final ScheduleIdentifier scheduleId = mock(ScheduleIdentifier.class);
 
     /**
      * Mocked logger.
@@ -55,10 +52,15 @@ class RealtimeDailySchedulerTest {
     @Mock
     private ActionManager actionManager;
 
-    private static RealtimeDailySchedule getSchedule(final CatchupStrategy catchupStrategy) {
+    @BeforeEach
+    void setupScheduleId() {
+        lenient().when(scheduleId.toString()).thenReturn("test.schedule");
+    }
+
+    private RealtimeDailySchedule getSchedule(final CatchupStrategy catchupStrategy) {
         final RealtimeDailySchedule schedule = mock(RealtimeDailySchedule.class);
 
-        when(schedule.getId()).thenReturn(SCHEDULE_ID);
+        when(schedule.getId()).thenReturn(scheduleId);
         when(schedule.getCatchup()).thenReturn(catchupStrategy);
 
         return schedule;
@@ -86,7 +88,7 @@ class RealtimeDailySchedulerTest {
         final LastExecutionCache cache = mock(LastExecutionCache.class);
         final Instant lastExecution = now.minus(2, ChronoUnit.DAYS).plusSeconds(60);
         final Instant nextMissedExecution = lastExecution.plus(1, ChronoUnit.DAYS);
-        when(cache.getLastExecutionTime(SCHEDULE_ID)).thenReturn(Optional.of(lastExecution));
+        when(cache.getLastExecutionTime(scheduleId)).thenReturn(Optional.of(lastExecution));
         final ScheduledExecutorService executorService = mock(ScheduledExecutorService.class);
         final RealtimeDailyScheduler scheduler = new RealtimeDailyScheduler(logger, actionManager, () -> executorService, cache);
         final RealtimeDailySchedule schedule = getSchedule(CatchupStrategy.ONE);
@@ -113,7 +115,7 @@ class RealtimeDailySchedulerTest {
         final Instant nextMissedExecution1 = lastExecution.plus(1, ChronoUnit.DAYS);
         final Instant nextMissedExecution2 = lastExecution.plus(2, ChronoUnit.DAYS);
         final Instant nextMissedExecution3 = lastExecution.plus(3, ChronoUnit.DAYS);
-        when(cache.getLastExecutionTime(SCHEDULE_ID)).thenReturn(Optional.of(lastExecution));
+        when(cache.getLastExecutionTime(scheduleId)).thenReturn(Optional.of(lastExecution));
         final ScheduledExecutorService executorService = mock(ScheduledExecutorService.class);
         final RealtimeDailyScheduler scheduler = new RealtimeDailyScheduler(logger, actionManager, () -> executorService, cache);
         final RealtimeDailySchedule schedule = getSchedule(CatchupStrategy.ALL);
@@ -140,7 +142,7 @@ class RealtimeDailySchedulerTest {
         final LastExecutionCache cache = mock(LastExecutionCache.class);
         final Instant lastExecution = now.minus(1, ChronoUnit.DAYS).plus(1, ChronoUnit.HOURS);
         final Instant nextExecution = lastExecution.plus(1, ChronoUnit.DAYS);
-        when(cache.getLastExecutionTime(SCHEDULE_ID)).thenReturn(Optional.of(lastExecution));
+        when(cache.getLastExecutionTime(scheduleId)).thenReturn(Optional.of(lastExecution));
         final ScheduledExecutorService executorService = mock(ScheduledExecutorService.class);
         final RealtimeDailyScheduler scheduler = new RealtimeDailyScheduler(logger, actionManager, () -> executorService, cache);
         final RealtimeDailySchedule schedule = getSchedule(CatchupStrategy.ALL);
@@ -162,7 +164,7 @@ class RealtimeDailySchedulerTest {
         final LastExecutionCache cache = mock(LastExecutionCache.class);
         final Instant firstStartup = now.minus(1, ChronoUnit.DAYS).minus(3, ChronoUnit.HOURS);
         final Instant missedExecution = now.minus(6, ChronoUnit.HOURS);
-        when(cache.getLastExecutionTime(SCHEDULE_ID)).thenReturn(Optional.of(firstStartup));
+        when(cache.getLastExecutionTime(scheduleId)).thenReturn(Optional.of(firstStartup));
         final ScheduledExecutorService executorService = mock(ScheduledExecutorService.class);
         final RealtimeDailyScheduler scheduler = new RealtimeDailyScheduler(logger, actionManager, () -> executorService, cache);
         final RealtimeDailySchedule schedule = getSchedule(CatchupStrategy.ALL);

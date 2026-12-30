@@ -9,6 +9,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.stream.Stream;
 
@@ -16,11 +17,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class FunctionTokenTypeTest {
 
-    @SuppressWarnings("PMD.LooseCoupling")
-    private static EnumSet<FunctionTokenType> testedValid;
+    private static Set<FunctionTokenType> testedValid;
 
-    @SuppressWarnings("PMD.LooseCoupling")
-    private static EnumSet<FunctionTokenType> testedInvalid;
+    private static Set<FunctionTokenType> testedInvalid;
 
     private static Set<Arguments> validCasesSet;
 
@@ -28,8 +27,8 @@ class FunctionTokenTypeTest {
 
     @BeforeAll
     static void setup() {
-        testedValid = EnumSet.noneOf(FunctionTokenType.class);
-        testedInvalid = EnumSet.noneOf(FunctionTokenType.class);
+        testedValid = ConcurrentHashMap.newKeySet();
+        testedInvalid = ConcurrentHashMap.newKeySet();
         validCasesSet = new HashSet<>();
         invalidCasesSet = new HashSet<>();
         setupCases();
@@ -37,8 +36,9 @@ class FunctionTokenTypeTest {
 
     @AfterAll
     static void postChecks() {
-        assertIterableEquals(EnumSet.of(FunctionTokenType.INVALID), EnumSet.complementOf(testedValid), "Not all valid tokens are tested valid cases");
-        assertIterableEquals(EnumSet.of(FunctionTokenType.INVALID), EnumSet.complementOf(testedInvalid), "Not all valid tokens are tested with invalid cases");
+        final Set<FunctionTokenType> expected = EnumSet.complementOf(EnumSet.of(FunctionTokenType.INVALID));
+        assertEquals(expected, testedValid, "Not all valid tokens are tested valid cases");
+        assertEquals(expected, testedInvalid, "Not all valid tokens are tested with invalid cases");
     }
 
     private static void test(final String input, final String value, final FunctionTokenType type, final String... invalidPrefixes) {

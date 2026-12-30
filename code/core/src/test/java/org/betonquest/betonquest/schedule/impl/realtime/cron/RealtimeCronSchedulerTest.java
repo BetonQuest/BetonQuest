@@ -7,6 +7,7 @@ import org.betonquest.betonquest.api.schedule.CatchupStrategy;
 import org.betonquest.betonquest.api.schedule.CronSchedule;
 import org.betonquest.betonquest.api.service.action.ActionManager;
 import org.betonquest.betonquest.schedule.LastExecutionCache;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -29,18 +30,14 @@ import static org.mockito.Mockito.*;
 class RealtimeCronSchedulerTest {
 
     /**
-     * Mocked schedule id.
-     */
-    private static final ScheduleIdentifier SCHEDULE_ID = mock(ScheduleIdentifier.class);
-
-    static {
-        when(SCHEDULE_ID.toString()).thenReturn("test.schedule");
-    }
-
-    /**
      * The current time used in the tests.
      */
     private final Instant now = Instant.now();
+
+    /**
+     * Mocked schedule id.
+     */
+    private final ScheduleIdentifier scheduleId = mock(ScheduleIdentifier.class);
 
     /**
      * Mocked logger.
@@ -54,10 +51,15 @@ class RealtimeCronSchedulerTest {
     @Mock
     private ActionManager actionManager;
 
-    private static CronSchedule getSchedule(final CatchupStrategy catchupStrategy, final boolean shouldRunOnReboot) {
+    @BeforeEach
+    void setupScheduleId() {
+        lenient().when(scheduleId.toString()).thenReturn("test.schedule");
+    }
+
+    private CronSchedule getSchedule(final CatchupStrategy catchupStrategy, final boolean shouldRunOnReboot) {
         final CronSchedule schedule = mock(CronSchedule.class);
         when(schedule.shouldRunOnReboot()).thenReturn(shouldRunOnReboot);
-        when(schedule.getId()).thenReturn(SCHEDULE_ID);
+        when(schedule.getId()).thenReturn(scheduleId);
         when(schedule.getCatchup()).thenReturn(catchupStrategy);
         return schedule;
     }
@@ -107,7 +109,7 @@ class RealtimeCronSchedulerTest {
     void start_with_missed_schedules_strategy_one() {
         final LastExecutionCache cache = mock(LastExecutionCache.class);
         final Instant lastExecution = now.minusSeconds(60);
-        when(cache.getLastExecutionTime(SCHEDULE_ID)).thenReturn(Optional.of(lastExecution));
+        when(cache.getLastExecutionTime(scheduleId)).thenReturn(Optional.of(lastExecution));
 
         final RealtimeCronScheduler scheduler = new RealtimeCronScheduler(logger, actionManager, cache);
         final CronSchedule schedule = getSchedule(CatchupStrategy.ONE, false);
@@ -135,7 +137,7 @@ class RealtimeCronSchedulerTest {
     void start_with_missed_schedules_strategy_all() {
         final LastExecutionCache cache = mock(LastExecutionCache.class);
         final Instant lastExecution = now.minusSeconds(65);
-        when(cache.getLastExecutionTime(SCHEDULE_ID)).thenReturn(Optional.of(lastExecution));
+        when(cache.getLastExecutionTime(scheduleId)).thenReturn(Optional.of(lastExecution));
 
         final RealtimeCronScheduler scheduler = new RealtimeCronScheduler(logger, actionManager, cache);
         final CronSchedule schedule = getSchedule(CatchupStrategy.ALL, false);
@@ -172,7 +174,7 @@ class RealtimeCronSchedulerTest {
     void start_without_missed_schedules_strategy_all() {
         final LastExecutionCache cache = mock(LastExecutionCache.class);
         final Instant lastExecution = now.minusSeconds(40);
-        when(cache.getLastExecutionTime(SCHEDULE_ID)).thenReturn(Optional.of(lastExecution));
+        when(cache.getLastExecutionTime(scheduleId)).thenReturn(Optional.of(lastExecution));
 
         final RealtimeCronScheduler scheduler = new RealtimeCronScheduler(logger, actionManager, cache);
         final CronSchedule schedule = getSchedule(CatchupStrategy.ALL, false);
