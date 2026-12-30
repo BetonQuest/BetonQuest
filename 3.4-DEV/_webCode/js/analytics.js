@@ -1,18 +1,18 @@
-import { init } from "https://esm.sh/@faststats/web@0.13";
-import { errorTracking } from "https://esm.sh/@faststats/web@0.13/error";
-import { sessionReplay } from "https://esm.sh/@faststats/web@0.13/replay";
-import { webVitals } from "https://esm.sh/@faststats/web@0.13/web-vitals";
+import { init } from "https://esm.sh/@faststats/web@0.17";
+import { errorTracking } from "https://esm.sh/@faststats/web@0.17/error";
+import { sessionReplay } from "https://esm.sh/@faststats/web@0.17/replay";
+import { webVitals } from "https://esm.sh/@faststats/web@0.17/web-vitals";
 
-function getConsentMode() {
+function getConsentOptions() {
   const consent = globalThis.__md_get("__consent");
-  if (!consent) return "anonymous";
+  if (!consent) return { consent: "pending", cookieless: "untilGranted" };
 
-  return consent.analytics ? "granted" : "denied";
+  return { consent: consent.analytics ? "granted" : "denied", cookieless: "never" };
 }
 
 init({
   siteKey: "50d515577b9fff402b3b07c8c777f751",
-  consent: getConsentMode(),
+  ...getConsentOptions(),
   extensions: [
     errorTracking(),
     webVitals(),
