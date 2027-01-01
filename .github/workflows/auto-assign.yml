@@ -22,7 +22,7 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/labeler@v6
+      - uses: actions/labeler@v7
 
   assign-milestone:
     if: (github.event_name == 'pull_request_target' || github.event_name == 'issues') && (github.event.action == 'opened' || github.event.action == 'reopened')
