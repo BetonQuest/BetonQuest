@@ -33,6 +33,10 @@ This means that every condition has to be met in order for conjunction to be tru
 Used only in complex alternatives, because conditions generally work as conjunction.
 Instruction string is exactly the same as in `alternative`.
 
+| Parameter                                                                  | Type     | Explanation                                                                          |
+|----------------------------------------------------------------------------|----------|--------------------------------------------------------------------------------------|
+| conditions<br>List[[Identifier]](./Definition-Encyclopedia.md#identifiers) | Required | The conditions to combine, separated by commas. A condition can be negated with `!`. |
+
 ```YAML title="Examples"
 conditions:
   hasArmor: "and has_helmet,has_chestplate,has_leggings,has_boots"
@@ -68,6 +72,10 @@ __Description__: Whether the player is in the specified biome.
 
 The only argument is the [biome type](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/block/Biome.html).
 
+| Parameter        | Type     | Explanation                      |
+|------------------|----------|----------------------------------|
+| biome<br>[Biome] | Required | The biome the player must be in. |
+
 ```YAML title="Examples"
 conditions:
   inSavannaRock: "biome savanna_rock"
@@ -79,7 +87,12 @@ __Context__: @snippet:condition-meta:independent@
 __Syntax__: `chestitem <location> <items>`  
 __Description__: Whether the specified items are in the specified chest.
 
-This condition works in the same way as `item` condition, but it checks the specified chest instead of a player. The first argument is a location of the chest and the second one is the list of items defined in the same way as in `item` condition. If there is no chest at specified location the condition won't be met.
+If there is no chest at specified location the condition won't be met.
+
+| Parameter                                                                      | Type     | Explanation                          |
+|--------------------------------------------------------------------------------|----------|--------------------------------------|
+| location<br>[[Location]](./Definition-Encyclopedia.md#unified-location-format) | Required | The location of the chest to check.  |
+| items<br>List[Item]                                                            | Required | The items that must be in the chest. |
 
 ```YAML title="Examples"
 conditions:
@@ -94,6 +107,10 @@ __Description__: Whether the conversation has an available starting option.
 
 If no starting option has a condition that returns true then this will return false.
 
+| Parameter                                                                | Type     | Explanation                                  |
+|--------------------------------------------------------------------------|----------|----------------------------------------------|
+| conversation<br>[[Identifier]](./Definition-Encyclopedia.md#identifiers) | Required | The identifier of the conversation to check. |
+
 ```YAML title="Examples"
 conditions:
   isInInnkeeperConv: "conversation innkeeper"
@@ -105,7 +122,9 @@ __Context__: @snippet:condition-meta:independent@
 __Syntax__: `dayofweek <day>`  
 __Description__: Whether the current day of the week is the specified one.
 
-You can specify either the english name of the day or the number of the day (1 being monday, 7 sunday,...).
+| Parameter       | Type     | Explanation                                                                                     |
+|-----------------|----------|-------------------------------------------------------------------------------------------------|
+| day<br>[String] | Required | The day of the week to check for, either by its name or by its number (1 = Monday, 7 = Sunday). |
 
 ```YAML title="Examples"
 conditions:
@@ -118,7 +137,9 @@ __Context__: @snippet:condition-meta:online@
 __Syntax__: `effect <effect>`  
 __Description__: Whether the player has the specified potion effect.
 
-There is only one argument and it takes values from this page: [potion types](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/potion/PotionEffectType.html).
+| Parameter          | Type     | Explanation                                                                                                                                             |
+|--------------------|----------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
+| effect<br>[String] | Required | The potion effect to check for, e.g. `SPEED`. See [PotionEffectType](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/potion/PotionEffectType.html). |
 
 ```YAML title="Examples"
 conditions:
@@ -128,10 +149,15 @@ conditions:
 ## `Empty`
 
 __Context__: @snippet:condition-meta:online@  
-__Syntax__: `empty <amount>`  
+__Syntax__: `empty <amount> {equal}`  
 __Description__: Whether the player has at least the specified amount of empty inventory slots.
 
 If you want to check for a specific amount (for example for a full inventory with 0 empty slots) you can append the `equal` argument.
+
+| Parameter          | Type                  | Explanation                                                                              |
+|--------------------|-----------------------|------------------------------------------------------------------------------------------|
+| amount<br>[Number] | Required              | The amount of empty inventory slots to check for.                                        |
+| equal<br>[Boolean] | Flag<br>[false, true] | If the player must have exactly the specified amount of empty slots instead of at least. |
 
 ```YAML title="Examples"
 conditions:
@@ -144,11 +170,18 @@ __Context__: @snippet:condition-meta:independent@
 __Syntax__: `entities <entities> <location> <range> [name] [marked]`  
 __Description__: Whether there are at least the specified amount of specified entities in the specified area.
 
-There are three required arguments - entity type, location and range. Entities are defined as a list separated by commas.
 Each entity type (taken from [here](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/entity/EntityType.html))
 can have an additional amount suffix, for example `ZOMBIE:5,SKELETON:2` means 5 or more zombies and 2 or more skeletons.
 The location is defined as usual. The number after the location is the range around the location in which will be checked for these entities. You can also specify additional `name:` argument,
 with the name of the required entity. You can use `marked:` argument to check only for entities marked in `spawn` action.
+
+| Parameter                                                                      | Type               | Explanation                                                                                               |
+|--------------------------------------------------------------------------------|--------------------|-----------------------------------------------------------------------------------------------------------|
+| entities<br>List[String]                                                       | Required           | The entity types to check for, each optionally followed by an amount suffix (e.g. `ZOMBIE:5,SKELETON:2`). |
+| location<br>[[Location]](./Definition-Encyclopedia.md#unified-location-format) | Required           | The center location of the area to check.                                                                 |
+| range<br>[Number]                                                              | Required           | The radius around the location to check.                                                                  |
+| name<br>[String]                                                               | Optional<br>[None] | The custom name the entities must have.                                                                   |
+| marked<br>[Identifier]                                                         | Optional<br>[None] | The mark the entities must have, as set by the `spawn` action.                                            |
 
 ```YAML title="Examples"
 conditions:
@@ -163,6 +196,10 @@ __Description__: Evaluate the expression and checks the resulting condition.
 
 This condition allows you to resolve an expression containing placeholders, and the result will then be interpreted
 again as a condition.
+
+| Parameter                | Type     | Explanation                                              |
+|--------------------------|----------|----------------------------------------------------------|
+| expression<br>[String]   | Required | The expression to evaluate and interpret as a condition. |
 
 ```YAML title="Examples"
 conditions:
@@ -183,6 +220,10 @@ __Description__: Whether the player has the specified amount of experience level
 You can also define decimal numbers, for example `experience 1.5` will be met when the player has 1.5 or more experience levels.
 If you want to check for an absolute amount of experience points you can convert it to decimal levels.
 
+| Parameter          | Type     | Explanation                                                                                  |
+|--------------------|----------|----------------------------------------------------------------------------------------------|
+| amount<br>[Number] | Required | The minimum number of experience levels the player must have. Decimal numbers are supported. |
+
 ```YAML title="Examples"
 conditions:
   hasLevel30: "experience 30"
@@ -195,12 +236,18 @@ __Context__: @snippet:condition-meta:online@
 __Syntax__: `facing <direction>`  
 __Description__: Whether the player is facing the specified direction.
 
-Valid directions are `UP`, `DOWN`, `NORTH`, `EAST`, `WEST` and `SOUTH`. Up and down start at a pitch of 60°.
+UP and DOWN start at a pitch of 60°.
+
+| Parameter                | Type     | Explanation                              |
+|--------------------------|----------|------------------------------------------|
+| direction<br>[Direction] | Required | The direction the player must be facing. |
 
 ```YAML title="Examples"
 conditions:
   lookingEast: "facing EAST"
 ```
+
+*[Direction]: UP, DOWN, NORTH, EAST, WEST, SOUTH
 
 ## `Function`
 
@@ -231,10 +278,16 @@ __Description__: Whether the player is in the specified gamemode.
 
 The first argument is the game mode, i.e. survival, creative, adventure.
 
+| Parameter              | Type     | Explanation                          |
+|------------------------|----------|--------------------------------------|
+| gamemode<br>[GameMode] | Required | The game mode the player must be in. |
+
 ```YAML title="Examples"
 conditions:
   isInSurvival: "gamemode survival"
 ```
+
+*[GameMode]: survival, creative, adventure, spectator
 
 ## `GlobalPoint`
 
@@ -262,6 +315,10 @@ __Context__: @snippet:condition-meta:independent@
 __Syntax__: `globaltag <tag>`  
 __Description__: Whether the specified global tag is set.
 
+| Parameter          | Type     | Explanation                              |
+|--------------------|----------|------------------------------------------|
+| tag<br>[String]    | Required | The name of the global tag to check for. |
+
 ```YAML title="Examples"
 conditions:
   areNpcsAggressive: "globaltag global_areNPCsAggressive"
@@ -270,11 +327,15 @@ conditions:
 ## `Hand`
 
 __Context__: @snippet:condition-meta:online@  
-__Syntax__: `hand <item> [offhand]`  
+__Syntax__: `hand <item> {offhand}`  
 __Description__: Whether the player holds the specified quest item in the hand.
 
-The offhand will be checked instead of the main hand if the `offhand` keyword is added.
 Amount cannot be set here, though it may be checked with the `item` condition.
+
+| Parameter            | Type                  | Explanation                                                            |
+|----------------------|-----------------------|------------------------------------------------------------------------|
+| item<br>[Item]       | Required              | The quest item the player must hold.                                   |
+| offhand<br>[Boolean] | Flag<br>[false, true] | If the item should be checked in the offhand instead of the main hand. |
 
 ```YAML title="Examples"
 conditions:
@@ -289,6 +350,10 @@ __Syntax__: `hasglobalpoint <category>`
 __Description__: Whether the specified global point category has any amount.
 
 See the [`haspoint` condition](#haspoint) for argument explanation.
+
+| Parameter                                                            | Type     | Explanation                         |
+|----------------------------------------------------------------------|----------|-------------------------------------|
+| category<br>[[Identifier]](./Definition-Encyclopedia.md#identifiers) | Required | The global point category to check. |
 
 ```YAML title="Examples"
 conditions:
@@ -305,6 +370,10 @@ This explicit checks for any set value. `0` is a set value.
 
 See also the [`hasglobalpoint` condition](#hasglobalpoint).
 
+| Parameter                                                            | Type     | Explanation                  |
+|----------------------------------------------------------------------|----------|------------------------------|
+| category<br>[[Identifier]](./Definition-Encyclopedia.md#identifiers) | Required | The point category to check. |
+
 ```YAML title="Examples"
 conditions:
   hasBetonPoints: "haspoint beton"
@@ -320,6 +389,10 @@ The only argument is a number (double).
 Players can have 0 to 20 health by default (there are some plugins and commands which change the maximum)
 (0 means dead, don't use that since it will only be met when the player sees the red respawn screen).
 
+| Parameter          | Type     | Explanation                                        |
+|--------------------|----------|----------------------------------------------------|
+| amount<br>[Number] | Required | The minimum amount of health the player must have. |
+
 ```YAML title="Examples"
 conditions:
   has5dot6Health: "health 5.6"
@@ -331,12 +404,14 @@ __Context__: @snippet:condition-meta:online@
 __Syntax__: `height <amount>`  
 __Description__: Whether the player is _below_ the specified height.
 
-The required argument is a number or a location (for example 100;200;300;world).
-In case of location it will take the height from it and use it as regular height.
+| Parameter                   | Type     | Explanation                                                                                         |
+|-----------------------------|----------|-----------------------------------------------------------------------------------------------------|
+| amount<br>[Number/Location] | Required | The height to check against. Can be a number or a location, in which case its Y coordinate is used. |
 
 ```YAML title="Examples"
 conditions:
   isBelow16: "height 16"
+  isBelowLocation: "height 100;64;100;world"
 ```
 
 ## `Hunger`
@@ -346,6 +421,10 @@ __Syntax__: `hunger <amount>`
 __Description__: Whether the player has at least the specified amount of hunger.
 
 If the hunger level is below 7, the player cannot sprint.
+
+| Parameter          | Type     | Explanation                                        |
+|--------------------|----------|----------------------------------------------------|
+| amount<br>[Number] | Required | The minimum amount of hunger the player must have. |
 
 ```YAML title="Examples"
 conditions:
@@ -358,9 +437,9 @@ __Context__: @snippet:condition-meta:online@
 __Syntax__: `inconversation [conversation]`  
 __Description__: Whether the player is currently in the specified conversation.
 
-| Parameter      | Syntax              | Default Value          | Explanation                                                                                              |
-|----------------|---------------------|------------------------|----------------------------------------------------------------------------------------------------------|
-| _conversation_ | `conversation:name` | :octicons-x-circle-16: | Optional name of the conversation. If specified, it will only check for the conversation with this name. |
+| Parameter                                                                | Type               | Explanation                                                                                                      |
+|--------------------------------------------------------------------------|--------------------|------------------------------------------------------------------------------------------------------------------|
+| conversation<br>[[Identifier]](./Definition-Encyclopedia.md#identifiers) | Optional<br>[None] | The name of the conversation to check for. If specified, it will only check for the conversation with this name. |
 
 ```YAML title="Examples"
 conditions:
@@ -374,9 +453,9 @@ __Context__: @snippet:condition-meta:online@
 __Syntax__: `item <items>`  
 __Description__: Whether the player has the specified items in his inventory or backpack.
 
-You specify items in a list separated by commas (without spaces between!).
-Each item consists of its name and amount, separated by a colon.
-Amount is optional, so if you specify just item's name the plugin will assume there should be only one item.
+| Parameter           | Type     | Explanation                                                    |
+|---------------------|----------|----------------------------------------------------------------|
+| items<br>List[Item] | Required | The items the player must have in their inventory or backpack. |
 
 ```YAML title="Examples"
 conditions:
@@ -386,13 +465,16 @@ conditions:
 ## `ItemDurability`
 
 __Context__: @snippet:condition-meta:online@  
-__Syntax__: `itemdurability <slot> <amount> [relative]`  
+__Syntax__: `itemdurability <slot> <amount> {relative}`  
 __Description__: Whether the player has a certain amount of durability on an item.
 
-The first argument is the slot, the second the amount.
-Optional `relative` argument sets 0 to broken and 1 to the maximum durability the item can have.
 This condition returns false when no item is in the given slot or does not have durability, like stone or sticks.
-Available slot types: `HAND`, `OFF_HAND`, `HEAD`, `CHEST`, `LEGS`, `FEET`.
+
+| Parameter                     | Type                  | Explanation                                                                               |
+|-------------------------------|-----------------------|-------------------------------------------------------------------------------------------|
+| slot<br>[PlayerEquipmentSlot] | Required              | The equipment slot to check.                                                              |
+| amount<br>[Number]            | Required              | The durability amount to check for.                                                       |
+| relative<br>[Boolean]         | Flag<br>[false, true] | If the amount is relative, where 0 is broken and 1 is the maximum durability of the item. |
 
 ```YAML title="Examples"
 conditions:
@@ -406,7 +488,9 @@ __Context__: @snippet:condition-meta:online-offline@
 __Syntax__: `journal <entry>`  
 __Description__: Whether the player has the specified journal entry.
 
-The only argument is name of the entry.
+| Parameter             | Type     | Explanation                                       |
+|-----------------------|----------|---------------------------------------------------|
+| entry<br>[Identifier] | Required | The identifier of the journal entry to check for. |
 
 ```YAML title="Examples"
 conditions:
@@ -419,6 +503,10 @@ __Context__: @snippet:condition-meta:online-offline@
 __Syntax__: `language <languages>`  
 __Description__: Whether the player has one of the specified languages selected.
 
+| Parameter                 | Type     | Explanation                                                         |
+|---------------------------|----------|---------------------------------------------------------------------|
+| languages<br>List[String] | Required | The language codes to check for. The player must have at least one. |
+
 ```YAML title="Examples"
 conditions:
   hasValidLanguage: "language en-US,de-DE,fr-FR"
@@ -430,7 +518,10 @@ __Context__: @snippet:condition-meta:online@
 __Syntax__: `location <location> <radius>`  
 __Description__: Whether the player is at the specified location within the specified radius.
 
-Just two mandatory attributes - location and radius around it.
+| Parameter                                                                      | Type     | Explanation                                           |
+|--------------------------------------------------------------------------------|----------|-------------------------------------------------------|
+| location<br>[[Location]](./Definition-Encyclopedia.md#unified-location-format) | Required | The location the player must be near.                 |
+| radius<br>[Number]                                                             | Required | The radius around the location the player must be in. |
 
 ```YAML title="Examples"
 conditions:
@@ -440,15 +531,21 @@ conditions:
 ## `Looking`
 
 __Context__: @snippet:condition-meta:online@  
-__Syntax__: `looking [location | type]`  
+__Syntax__: `looking [loc] [type] {exactMatch}`  
 __Description__: Whether the player is looking towards the specified block at the specified location or with the specified material.
 
-You must specify either `loc:` optional (the location of the block) or `type:` optional as a `block selector`.
-You can also specify both.
+You may not specify both `loc` and `type`.
+
+| Parameter                                                                 | Type                  | Explanation                                                                                                                                                 |
+|---------------------------------------------------------------------------|-----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| loc<br>[[Location]](./Definition-Encyclopedia.md#unified-location-format) | Optional<br>[None]    | The location of the block the player must be looking at. Either `loc` or `type` must be specified.                                                          |
+| type<br>[[BlockSelector]](./Definition-Encyclopedia.md#block-selectors)   | Optional<br>[None]    | The block selector the looked-at block must match. Either `loc` or `type` must be specified.                                                                |
+| exactMatch<br>[Boolean]                                                   | Flag<br>[false, true] | If the looked-at block must match the block selector exactly. Only applies when `type` is used; if `loc` is specified, `type` and `exactMatch` are ignored. |
 
 ```YAML title="Examples"
 conditions:
-  targetingStone: "looking loc:12.0;14.0;-15.0;world type:STONE"
+  targetingStoneLocation: "looking loc:12.0;14.0;-15.0;world"
+  targetingStoneType: "looking type:STONE exactMatch"
 ```
 
 ## `Moonphase`
@@ -457,10 +554,10 @@ __Context__: @snippet:condition-meta:independent@
 __Syntax__: `moonphase <moonphase> [world]`  
 __Description__: Whether the specified moonphase matches the one in the specified world. 
 
-| Parameter   | Syntax                                                                                                    | Default Value          | Explanation                            |
-|-------------|-----------------------------------------------------------------------------------------------------------|------------------------|----------------------------------------|
-| _MoonPhase_ | [Keyword](https://jd.papermc.io/paper/1.21.5/io/papermc/paper/world/MoonPhase.html#enum-constant-summary) | :octicons-x-circle-16: | A list of moon phases to check for.    |
-| _world_     | world:name                                                                                                | player location        | The world to check for the moon phase. |
+| Parameter                    | Type                         | Explanation                                                                                                                    |
+|------------------------------|------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| moonphase<br>List[MoonPhase] | Required                     | A list of moon phases to check for. See [MoonPhase](https://jd.papermc.io/paper/1.21.5/io/papermc/paper/world/MoonPhase.html). |
+| world<br>[World]            | Optional<br>[player's world] | The world to check for the moon phase. Required for independent use.                                                                                        |
 
 
 ```YAML title="Examples"
@@ -476,10 +573,10 @@ __Context__: @snippet:condition-meta:online@
 __Syntax__: `npcdistance <npc> <distance>`  
 __Description__: Whether the player is inside the specified radius of the specified NPC.
 
-| Parameter  | Syntax   | Default Value          | Explanation          |
-|------------|----------|------------------------|----------------------|
-| _Npc_      | Npc      | :octicons-x-circle-16: | The ID of the Npc    |
-| _Distance_ | Number   | :octicons-x-circle-16: | The maximum distance |
+| Parameter            | Type     | Explanation                                          |
+|----------------------|----------|------------------------------------------------------|
+| npc<br>[Identifier]  | Required | The identifier of the NPC to check the distance to.  |
+| distance<br>[Number] | Required | The maximum distance between the player and the NPC. |
 
 ```YAML title="Examples"
 conditions:
@@ -492,11 +589,11 @@ __Context__: @snippet:condition-meta:independent@
 __Syntax__: `npclocation <npc> <location> <distance>`  
 __Description__: Whether the specified NPC is at the specified location within the specified radius.
 
-| Parameter  | Syntax   | Default Value          | Explanation          |
-|------------|----------|------------------------|----------------------|
-| _Npc_      | Npc      | :octicons-x-circle-16: | The ID of the Npc    |
-| _Location_ | Location | :octicons-x-circle-16: | The location         |
-| _Distance_ | Number   | :octicons-x-circle-16: | The maximum distance |
+| Parameter                                                                      | Type     | Explanation                                            |
+|--------------------------------------------------------------------------------|----------|--------------------------------------------------------|
+| npc<br>[Identifier]                                                            | Required | The identifier of the NPC to check.                    |
+| location<br>[[Location]](./Definition-Encyclopedia.md#unified-location-format) | Required | The location the NPC must be near.                     |
+| distance<br>[Number]                                                           | Required | The maximum distance between the NPC and the location. |
 
 ```YAML title="Examples"
 conditions:
@@ -509,7 +606,11 @@ __Context__: @snippet:condition-meta:independent@
 __Syntax__: `numbercompare <number1> <operation> <number2>`  
 __Description__: This condition compares two numbers.
 
-The valid operations are: `<`, `<=`, `=`, `!=`, `>=`, `>`.
+| Parameter             | Type     | Explanation                                                                 |
+|-----------------------|----------|-----------------------------------------------------------------------------|
+| number1<br>[Number]   | Required | The first number to compare.                                                |
+| operation<br>[String] | Required | The comparison operation. Valid values are `<`, `<=`, `=`, `!=`, `>=`, `>`.  |
+| number2<br>[Number]   | Required | The second number to compare.                                               |
 
 ```YAML title="Examples"
 conditions:
@@ -524,6 +625,10 @@ __Description__: Whether the player has the specified objective.
 
 The only argument is the name of the objective, as defined in the _objectives_ section.
 
+| Parameter                                                             | Type     | Explanation                                   |
+|-----------------------------------------------------------------------|----------|-----------------------------------------------|
+| objective<br>[[Identifier]](./Definition-Encyclopedia.md#identifiers) | Required | The identifier of the objective to check for. |
+
 ```YAML title="Examples"
 conditions:
   hasWoodObjective: "objective wood"
@@ -535,8 +640,11 @@ __Context__: @snippet:condition-meta:independent@
 __Syntax__: `or <conditions>`  
 __Description__: The disjunction of the specified conditions.
 
-This means that only one of the conditions has to be met in order for alternative
-to be true. You just define one mandatory argument, condition names separated by commas. `!` prefix works as always.
+Only one of the conditions has to be met in order for this condition to be true. 
+
+| Parameter                                                                  | Type     | Explanation                                                                                                    |
+|----------------------------------------------------------------------------|----------|----------------------------------------------------------------------------------------------------------------|
+| conditions<br>List[[Identifier]](./Definition-Encyclopedia.md#identifiers) | Required | The conditions to combine, separated by commas. At least one must be met. A condition can be negated with `!`. |
 
 ```YAML title="Examples"
 conditions:
@@ -546,7 +654,7 @@ conditions:
 ## `PartialDate`
 
 __Context__: @snippet:condition-meta:independent@  
-__Syntax__: `partialdate <pattern>`  
+__Syntax__: `partialdate [day] [month] [year]`  
 __Description__: Whether the current date matches the specified pattern.
 
 You can specify the day of the month, the month or the year it must be that this condition returns true or combine them.
@@ -554,6 +662,12 @@ You can also specify multiple days/months/years by just separating them by `,` o
 If you have trouble understanding how this works have a look at the example.
 
 The example is true between the 1st and the 5th or on the 20th of each month, but only in the year 2017.
+
+| Parameter         | Type               | Explanation                                                                 |
+|-------------------|--------------------|-----------------------------------------------------------------------------|
+| day<br>[String]   | Optional<br>[None] | The day of the month to match. Supports ranges with `-` and lists with `,`. |
+| month<br>[String] | Optional<br>[None] | The month to match. Supports ranges with `-` and lists with `,`.            |
+| year<br>[String]  | Optional<br>[None] | The year to match. Supports ranges with `-` and lists with `,`.             |
 
 ```YAML title="Examples"
 conditions:
@@ -567,13 +681,15 @@ __Syntax__: `party <radius> <conditions> [location] [every] [any] [count]`
 __Description__: Whether the party members fulfill the specified conditions.
 
 This is part of the [party system](../Advanced/Parties.md).
-This condition takes three optional arguments: `every:`, `any:`, `count:` and `location:`.  
-"Every" is a list of conditions that must be met by every player in the party.  
-Any is a list of conditions that must be met by at least one player in a party (it doesn't have to be the same player,
-one can meet first condition, another one can meet the rest, and it will work).  
-Count is just a number, minimal amount of players in the party.
-Location can be used to create a party without the need of a player that is the center of the party.
-You don't have to specify all those arguments, you can use only one if you want.
+
+| Parameter                                                                      | Type                            | Explanation                                                       |
+|--------------------------------------------------------------------------------|---------------------------------|-------------------------------------------------------------------|
+| radius<br>[Number]                                                             | Required                        | The radius around the center in which party members are searched. |
+| conditions<br>List[[Identifier]](./Definition-Encyclopedia.md#identifiers)     | Required                        | The conditions that must be met by the party members.             |
+| location<br>[[Location]](./Definition-Encyclopedia.md#unified-location-format) | Optional<br>[player's location] | The center of the party. Required in an independent context.      |
+| every<br>List[[Identifier]](./Definition-Encyclopedia.md#identifiers)          | Optional<br>[None]              | Conditions that must be met by every player in the party.         |
+| any<br>List[[Identifier]](./Definition-Encyclopedia.md#identifiers)            | Optional<br>[None]              | Conditions that must be met by at least one player in the party.  |
+| count<br>[Number]                                                              | Optional<br>[None]              | The minimum number of players in the party.                       |
 
 ```YAML title="Examples"
 conditions:
@@ -587,6 +703,10 @@ __Syntax__: `permission <permission>`
 __Description__: Whether the player has the specified permission.
 
 The instruction string must contain permission node as the required argument.
+
+| Parameter              | Type     | Explanation                               |
+|------------------------|----------|-------------------------------------------|
+| permission<br>[String] | Required | The permission node the player must have. |
 
 ```YAML title="Examples"
 conditions:
@@ -624,6 +744,10 @@ __Description__: This condition is met randomly using the specified chance.
 
 There is one argument: two positive numbers like `5-12`. They mean something like that: "It will be true 5 times out of 12".
 
+| Parameter          | Type     | Explanation                                                                         |
+|--------------------|----------|-------------------------------------------------------------------------------------|
+| number<br>[String] | Required | The chance in the format `n-m`, meaning the condition is true `n` times out of `m`. |
+
 ```YAML title="Examples"
 conditions:
   twelfthPercent: "random 12-100"
@@ -637,6 +761,10 @@ __Description__: Whether the player wears armor which gives at least the specifi
 
 The first and only argument should be an integer. One armor point is equal to half armor icon in-game (10 means half of the bar filled).
 
+| Parameter          | Type     | Explanation                                                 |
+|--------------------|----------|-------------------------------------------------------------|
+| amount<br>[Number] | Required | The minimum armor rating (protection) the player must have. |
+
 ```YAML title="Examples"
 conditions:
   armorRating10: "rating 10"
@@ -648,10 +776,9 @@ __Context__: @snippet:condition-meta:independent@
 __Syntax__: `realtime <timespan>`  
 __Description__: Whether the specified time matches the current real time.
 
-| Parameter  | Syntax            | Default Value          | Explanation                                                                                                  |
-|------------|-------------------|------------------------|--------------------------------------------------------------------------------------------------------------|
-| _Timespan_ | startTime-endTime | :octicons-x-circle-16: | Two points of time separated by dash in the 24-hour format (0 - 24). The minutes are optional (hh or hh:mm). |
-
+| Parameter            | Type     | Explanation                                                                                                    |
+|----------------------|----------|----------------------------------------------------------------------------------------------------------------|
+| timespan<br>[String] | Required | Two points of time separated by a dash in the 24-hour format (0 - 24). The minutes are optional (hh or hh:mm). |
 
 ```YAML title="Examples"
 conditions:
@@ -671,13 +798,20 @@ __Description__: Whether the block at the specified location is powered by at le
 | location<br>[[Location]](./Definition-Encyclopedia.md#unified-location-format) | Required | The location of the block to check.                                 |
 | power<br>[Number]                                                              | Required | The required minimal redstone signal strength. (1 - 15 inclusively) |
 
+```YAML title="Examples"
+conditions:
+  hasRedstonePower: "redstonepower 100;200;300;world 5"
+```
+
 ## `Ride`
 
 __Context__: @snippet:condition-meta:online@  
 __Syntax__: `ride <entity>`  
 __Description__: Whether the player is mounted on the specified [entity](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/entity/EntityType.html).
 
-`any` is also a valid input and matches any entity.
+| Parameter              | Type     | Explanation                                                              |
+|------------------------|----------|--------------------------------------------------------------------------|
+| entity<br>[EntityType] | Required | The entity type the player must be riding, or `any` to match any entity. |
 
 ```YAML title="Examples"
 conditions:
@@ -688,13 +822,13 @@ conditions:
 ## `Score`
 
 __Context__: @snippet:condition-meta:online-offline@  
-__Syntax__: `score <score> <amount>`  
+__Syntax__: `score <objective> <count>`  
 __Description__: Whether the score in the specified scoreboard objective has at least the specified amount.
 
-| Parameter              | Syntax         | Default Value          | Explanation                               |
-|------------------------|----------------|------------------------|-------------------------------------------|
-| _scoreboard objective_ | Objective name | :octicons-x-circle-16: | The name of the scoreboard objective      |
-| _count_                | Number         | :octicons-x-circle-16: | The minimum whole number of the objective |
+| Parameter             | Type     | Explanation                                                  |
+|-----------------------|----------|--------------------------------------------------------------|
+| objective<br>[String] | Required | The name of the scoreboard objective.                        |
+| count<br>[Number]     | Required | The minimum whole number the scoreboard objective must have. |
 
 ```YAML title="Examples"
 conditions:
@@ -709,9 +843,9 @@ __Description__: Whether the player has the specified scoreboard tag.
 
 The kind of tags that are used by vanilla Minecraft and not the [betonquest tags](#tag).
 
-| Parameter        | Syntax   | Default Value          | Explanation                     |
-|------------------|----------|------------------------|---------------------------------|
-| _scoreboard tag_ | Tag name | :octicons-x-circle-16: | The name of the scoreboard tag. |
+| Parameter       | Type     | Explanation                     |
+|-----------------|----------|---------------------------------|
+| tag<br>[String] | Required | The name of the scoreboard tag. |
 
 ```YAML title="Examples"
 conditions:
@@ -756,14 +890,13 @@ __Context__: @snippet:condition-meta:online-offline@
 __Syntax__: `stage <objective> <comparator> <stage>`  
 __Description__: Compare the player's current stage with the specified stage using its index numbers.
 
-For more take a look at the [stage objective](Objectives-List.md#stage).  
-The valid operations are: `<`, `<=`, `=`, `!=`, `>=`, `>`.
+For more take a look at the [stage objective](Objectives-List.md#stage).
 
-| Parameter         | Syntax     | Default Value          | Explanation                              |
-|-------------------|------------|------------------------|------------------------------------------|
-| _stage objective_ | Objective  | :octicons-x-circle-16: | The name of the stage objective          |
-| _comparator_      | Comparator | :octicons-x-circle-16: | The comparator to use for the comparison |
-| _stage_           | Stage      | :octicons-x-circle-16: | The name of the stage to compare         |
+| Parameter                                                             | Type     | Explanation                                                    |
+|-----------------------------------------------------------------------|----------|----------------------------------------------------------------|
+| objective<br>[[Identifier]](./Definition-Encyclopedia.md#identifiers) | Required | The name of the stage objective.                               |
+| comparator<br>[String]                                                | Required | The comparator to use. One of `<`, `<=`, `=`, `!=`, `>=`, `>`. |
+| stage<br>[String]                                                     | Required | The name of the stage to compare.                              |
 
 ```YAML title="Examples"
 conditions:
@@ -829,6 +962,10 @@ __Description__: Whether the player has the specified tag.
 
 Together with `!` negation it is one of the most powerful tools when creating conversations. The instruction string must contain tag name.
 
+| Parameter       | Type     | Explanation                       |
+|-----------------|----------|-----------------------------------|
+| tag<br>[String] | Required | The name of the tag to check for. |
+
 ```YAML title="Examples"
 conditions:
   questCompleted: "tag quest_completed"
@@ -842,6 +979,11 @@ __Description__: Whether the block at specified location matches the specified m
 
 First argument is a location, and the second one is a `block selector`.
 
+| Parameter                                                                      | Type     | Explanation                                   |
+|--------------------------------------------------------------------------------|----------|-----------------------------------------------|
+| location<br>[[Location]](./Definition-Encyclopedia.md#unified-location-format) | Required | The location of the block to check.           |
+| selector<br>[[BlockSelector]](./Definition-Encyclopedia.md#block-selectors)    | Required | The block selector that the block must match. |
+
 ```YAML title="Examples"
 conditions:
   stoneSet: "testforblock 100;200;300;world STONE"
@@ -853,10 +995,10 @@ __Context__: @snippet:condition-meta:independent@
 __Syntax__: `time <timespan> [world]`  
 __Description__: Whether the specific time matches the current time in the specified world.
 
-| Parameter  | Syntax            | Default Value          | Explanation                                                                                                  |
-|------------|-------------------|------------------------|--------------------------------------------------------------------------------------------------------------|
-| _Timespan_ | startTime-endTime | :octicons-x-circle-16: | Two points of time separated by dash in the 24-hour format (0 - 24). The minutes are optional (hh or hh:mm). |
-| _world_    | world:name        | player location        | The world to check for the time.                                                                             |
+| Parameter            | Type                         | Explanation                                                                                                    |
+|----------------------|------------------------------|----------------------------------------------------------------------------------------------------------------|
+| timespan<br>[String] | Required                     | Two points of time separated by a dash in the 24-hour format (0 - 24). The minutes are optional (hh or hh:mm). |
+| world<br>[String]    | Optional<br>[player's world] | The world to check for the time. Required for independent use.                                                 |
 
 
 ```YAML title="Examples"
@@ -870,14 +1012,14 @@ conditions:
 ## `Variable`
 
 __Context__: @snippet:condition-meta:independent@  
-__Syntax__: `variable <placeholder> <regex> [forceSync]`  
+__Syntax__: `variable <placeholder> <regex> {forceSync}`  
 __Description__: Whether the placeholder value matches the specified [regular expression](Definition-Encyclopedia.md#regular-expressions)
 
-| Parameter     | Syntax          | Default Value          | Explanation                                                                                                                                       |
-|---------------|-----------------|------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| _Placeholder_ | Any placeholder | :octicons-x-circle-16: | The placeholder (surrounded by `%` characters).                                                                                                   |
-| _Regex_       | A regex pattern | :octicons-x-circle-16: | The [regex](Definition-Encyclopedia.md#regular-expressions) that the placeholder value must match. The regex can also be stored in a placeholder. |
-| _forceSync_   | Keyword         | False                  | Forces the placeholder to be resolved on the main thread. This may be required by some third party placeholder.                                   |
+| Parameter               | Type                  | Explanation                                                                                                                                       |
+|-------------------------|-----------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
+| placeholder<br>[String] | Required              | The placeholder (surrounded by `%` characters).                                                                                                   |
+| regex<br>[String]       | Required              | The [regex](Definition-Encyclopedia.md#regular-expressions) that the placeholder value must match. The regex can also be stored in a placeholder. |
+| forceSync<br>[Boolean]  | Flag<br>[false, true] | Forces the placeholder to be resolved on the main thread. This may be required by some third party placeholder.                                   |
 
 
 ```YAML title="Examples"
@@ -900,12 +1042,13 @@ __Context__: @snippet:condition-meta:independent@
 __Syntax__: `weather <weather> [world]`  
 __Description__: Whether the specified weather matches the current weather in the specified world.
 
-There are three possible options: sun, rain and storm. Note that `/toggledownfall` does not change the weather, it just does what the name suggests: toggles downfall. The rain toggled off will still be considered as rain! Use `/weather clear` instead.
+Note that `/toggledownfall` does not change the weather, it just does what the name suggests: toggles downfall. 
+The rain toggled off will still be considered as rain! Use `/weather clear` instead.
 
-| Parameter | Syntax     | Default Value          | Explanation                         |
-|-----------|------------|------------------------|-------------------------------------|
-| _weather_ | Keyword    | :octicons-x-circle-16: | The weather to check for.           |
-| _world_   | world:name | player location        | The world to check for the weather. |
+| Parameter           | Type                         | Explanation                                                           |
+|---------------------|------------------------------|-----------------------------------------------------------------------|
+| weather<br>[String] | Required                     | The weather to check for. Valid values are `sun`, `rain` and `storm`. |
+| world<br>[String]   | Optional<br>[player's world] | The world to check for the weather. Required for independent use.     |
 
 
 ```YAML title="Examples"
@@ -921,7 +1064,9 @@ __Context__: @snippet:condition-meta:online@
 __Syntax__: `world <world>`  
 __Description__: Whether the player is in the specified world.
 
-The first argument is the name of a world.
+| Parameter         | Type     | Explanation                                  |
+|-------------------|----------|----------------------------------------------|
+| world<br>[String] | Required | The name of the world the player must be in. |
 
 ```YAML title="Examples"
 conditions:

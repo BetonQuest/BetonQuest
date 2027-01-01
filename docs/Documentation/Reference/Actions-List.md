@@ -89,11 +89,13 @@ __Context__: @snippet:action-meta:online@
 __Syntax__: `chat <messages>`  
 __Description__: Send the message in chat as the player.
 
-Therefore, it will look like as if the player did send the message.
-The instruction string is the command, without leading slash. You can only use `%player%` as a placeholder in this action.
-Additional messages can be defined by separating them with `|` character. If you want to use a `|` character in the message use `\|`.
-
+It will look like as if the player did send the message.
 If a plugin does not work with the sudo / command action you need to use this action.
+Multiple messages can be separated with `|`.
+
+| Parameter            | Type     | Explanation                   |
+|----------------------|----------|-------------------------------|
+| messages<br>[String] | Required | The messages to send in chat. |
 
 ```YAML title="Examples"
 actions:
@@ -123,15 +125,13 @@ __Context__: @snippet:action-meta:independent@
 __Syntax__: `chestgive <location> <items> {dropExcess}`  
 __Description__: Put items into the chest at the specified location.
 
-This works the same as the [`give` action](#give), but it puts the items in a block with an inventory at the specified location.  
-At the location may be any block with an inventory, i.e., a hopper or a dispenser.  
-If the chest is full, the items will be dropped on the ground if the `dropExcess` flag is present or set to `true`.
+This works the same as the [`give` action](#give), but it puts the items in a block with an inventory at the specified location.
 
-| Parameter                                                                      | Type                  | Explanation                                                                                                                            |
-|--------------------------------------------------------------------------------|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| location<br>[[Location]](./Definition-Encyclopedia.md#unified-location-format) | Required              | The location of the block of which the inventory should be filled. In case there is no chest at the given location an error is thrown. |
-| items<br>List[Item]                                                            | Required              | The items with their optional amounts.                                                                                                 |
-| dropExcess<br>[Boolean]                                                        | Flag<br>[false, true] | If the excess amount of items that won't fit into the chest should be dropped on the ground.                                           |
+| Parameter                                                                      | Type                  | Explanation                                                                                                                                  |
+|--------------------------------------------------------------------------------|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| location<br>[[Location]](./Definition-Encyclopedia.md#unified-location-format) | Required              | The location of the block of which the inventory should be filled. In case there is no valid block at the given location an error is thrown. |
+| items<br>List[Item]                                                            | Required              | The items with their optional amounts.                                                                                                       |
+| dropExcess<br>[Boolean]                                                        | Flag<br>[false, true] | If the excess amount of items that won't fit into the chest should be dropped on the ground.                                                 |
 
 ```YAML title="Examples"
 actions:
@@ -146,7 +146,6 @@ __Syntax__: `chesttake <location> <items> {abort} [fail]`
 __Description__: Take items from the chest at the specified location.
 
 This action works the same as the [`take` action](#take), but it takes the items from a block with an inventory at the specified location.
-The instruction accepts the same `abort` and `fail` options.
 
 | Parameter                                                                      | Type                  | Explanation                                                                                                                                           |
 |--------------------------------------------------------------------------------|-----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -168,13 +167,14 @@ __Syntax__: `command <commands>`
 __Description__: Run the specified commands from the console.
 
 The instruction string is the command, without leading slash.
-You can use placeholders here, but placeholders other than `%player%` won't resolve if the action is fired from
-delayed `folder` and the player is offline now.
-You can define additional commands by separating them with `|` character.
-If you want to use a `|` character in the command use `\|`.
+Multiple commands can be separated with `|`.
 
 Looking for [execute as player commands](#command)?
 Looking for [execute as operator commands](#opsudo)?
+
+| Parameter            | Type     | Explanation                               |
+|----------------------|----------|-------------------------------------------|
+| commands<br>[String] | Required | The commands to execute from the console. |
 
 ```YAML title="Examples"
 actions:
@@ -310,12 +310,19 @@ __Context__: @snippet:action-meta:independent@
 __Syntax__: `door <location> <operation>`  
 __Description__: Open and close doors, trapdoors, and fence gates.
 
-The syntax is exactly the same as in `lever` action above.
+See also the [`lever` action](#lever).
+
+| Parameter                                                                      | Type     | Explanation                                                    |
+|--------------------------------------------------------------------------------|----------|----------------------------------------------------------------|
+| location<br>[[Location]](./Definition-Encyclopedia.md#unified-location-format) | Required | The location of the door, trapdoor, or fence gate.             |
+| operation<br>[DoorOp]                                                          | Required | The operation to perform on the door, trapdoor, or fence gate. |
 
 ```YAML title="Examples"
 actions:
   close: "door 100;200;300;world off"
 ```
+
+*[DoorOp]: on, off, toggle
 
 ## `Drop`
 
@@ -323,7 +330,6 @@ __Context__: @snippet:action-meta:online-independent@
 __Syntax__: `drop <items> [location]`  
 __Description__: Drop the specified items at a location.
 
-If no location is specified, the items are dropped at the player's current position.
 In an independent context, omitting the location will cause an error.
 
 | Parameter                                                                      | Type               | Explanation                                                                                              |
@@ -364,8 +370,7 @@ __Context__: @snippet:action-meta:online@
 __Syntax__: `equip <item> <slot> {drop} {force}`  
 __Description__: Put the specified item into the player's equipment slot.
 
-By default, the item is only equipped if the slot is empty. The `drop` flag drops the new item when the slot is occupied.
-The `force` flag replaces an existing item, and combining it with `drop` drops the replaced item.
+By default, the item is only equipped if the slot is empty.
 
 | Parameter                     | Type                  | Explanation                                                                            |
 |-------------------------------|-----------------------|----------------------------------------------------------------------------------------|
@@ -388,6 +393,10 @@ __Description__: Evaluate the expression and execute the resulting action.
 
 This action allows you to resolve an expression containing placeholders, and the result will then be interpreted
 again as an action.
+
+| Parameter              | Type     | Explanation                                            |
+|------------------------|----------|--------------------------------------------------------|
+| expression<br>[String] | Required | The expression to evaluate and interpret as an action. |
 
 ```YAML title="Examples"
 actions:
@@ -466,6 +475,10 @@ collapsing long if-else chains into single actions.
 This action is especially powerful when it is used in conjunction with the `conditions:` keyword,
 which can be used with any action.
 
+| Parameter                                                               | Type     | Explanation                                 |
+|-------------------------------------------------------------------------|----------|---------------------------------------------|
+| actions<br>[[Identifier]](./Definition-Encyclopedia.md#identifiers) | Required | The actions to attempt to execute in order. |
+
 ```YAML title="Examples"
 actions:
   firstExample: "first action1,action2,action3" # (1)!
@@ -491,27 +504,26 @@ actions:
 ## `Folder`
 
 __Context__: @snippet:action-meta:independent@  
-__Syntax__: `folder <actions> [delay] [period] [unit] [random] [cancelOnLogout] [cancelConditions]`  
+__Syntax__: `folder <actions> [delay] [period] [unit] [random] {cancelOnLogout} [cancelConditions]`  
 __Description__: Run multiple actions in sequence.
 
 This action wraps multiple actions inside itself. Once triggered, it simply executes its actions.
 This is useful to easily refer to a bunch of actions at once, e.g. in a conversation.
+Read also about [subsections](../Basics/About-Scripting.md#subsections) for another way to organize and execute actions.
 
 Actions marked with the offline icon @snippet:action-meta:offline@ will be fired even if the player is not online.
-Beware though, all conditions are false when the player is offline (even inverted ones),
-so those actions should not be blocked by any conditions!  
-You can use the `cancelOnLogout` argument to stop the folder executing any remaining actions if the player disconnects.
+Beware though, all online conditions are false when the player is offline (even inverted ones),
+so those actions should not be blocked by any of those conditions!
 
-
-| Parameter          | Syntax                       | Default Value          | Explanation                                                                           |
-|--------------------|------------------------------|------------------------|---------------------------------------------------------------------------------------|
-| _actions to run_   | actionName1,action2          | :octicons-x-circle-16: | One or multiple actions to run. Contains action names separated by commas.            |
-| _delay_            | Keyword                      | without delay          | The delay before the folder starts executing its actions.                             |
-| _period_           | period:number                | without delay          | The time between each action of the folder.                                           |
-| _time unit_        | unit:unit                    | Seconds                | The unit of time to use for delay and period. Either `ticks`, `minutes` or `seconds`. |
-| _random_           | random:number                | Disabled               | Enables "random mode". Will randomly pick the defined amount of actions .             |
-| _cancelOnLogout_   | Keyword                      | Disabled               | If enabled, the folder will stop executing actions if the player disconnects.         |
-| _cancelConditions_ | cancelConditions:cond1,cond2 | Disabled               | If enabled, the folder will stop executing actions if the conditions are true.        |
+| Parameter                                                                        | Type                  | Explanation                                                                            |
+|----------------------------------------------------------------------------------|-----------------------|----------------------------------------------------------------------------------------|
+| actions<br>List[[Identifier]](./Definition-Encyclopedia.md#identifiers)          | Required              | One or multiple actions to run, separated by commas.                                   |
+| delay<br>[Number]                                                                | Optional<br>[None]    | The delay before the folder starts executing its actions.                              |
+| period<br>[Number]                                                               | Optional<br>[None]    | The time between each action of the folder.                                            |
+| unit<br>[TimeUnit]                                                               | Optional<br>[seconds] | The unit of time to use for delay and period. Either `ticks`, `minutes`, or `seconds`. |
+| random<br>[Number]                                                               | Optional<br>[None]    | Enables random mode and randomly picks the defined amount of actions.                  |
+| cancelOnLogout<br>[Boolean]                                                      | Flag<br>[false, true] | If enabled, the folder will stop executing actions if the player disconnects.          |
+| cancelConditions<br>List[[Identifier]](./Definition-Encyclopedia.md#identifiers) | Optional<br>[None]    | If any of the given conditions is true, the folder will stop executing actions.        |
 
 
 ```YAML title="Examples"
@@ -611,7 +623,6 @@ __Context__: @snippet:action-meta:online@
 __Syntax__: `heal <amount> [operation]`  
 __Description__: Heal the player for the specified amount.
 
-Use `operation:set` to set the health to a specific amount instead of adding to it.
 The health of the player will never be less than 0 or more than the maximum health and will be cropped to match that.
 While technically possible, instead of using a negative amount you should consider using the [`damage` action](#damage).
 Using negative amounts will skip the damage animation and any related effects.
@@ -805,18 +816,21 @@ actions:
 ## `Log`
 
 __Context__: @snippet:action-meta:independent@  
-__Syntax__: `log <message> [level]`  
+__Syntax__: `log [level] <message>`  
 __Description__: Print the specified message to the server's console.
 
-| Parameter | Syntax           | Default Value | Explanation                                                                                                                               |
-|-----------|------------------|---------------|-------------------------------------------------------------------------------------------------------------------------------------------|
-| _level_   | `level:logLevel` | `INFO`        | Optionally the log level can be specified but only **before** the message. <br>There are 4 levels: `debug`, `info`, `warning` and `error` |
+| Parameter           | Type               | Explanation                                                                                                                      |
+|---------------------|--------------------|----------------------------------------------------------------------------------------------------------------------------------|
+| level<br>[LogLevel] | Optional<br>[INFO] | The log level of the message. Must be specified before the message. There are 4 levels: `debug`, `info`, `warning`, and `error`. |
+| message<br>[String] | Required           | The message to print to the server's console.                                                                                    |
 
 ```YAML title="Examples"
 actions:
     logPlayer: "log %player% completed first quest."
-    debug: "log daily quests have been reset level:DEBUG "
+    debug: "log level:DEBUG daily quests have been reset"
 ```
+
+*[LogLevel]: DEBUG, INFO, WARNING, ERROR
 
 ## `Notify`
 
@@ -941,10 +955,14 @@ __Syntax__: `opsudo <commands>`
 __Description__: Execute the commands as the player with temporary operator permissions.
 
 This action is similar to the `sudo` action, the only difference is that it will fire a command as the player with temporary OP permissions.
-Additional commands can be defined by separating them with `|` character. If you want to use a `|` character in the message use `\|`.
+Multiple commands can be separated with `|`.
 
 Looking for [execute as player commands](#sudo)?
 Looking for [execute as console commands](#command)?
+
+| Parameter                | Type     | Explanation                                                                |
+|--------------------------|----------|----------------------------------------------------------------------------|
+| commands<br>List[String] | Required | The commands to execute as the player with temporary operator permissions. |
 
 ```YAML title="Examples"
 actions:
@@ -978,12 +996,16 @@ __Syntax__: `party <range> <conditions> <actions> [amount]`
 __Description__: Run actions for all players in the party.
 
 This is part of the [party system](../Advanced/Parties.md).
-Runs the specified list of actions (third argument) for every player in the party.
-The last optional argument `amount` specifies a maximum number of players to select.
+Runs the specified list of actions for every player in the party.
 Selected players will be picked from the party if they are in range and meet the conditions.
 Players are selected according to their distance from the player who triggered the action.
-For example, if the 'amount' is two, the player who triggered the action and the player closest to that player will be selected.
-A negative amount will select all players and therefore act as if there was no amount given.
+
+| Parameter                                                                  | Type               | Explanation                                                                                                     |
+|----------------------------------------------------------------------------|--------------------|-----------------------------------------------------------------------------------------------------------------|
+| range<br>[Number]                                                          | Required           | The maximum distance from the player who triggered the action in which party members are selected.              |
+| conditions<br>List[[Identifier]](./Definition-Encyclopedia.md#identifiers) | Required           | The conditions that must be met by the party members.                                                           |
+| actions<br>List[[Identifier]](./Definition-Encyclopedia.md#identifiers)    | Required           | The actions to execute for each selected party member.                                                          |
+| amount<br>[Number]                                                         | Optional<br>[None] | The maximum number of party members to select. If omitted or negative, all matching party members are selected. |
 
 ```YAML title="Examples"
 actions:
@@ -1000,9 +1022,12 @@ __Description__: Pick actions randomly from the specified list of actions.
 Another container for actions. It picks one (or multiple) of the given actions and runs it.
 You must specify how likely it is that each action is picked by adding the weighting before the action's id.
 The weighting is a floating point number, that is the ratio of the action's chance to be picked.
-
-It picks one action from the list by default, but you can add an optional `amount:` if you want more to be picked.
 Note that only as many actions as specified can be picked and `amount:0` will do nothing.
+
+| Parameter               | Type            | Explanation                                                                                                         |
+|-------------------------|-----------------|---------------------------------------------------------------------------------------------------------------------|
+| actions<br>List[String] | Required        | The weighted actions to pick from. Each entry must be in the format `weight~actionIdentifier`, separated by commas. |
+| amount<br>[Number]      | Optional<br>[1] | The number of actions to pick. Defaults to one.                                                                     |
 
 ```YAML title="Examples"
 actions:
@@ -1090,8 +1115,6 @@ __Description__: Run the specified actions once for each online player.
 
 The most common use case is to run an action for all online players from a [schedule](../Advanced/Schedules.md).
 But you can also use it in conversations, objectives, or other actions.
-
-To run the actions only for a selection of players, use the `where:` option to filter for players that meet specific conditions.
 
 | Parameter                   | Type               | Explanation                                                                                                                 |
 |-----------------------------|--------------------|-----------------------------------------------------------------------------------------------------------------------------|
@@ -1191,12 +1214,17 @@ actions:
 ## `SetBlock`
 
 __Context__: @snippet:action-meta:independent@  
-__Syntax__: `setblock <block> <location> [ignorePhysics]`  
+__Syntax__: `setblock <block> <location> {ignorePhysics}`  
 __Description__: Set the block at the specified location.
 
-The first argument is a [Block Selector](Definition-Encyclopedia.md#block-selectors), the second a location. It's possible to
-deactivate the physics of the block by adding `ignorePhysics` at the end.
+The first argument is a [Block Selector](Definition-Encyclopedia.md#block-selectors), the second a location.
 Very powerful if used to trigger redstone contraptions.
+
+| Parameter                                                                       | Type                  | Explanation                                                    |
+|---------------------------------------------------------------------------------|-----------------------|----------------------------------------------------------------|
+| block<br>[[BlockSelector]](./Definition-Encyclopedia.md#block-selectors)        | Required              | The block to set at the location.                              |
+| location<br>[[Location]](./Definition-Encyclopedia.md#unified-location-format)  | Required              | The location where the block should be set.                    |
+| ignorePhysics<br>[Boolean]                                                      | Flag<br>[false, true] | If the physics of the placed block should be deactivated.      |
 
 ```YAML title="Examples"
 actions:
@@ -1210,15 +1238,22 @@ __Context__: @snippet:action-meta:independent@
 __Syntax__: `spawn <location> <type> <amount> [name] [marked] [drops] [h] [c] [l] [b] [m] [o]`  
 __Description__: Spawn the specified number of mobs with the specified type at the specified location.
 
-The first argument is a location. Next is [type of the mob](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/entity/EntityType.html).
-The last, third argument is integer for amount of mobs to be spawned. You can also specify `name:` argument, followed
-by the name of the mob. You can also mark the spawned mob with a keyword using `marked:` argument.
-It won't show anywhere, and you can check for only marked mobs in `mobkill` objective.
+Marks won't show anywhere, and you can check for only marked mobs in `mobkill` objective.
 
-You can specify armor which the mob will wear and items it will hold with
-`h:` (helmet), `c:` (chestplate), `l:` (leggings), `b:` (boots), `m:` (main hand) and `o:` (off hand) optional arguments.
-These take a single item without amount, as defined in the _items_ section. You can also add a list of drops with
-`drops:` argument, followed by a list of items with amounts after colons, separated by commas.
+| Parameter                                                                      | Type               | Explanation                                                                                                             |
+|--------------------------------------------------------------------------------|--------------------|-------------------------------------------------------------------------------------------------------------------------|
+| location<br>[[Location]](./Definition-Encyclopedia.md#unified-location-format) | Required           | The location where the mobs should be spawned.                                                                          |
+| type<br>[EntityType]                                                           | Required           | The type of mob to spawn. See [EntityType](https://hub.spigotmc.org/javadocs/spigot/org/bukkit/entity/EntityType.html). |
+| amount<br>[Number]                                                             | Required           | The number of mobs to spawn.                                                                                            |
+| name<br>[String]                                                               | Optional<br>[None] | The custom display name of the spawned mobs.                                                                            |
+| marked<br>[Identifier]                                                         | Optional<br>[None] | A keyword used to mark the spawned mobs so they can be checked in the `mobkill` objective.                              |
+| drops<br>List[Item]                                                            | Optional<br>[None] | A list of items the mobs should drop.                                                                                   |
+| h<br>[Item]                                                                    | Optional<br>[None] | An item the mobs should wear as a helmet.                                                                               |
+| c<br>[Item]                                                                    | Optional<br>[None] | An item the mobs should wear as a chestplate.                                                                           |
+| l<br>[Item]                                                                    | Optional<br>[None] | An item the mobs should wear as leggings.                                                                               |
+| b<br>[Item]                                                                    | Optional<br>[None] | An item the mobs should wear as boots.                                                                                  |
+| m<br>[Item]                                                                    | Optional<br>[None] | An item the mobs should hold in their main hand.                                                                        |
+| o<br>[Item]                                                                    | Optional<br>[None] | An item the mobs should hold in their off hand.                                                                         |
 
 ```YAML title="Examples"
 actions:
@@ -1281,10 +1316,14 @@ __Syntax__: `sudo <commands>`
 __Description__: Execute the commands as the player.
 
 This action is similar to `command` action, the only difference is that it will fire a command as the player (often referred to as player commands).
-Additional commands can be defined by separating them with `|` character. If you want to use a `|` character in the message use `\|`.
+Multiple commands can be separated with `|`.
 
 Looking for [execute as operator commands](#opsudo)?
 Looking for [execute as console commands](#command)?
+
+| Parameter                | Type     | Explanation                            |
+|--------------------------|----------|----------------------------------------|
+| commands<br>List[String] | Required | The commands to execute as the player. |
 
 ```YAML title="Examples"
 actions:
@@ -1315,19 +1354,12 @@ actions:
 ## `Take`
 
 __Context__: @snippet:action-meta:online@  
-__Syntax__: `take <items> [invOrder] [notify] [abort] [fail]`  
+__Syntax__: `take <items> [invOrder] {notify} {abort} [fail]`  
 __Description__: Take items from the player’s inventory or backpack.
 
 The items itself must be defined in the `items` section, optionally with an amount after a colon.
 Which inventory types are checked is defined by the `invOrder:`
 option. You can use `Backpack`, `Inventory`, `MainHand`, `Offhand` and `Armor` there. One after another will be checked if multiple types are defined.
-
-The `abort` option sets that no items are taken at all, when not all are present.
-The `fail` actions will be executed when not all specified items could be taken from the given inventories.
-These in combination can be used for example setting a tag which you can use in a later conversation option to check
-if the player still had the items when they should be taken.
-Alternatively you can check for the tag in a folder's cancel conditions to only execute the following actions when
-in fact all items are taken.
 
 Note: If the items aren't quest items don't use `take` action with player options in conversations!
 The player can drop items before selecting the option and pickup them after the action fires.
@@ -1335,6 +1367,14 @@ Validate it on the NPC’s reaction or consider the `fail` actions in addition.
 However, item movement can be prevented with the `conversation.block_item_transfer` option in the "_config.yml_".
 
 You can also specify `notify` keyword to display a simple message to the player about losing items.
+
+| Parameter                                                            | Type                                              | Explanation                                                                  |
+|----------------------------------------------------------------------|---------------------------------------------------|------------------------------------------------------------------------------|
+| items<br>List[Item]                                                  | Required                                          | The items to take from the player, each optionally with an amount.           |
+| invOrder<br>List[CheckType]                                          | Optional<br>[Inventory, Offhand, Armor, Backpack] | Which inventory types are checked, in order.                                 |
+| notify<br>[Boolean]                                                  | Flag<br>[false, true]                             | Display a simple message to the player about losing items.                   |
+| abort<br>[Boolean]                                                   | Flag<br>[false, true]                             | If no items should be taken at all when not all specified items are present. |
+| fail<br>List[[Identifier]](./Definition-Encyclopedia.md#identifiers) | Optional<br>[None]                                | Actions that will be executed when not all specified items could be taken.   |
 
 ```YAML title="Examples"
 actions:
@@ -1345,6 +1385,8 @@ actions:
   armor: "take armor invOrder:Armor,Offhand,Inventory,Backpack"
   takeBribe: "take bribe:10 invOrder:mainHand fail:notEnough"
 ```
+
+*[CheckType]: Backpack, Inventory, MainHand, Offhand, Armor
 
 ## `Teleport`
 
@@ -1372,15 +1414,19 @@ actions:
 ## `Time`
 
 __Context__: @snippet:action-meta:independent@  
-__Syntax__: `time <time> [world] [ticks]`  
+__Syntax__: `time <time> [world] {ticks}`  
 __Description__: Manage the time of the specified world.
 
 The time is represented in 24 hours format as a float number, so 0 is midnight, 12 is
 noon, and 23 is 11 PM. For minutes, you can use floating point numbers, so 0.5 is half past midnight, 0.25 is quarter
 past midnight, and so on. (0.1 hours is 6 minutes). It's possible to add or subtract time by using `+` or `-` prefix or
 to set the time by setting no prefix.
-Additionally, you can specify the world in which the time will be changed, by adding `world:`.
-Using the `ticks` argument changes the time like the vanilla command.
+
+| Parameter          | Type                  | Explanation                                                                                                       |
+|--------------------|-----------------------|-------------------------------------------------------------------------------------------------------------------|
+| time<br>[Number]   | Required              | The time to set, or the amount to add or subtract when prefixed with `+` or `-`.                                  |
+| world<br>[String]  | Optional<br>[None]    | The world whose time should be changed. Defaults to the player's world, or is required in an independent context. |
+| ticks<br>[Boolean] | Flag<br>[false, true] | If the time should be changed like the vanilla command using ticks.                                               |
 
 ```YAML title="Examples"
 actions:
@@ -1436,12 +1482,14 @@ __Context__: @snippet:action-meta:online-offline@
 __Syntax__: `variable <objective> <key> <value>`  
 __Description__: Manage values that are stored in `variable` objective variables.
 
-The first argument is the ID of the `variable` objective. The second argument is the name of the variable to set.
-The third argument is the value to set. Both the name and value can use `%...%` placeholders.
-To delete a variable you can use `""`.
-To store more complex values you can use [quoting](../Basics/Quoting-&-YAML.md#quoting).
 Refer to the [`variable` objective](Objectives-List.md#variable) documentation for more information about storing variables.
 This action will do nothing if the player does not already have a `variable` objective assigned to them.
+
+| Parameter                                                             | Type     | Explanation                                        |
+|-----------------------------------------------------------------------|----------|----------------------------------------------------|
+| objective<br>[[Identifier]](./Definition-Encyclopedia.md#identifiers) | Required | The identifier of the `variable` objective.        |
+| key<br>[String]                                                       | Required | The name of the variable to set.                   |
+| value<br>[String]                                                     | Required | The value to set. Use `""` to delete the variable. |
 
 ```YAML title="Examples"
 actions:
@@ -1453,14 +1501,14 @@ actions:
 ## `Velocity`
 
 __Context__: @snippet:action-meta:online@  
-__Syntax__: `velocity <vector> <direction> <modification>`  
+__Syntax__: `velocity <vector> [direction] [modification]`  
 __Description__: Manage the velocity of the player.
 
-| Parameter      | Syntax                          | Default Value          | Explanation                                                                                                                                                                                                                                                                                                               |
-|----------------|---------------------------------|------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| _vector_       | `vector:(x;y;z)`                | :octicons-x-circle-16: | The values of the vector, which are decimal numbers, can be interpreted as absolute numbers like the coordinate or as relative directions. For more understanding the relative direction is similar to `^ ^ ^` in minecraft or in other words `(sideways;upwards;forwards)`.                                              |
-| _direction_    | `direction:directionType`       | `absolute`             | There are 3 types how the vector can get applied to the player:<br> `absolute` won't change the vector at all.<br> `relative` will redirect the vector to the view of the player.<br> `relative_y` is a mix between absolute and relative. It will still direct to the view but only horizontally, so y will be absolute. |
-| _modification_ | `modification:modificationType` | `set`                  | Possible modifications are `set` and `add`. The modification type determines how the vector should be merged with the player's velocity. The player's velocity is the external force applied on the player.                                                                                                               |
+| Parameter                            | Type                   | Explanation                                                                                                                                                                                                                                                                                |
+|--------------------------------------|------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| vector<br>[Vector]                   | Required               | The values of the vector, which are decimal numbers, can be interpreted as absolute numbers like the coordinate or as relative directions. For more understanding the relative direction is similar to `^ ^ ^` in minecraft or in other words `(sideways;upwards;forwards)`.               |
+| direction<br>[VectorDirection]       | Optional<br>[absolute] | There are 3 types how the vector can get applied to the player: `absolute` won't change the vector at all, `relative` will redirect the vector to the view of the player, and `relative_y` is a mix between absolute and relative that only redirects horizontally, so y will be absolute. |
+| modification<br>[VectorModification] | Optional<br>[set]      | Possible modifications are `set` and `add`. The modification type determines how the vector should be merged with the player's velocity. The player's velocity is the external force applied on the player.                                                                                |
 
 @snippet:general:relativeAxisExplanation@
 
@@ -1472,6 +1520,8 @@ actions:
   fly: "velocity vector:(0;0.1;2) direction:relative modification:add"
 ```
 
+*[VectorDirection]: absolute, relative, relative_y
+*[VectorModification]: set, add
 
 ## `Weather`
 
